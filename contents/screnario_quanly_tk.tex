@@ -1,0 +1,45 @@
+% --- Use Case U1.1 ---
+\subsubsection{Use-case U1.1: Đăng nhập vào hệ thống xác thực tập trung (SSO)}
+\noindent
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4cm}|X|}
+\hline
+\textbf{Use-case ID} \newline \textbf{Use-case name} & U1.1 \newline \textbf{Đăng nhập vào hệ thống xác thực tập trung (SSO)} \\ \hline
+\textbf{Use-case overview} & Xác thực danh tính của thành viên nhà trường (Sinh viên, Giảng viên, Cán bộ) thông qua hệ thống HCMUT\_SSO để cho phép đăng nhập vào hệ thống bãi đỗ xe. \\ \hline
+\textbf{Actors} & 1. Người dùng (Sinh viên, giảng viên) \\ 
+& 2. HCMUT\_SSO \\ 
+& 3. HCMUT\_DATACORE. \\ \hline
+\textbf{Preconditions} & 
+1. Người dùng đã có tài khoản định danh chính thức của nhà trường.\newline
+2. Hệ thống đang ở màn hình đăng nhập.\newline
+3. Kết nối mạng tới các máy chủ xác thực khả dụng. \\ \hline
+\textbf{Trigger} & Bấm nút “Đăng nhập”. \\ \hline
+\textbf{Steps} & 
+1. Người dùng nhập tên đăng nhập và mật khẩu.\newline
+2. Người dùng nhấn nút xác nhận đăng nhập.\newline
+3. Hệ thống gửi yêu cầu xác thực tới máy chủ HCMUT\_SSO.\newline
+4. HCMUT\_SSO kiểm tra thông tin và trả về mã xác thực thành công.\newline
+5. Hệ thống truy vấn HCMUT\_DATACORE để lấy thông tin vai trò người dùng.\newline
+6. Hệ thống đồng bộ thông tin vai trò để áp dụng chính sách giá và quyền lợi.\newline
+7. Hệ thống khởi tạo phiên làm việc (session) bảo mật.\newline
+8. Hệ thống chuyển hướng người dùng đến màn hình điều khiển chính. \\ \hline
+\textbf{Post conditions} & Người dùng đã được xác thực, phiên làm việc được thiết lập và quyền hạn đã được phân định dựa trên vai trò từ DATACORE. \\ \hline
+\textbf{Exception flow} & 
+- \textbf{E1 (Thông tin không chính xác):} Hệ thống nhận mã lỗi từ HCMUT\_SSO. Hệ thống hiển thị thông báo lỗi và yêu cầu nhập lại mật khẩu. \newline 
+- \textbf{E2 (Lỗi kết nối):} Hệ thống không nhận được phản hồi từ HCMUT\_SSO hoặc DATACORE sau 5s. Sau đó thông báo máy chủ không phản hồi nếu không thể kết nối SSO hoặc DATACORE.\newline
+- \textbf{E3 (Tài khoản bị khóa):} HCMUT\_SSO trả về trạng thái tài khoản đang bị tạm ngưng. Thông báo lý do và hướng dẫn liên hệ quản trị viên. \\ \hline
+\end{tabularx}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{pictures/new_seq_diagram_uc1_1.png}
+    \caption{Sequence diagram cho Use-case U1.1: Đăng nhập vào hệ thống xác thực tập trung (SSO)}
+    \label{fig:my_image}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=1\textwidth]{pictures/new_act_diagram_uc1_1.png}
+    \caption{Activity diagram cho Use-case U1.1: Đăng nhập vào hệ thống xác thực tập trung (SSO)}
+    \label{fig:my_image}
+\end{figure}
+

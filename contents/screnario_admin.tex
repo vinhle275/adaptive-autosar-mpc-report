@@ -1,0 +1,298 @@
+% =====================================================================
+% NOTE: Để file này hoạt động, thêm vào preamble của main.tex:
+%   \usepackage{longtable}
+%   \usepackage{float}
+%   \usepackage{graphicx}
+% =====================================================================
+
+\subsubsection{Use-case 5.2: Quản lý tài khoản nhân viên}
+\vspace{0.5cm}
+\noindent
+{\small
+\renewcommand{\arraystretch}{0.95}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11.5cm}|}
+\hline
+\textbf{Use-case ID} \newline \textbf{Use-case name} & U5.2 \newline \textbf{Quản lý tài khoản nhân viên} \\ \hline
+\endhead
+\textbf{Use-case overview} & Cho phép quản trị viên tạo mới, vô hiệu hóa và reset mật khẩu tài khoản đăng nhập cho nhân viên vận hành bãi đỗ xe. \\ \hline
+\textbf{Actors} & Primary: Admin \\ \hline
+\textbf{Internal Components} &
+\textbf{Account Service:} Xử lý logic tạo, vô hiệu hóa, mã hóa và quản lý vòng đời tài khoản nhân viên. \newline
+\textbf{Email Service:} Gửi thông báo và mật khẩu tạm thời tới địa chỉ email đã đăng ký của nhân viên. \newline
+\textbf{Audit Logger:} Hệ thống ghi vết, đảm bảo tính toàn vẹn và minh bạch của mọi hành động thay đổi dữ liệu từ Admin. \newline
+\textbf{Cơ sở Dữ liệu:} Lưu trữ toàn bộ dữ liệu nghiệp vụ, tiếp nhận các yêu cầu đọc/ghi từ các service nội bộ thông qua lớp truy cập dữ liệu. \\ \hline
+\textbf{Preconditions} &
+1. Admin đã đăng nhập và được phân quyền quản trị hệ thống. \newline
+2. Kết nối cơ sở dữ liệu khả dụng. \\ \hline
+\textbf{Trigger} & Admin chọn mục ``Quản lý tài khoản nhân viên'' trên giao diện quản trị. \\ \hline
+\textbf{Steps} &
+1. Giao diện Quản trị gửi yêu cầu lấy danh sách tài khoản tới Account Service. Account Service truy vấn Cơ sở Dữ liệu và trả về danh sách tài khoản nhân viên hiện có, bao gồm: họ tên, số điện thoại, tên đăng nhập, trạng thái (đang hoạt động / đã vô hiệu hóa). \newline
+2. Admin chọn ``Tạo tài khoản mới''. \newline
+3. Giao diện Quản trị hiển thị biểu mẫu yêu cầu nhập họ tên, số điện thoại, tên đăng nhập và mật khẩu. \newline
+4. Admin nhập thông tin và nhấn ``Tạo tài khoản''. \newline
+5. Account Service xác thực thông tin đầu vào (kiểm tra trường bắt buộc, định dạng số điện thoại) và kiểm tra tính duy nhất của tên đăng nhập trong Cơ sở Dữ liệu. Nếu hợp lệ, Giao diện Quản trị hiển thị hộp thoại yêu cầu Admin xác nhận thao tác. \newline
+6. Admin xác nhận. \newline
+7. Account Service tạo bản ghi tài khoản mới trong Cơ sở Dữ liệu với vai trò ``Nhân viên vận hành'', đồng thời gửi yêu cầu ghi nhật ký tới Audit Logger (bao gồm adminId, hành động tạo tài khoản, tên đăng nhập đích, timestamp). \newline
+8. Giao diện Quản trị nhận xác nhận thành công, tải lại danh sách tài khoản từ Account Service và hiển thị thông báo kết quả. \\ \hline
+\textbf{Alternative flows} &
+\textbf{AF1 - Vô hiệu hóa tài khoản (tại Step 2):} \newline
+2.1. Thay vì tạo mới, Admin chọn một tài khoản đã có trong danh sách. \newline
+2.2. Admin nhấn ``Vô hiệu hóa''. \newline
+2.3. Account Service trả về thông tin tài khoản được chọn. Giao diện Quản trị hiển thị thông tin và yêu cầu xác nhận. \newline
+2.4. Admin xác nhận. \newline
+2.5. Account Service cập nhật trạng thái tài khoản thành ``Đã vô hiệu hóa'' trong Cơ sở Dữ liệu và gửi yêu cầu hủy phiên đăng nhập hiện tại của nhân viên đó (nếu có). Audit Logger ghi nhận hành động vô hiệu hóa (adminId, hành động vô hiệu hóa tài khoản, targetAccountId, timestamp). \newline
+2.6. Tiếp tục Step 8 của Basic Flow. \newline\newline
+\textbf{AF2 - Reset mật khẩu nhân viên (tại Step 2):} \newline
+2.1. Admin chọn một tài khoản đã có trong danh sách. \newline
+2.2. Admin chọn ``Reset mật khẩu''. \newline
+2.3. Account Service tạo mật khẩu tạm thời, cập nhật Cơ sở Dữ liệu và gửi yêu cầu gửi mật khẩu tạm thời tới Email Service. Email Service gửi mật khẩu đến địa chỉ email đã đăng ký của nhân viên. \newline
+2.4. Audit Logger ghi nhận hành động đặt lại mật khẩu (adminId, hành động reset mật khẩu, targetAccountId, timestamp). Giao diện Quản trị hiển thị thông báo ``Đã gửi mật khẩu tạm thời tới email của nhân viên''. \newline
+2.5. UC kết thúc thành công. \\ \hline
+\textbf{Post conditions} & Tài khoản nhân viên được tạo mới, vô hiệu hóa hoặc reset mật khẩu thành công trong Cơ sở Dữ liệu. Danh sách tài khoản nhân viên được cập nhật phản ánh đúng trạng thái hiện tại. \\ \hline
+\textbf{Exception flow} &
+- \textbf{E1 (Tên đăng nhập đã tồn tại):} Nếu Account Service phát hiện tên đăng nhập trùng với tài khoản đã có, Account Service trả về lỗi. Giao diện Quản trị hiển thị thông báo ``Tên đăng nhập đã được sử dụng'' và yêu cầu nhập tên khác. \newline
+- \textbf{E2 (Thông tin không hợp lệ):} Nếu Account Service phát hiện trường bắt buộc bị bỏ trống hoặc số điện thoại sai định dạng, Account Service trả về lỗi validation. Giao diện Quản trị hiển thị lỗi tại trường tương ứng. \\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{pictures/uc52_sequence}
+    \caption{Sequence Diagram --- UC5.2: Quản lý tài khoản nhân viên}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{pictures/uc52_activity}
+    \caption{Activity Diagram --- UC5.2: Quản lý tài khoản nhân viên}
+\end{figure}
+
+\newpage
+
+% --- Use Case U5.3 ---
+\subsubsection{Use-case 5.3: Xuất báo cáo}
+\vspace{0.5cm}
+\noindent
+{\small
+\renewcommand{\arraystretch}{0.95}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11.5cm}|}
+\hline
+\textbf{Use-case ID} \newline \textbf{Use-case name} & U5.3 \newline \textbf{Xuất báo cáo} \\ \hline
+\endhead
+\textbf{Use-case overview} & Cho phép quản trị viên tạo và tải về các báo cáo thống kê \textit{đã được tổng hợp và tính toán} về hoạt động gửi xe, doanh thu, tình trạng bãi đỗ xe và hoạt động nhân viên, phục vụ công tác kiểm tra tài chính và đối soát định kỳ. \\ \hline
+\textbf{Actors} & Primary: Admin \\ \hline
+\textbf{Internal Components} &
+\textbf{Report Service:} Tổng hợp dữ liệu thô từ Cơ sở Dữ liệu thành các chỉ số thống kê (group by, sum, avg). \newline
+\textbf{File Generator:} Chuyển đổi dữ liệu thống kê thành các định dạng file vật lý (Excel/PDF). \newline
+\textbf{Cơ sở Dữ liệu:} Lưu trữ toàn bộ dữ liệu nghiệp vụ, tiếp nhận các yêu cầu đọc/ghi từ các service nội bộ thông qua lớp truy cập dữ liệu. \\ \hline
+\textbf{Preconditions} &
+1. Admin đã đăng nhập và được phân quyền quản trị hệ thống. \newline
+2. Hệ thống đã ghi nhận dữ liệu hoạt động (lượt gửi xe, giao dịch thanh toán, nhật ký vận hành). \\ \hline
+\textbf{Trigger} & Admin chọn mục ``Xuất báo cáo'' trên giao diện quản trị. \\ \hline
+\textbf{Steps} &
+1. Giao diện Quản trị hiển thị giao diện xuất báo cáo với các tùy chọn: loại báo cáo (lượt gửi xe, doanh thu, tình trạng bãi đỗ, hoạt động nhân viên) và bộ lọc thời gian (từ ngày - đến ngày). \newline
+2. Admin chọn loại báo cáo và khoảng thời gian mong muốn. \newline
+3. Admin nhấn ``Xuất báo cáo''. \newline
+4. Giao diện Quản trị gửi yêu cầu tới Report Service kèm điều kiện lọc. Report Service xác thực khoảng thời gian đầu vào, sau đó truy vấn dữ liệu thô từ Cơ sở Dữ liệu và thực hiện tổng hợp, tính toán các chỉ số thống kê. \newline
+5. Report Service trả về dữ liệu thống kê đã tổng hợp. Giao diện Quản trị hiển thị preview dữ liệu dạng bảng để Admin xem xét trước khi tải về. \newline
+6. Admin xác nhận dữ liệu đúng và nhấn ``Tải về''. \newline
+7. Giao diện Quản trị gửi yêu cầu tạo file tới File Generator. File Generator nhận dữ liệu thống kê từ Report Service và tạo file theo định dạng đã chọn (mặc định: Excel). Giao diện Quản trị cung cấp liên kết tải về. \\ \hline
+\textbf{Alternative flows} &
+\textbf{AF1 - Admin chọn định dạng xuất (tại Step 3):} \newline
+3.1. Trước khi nhấn ``Xuất báo cáo'', Admin chọn định dạng file mong muốn: Excel hoặc PDF. \newline
+3.2. Giao diện Quản trị ghi nhận định dạng đã chọn và chuyển thông tin này đến File Generator ở Step 7. \newline
+3.3. Tiếp tục Step 4. \\ \hline
+\textbf{Post conditions} & File báo cáo được tải về máy admin thành công. Dữ liệu hệ thống không bị thay đổi. \\ \hline
+\textbf{Exception flow} &
+- \textbf{E1 (Không có dữ liệu):} Nếu Report Service truy vấn Cơ sở Dữ liệu với khoảng thời gian đã chọn và nhận về tập rỗng, Report Service trả về trạng thái không có dữ liệu. Giao diện Quản trị hiển thị thông báo ``Không có dữ liệu trong khoảng thời gian đã chọn'' và không tạo file. \newline
+- \textbf{E2 (Khoảng thời gian không hợp lệ):} Nếu Report Service phát hiện fromDate lớn hơn toDate hoặc Admin bỏ trống trường bắt buộc, Report Service trả về lỗi validation. Giao diện Quản trị hiển thị lỗi và yêu cầu chọn lại. \\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{pictures/uc53_sequence}
+    \caption{Sequence Diagram --- UC5.3: Xuất báo cáo}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{pictures/uc53_activity}
+    \caption{Activity Diagram --- UC5.3: Xuất báo cáo}
+\end{figure}
+
+\newpage
+
+% --- Use Case U5.4 ---
+\subsubsection{Use-case 5.4: Thay đổi chính sách giá}
+\vspace{0.5cm}
+\noindent
+{\small
+\renewcommand{\arraystretch}{0.95}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11.5cm}|}
+\hline
+\textbf{Use-case ID} \newline \textbf{Use-case name} & U5.4 \newline \textbf{Thay đổi chính sách giá} \\ \hline
+\endhead
+\textbf{Use-case overview} & Cho phép quản trị viên cấu hình và cập nhật đơn giá gửi xe theo vai trò người dùng và khung giờ, phục vụ việc điều chỉnh chính sách giá theo quy định của trường. \\ \hline
+\textbf{Actors} & Primary: Admin \\ \hline
+\textbf{Internal Components} &
+\textbf{Pricing Service:} Quản lý bảng giá, xử lý logic về thời điểm áp dụng giá (effective date). \newline
+\textbf{Audit Logger:} Hệ thống ghi vết, đảm bảo tính toàn vẹn và minh bạch của mọi hành động thay đổi dữ liệu từ Admin. \newline
+\textbf{Cơ sở Dữ liệu:} Lưu trữ toàn bộ dữ liệu nghiệp vụ, tiếp nhận các yêu cầu đọc/ghi từ các service nội bộ thông qua lớp truy cập dữ liệu. \\ \hline
+\textbf{Preconditions} &
+1. Admin đã đăng nhập và được phân quyền quản trị hệ thống. \newline
+2. Hệ thống đã có bảng chính sách giá hiện hành. \\ \hline
+\textbf{Trigger} & Admin chọn mục ``Chính sách giá'' trên giao diện quản trị. \\ \hline
+\textbf{Steps} &
+1. Giao diện Quản trị gửi yêu cầu lấy bảng chính sách giá tới Pricing Service. Pricing Service truy vấn Cơ sở Dữ liệu và trả về bảng chính sách giá hiện hành, phân theo vai trò (sinh viên, giảng viên, cán bộ, khách vãng lai) và khung giờ (6h30-18h, sau 18h, qua đêm). \newline
+2. Admin chọn mục giá cần chỉnh sửa. \newline
+3. Pricing Service truy vấn Cơ sở Dữ liệu và trả về thông tin chi tiết của mục giá đó bao gồm: vai trò áp dụng, khung giờ, đơn giá hiện tại. \newline
+4. Admin nhập đơn giá mới và nhấn ``Cập nhật''. \newline
+5. Pricing Service kiểm tra tính hợp lệ của đơn giá mới. Nếu hợp lệ, Giao diện Quản trị yêu cầu Admin xác nhận thay đổi. \newline
+6. Admin xác nhận. \newline
+7. Pricing Service lưu chính sách giá mới vào Cơ sở Dữ liệu với effectiveDate = ngày tiếp theo, đồng thời gửi yêu cầu ghi nhật ký tới Audit Logger (bao gồm adminId, pricingId, giá cũ, giá mới, timestamp). Giao diện Quản trị hiển thị thông báo ``Cập nhật chính sách giá thành công. Giá mới sẽ được áp dụng từ ngày mai''. \\ \hline
+\textbf{Alternative flows} &
+\textbf{AF1 - Admin áp dụng giá ngay lập tức (tại Step 6):} \newline
+6.1. Sau khi Admin xác nhận ở Step 6, Giao diện Quản trị hỏi: ``Áp dụng từ ngày mai (mặc định) hay áp dụng ngay lập tức?''. \newline
+6.2. Admin chọn ``Áp dụng ngay''. \newline
+6.3. Giao diện Quản trị hiển thị cảnh báo: ``Thao tác này sẽ ảnh hưởng tới các phiên gửi xe đang diễn ra. Bạn có chắc chắn?'' và yêu cầu xác nhận lần hai. \newline
+6.4. Admin xác nhận lần hai. \newline
+6.5. Pricing Service lưu chính sách giá mới vào Cơ sở Dữ liệu với effectiveDate = thời điểm hiện tại và trường \textit{effective\_immediately = true}. Audit Logger ghi nhận bản ghi thay đổi với trường effective\_immediately = true. \newline
+6.6. Tiếp tục Step 7 của Basic Flow với thông báo điều chỉnh: ``Giá mới đã được áp dụng ngay lập tức''. \\ \hline
+\textbf{Post conditions} & Chính sách giá mới được lưu trong Cơ sở Dữ liệu và sẽ tự động áp dụng từ 0h00 ngày tiếp theo (hoặc ngay lập tức nếu chọn AF1). Chính sách giá cũ vẫn có hiệu lực trong ngày hiện tại trừ khi AF1 được kích hoạt. Lịch sử thay đổi được Audit Logger ghi nhận đầy đủ. \\ \hline
+\textbf{Exception flow} &
+- \textbf{E1 (Giá trị không hợp lệ):} Nếu Pricing Service phát hiện đơn giá âm, bằng 0, hoặc không phải số, Pricing Service trả về lỗi validation. Giao diện Quản trị hiển thị thông báo ``Đơn giá không hợp lệ'' và yêu cầu nhập lại. \newline
+- \textbf{E2 (Giá mới trùng giá cũ):} Nếu Pricing Service phát hiện đơn giá mới giống hệt đơn giá hiện tại, Pricing Service trả về trạng thái không thay đổi. Giao diện Quản trị thông báo ``Đơn giá không thay đổi'' và không tạo bản ghi nhật ký. \newline
+- \textbf{E3 (Giá trị bất thường):} Nếu Pricing Service phát hiện đơn giá mới chênh lệch hơn 200\% so với đơn giá hiện tại, Pricing Service đẩy cảnh báo ``Đơn giá thay đổi bất thường'' lên Giao diện Quản trị và yêu cầu Admin xác nhận thêm một lần nữa trước khi lưu. \\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{pictures/uc54_sequence}
+    \caption{Sequence Diagram --- UC5.4: Thay đổi chính sách giá}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{pictures/uc54_activity}
+    \caption{Activity Diagram --- UC5.4: Thay đổi chính sách giá}
+\end{figure}
+
+\newpage
+
+% --- Use Case U5.5 ---
+\subsubsection{Use-case 5.5: Truy cập nhật ký hệ thống}
+\vspace{0.5cm}
+\noindent
+{\small
+\renewcommand{\arraystretch}{0.95}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11.8cm}|}
+\hline
+\textbf{Use-case ID} \newline \textbf{Use-case name} & U5.5 \newline \textbf{Truy cập nhật ký hệ thống} \\ \hline
+\endhead
+\textbf{Use-case overview} & Cho phép quản trị viên xem trực tiếp nhật ký \textit{raw} về các hành động và sự kiện trong hệ thống - bao gồm lượt ra/vào bãi xe, giao dịch thanh toán, thay đổi chính sách giá, đăng nhập và thao tác của nhân viên vận hành - phục vụ mục đích điều tra sự cố và kiểm toán. \\ \hline
+\textbf{Actors} & Primary: Admin \\ \hline
+\textbf{Internal Components} &
+\textbf{Log Service:} Quản lý và truy vấn nhật ký hệ thống, hỗ trợ lọc theo nhiều chiều (loại sự kiện, khoảng thời gian, người dùng). \newline
+\textbf{File Generator:} Chuyển đổi dữ liệu nhật ký thành file CSV để xuất về máy Admin. \newline
+\textbf{Cơ sở Dữ liệu:} Lưu trữ toàn bộ dữ liệu nghiệp vụ, tiếp nhận các yêu cầu đọc/ghi từ các service nội bộ thông qua lớp truy cập dữ liệu. \\ \hline
+\textbf{Preconditions} &
+1. Admin đã đăng nhập và được phân quyền quản trị hệ thống. \newline
+2. Hệ thống đã ghi nhận dữ liệu nhật ký hoạt động. \\ \hline
+\textbf{Trigger} & Admin chọn mục ``Nhật ký hệ thống'' trên giao diện quản trị. \\ \hline
+\textbf{Steps} &
+1. Giao diện Quản trị gửi yêu cầu lấy nhật ký mới nhất tới Log Service. Log Service truy vấn Cơ sở Dữ liệu (sắp xếp giảm dần theo timestamp, giới hạn 50 bản ghi) và trả về danh sách nhật ký, mỗi dòng gồm: thời điểm, loại sự kiện, người thực hiện, nội dung chi tiết. \newline
+2. Admin sử dụng bộ lọc để thu hẹp kết quả theo: loại sự kiện (lượt gửi xe, giao dịch, thay đổi giá, đăng nhập, thao tác nhân viên), khoảng thời gian (từ ngày - đến ngày), hoặc người dùng cụ thể. \newline
+3. Admin nhấn ``Áp dụng bộ lọc''. \newline
+4. Giao diện Quản trị gửi yêu cầu kiểm tra tính hợp lệ của khoảng thời gian tới Log Service. Log Service xác thực đầu vào, sau đó truy vấn Cơ sở Dữ liệu theo điều kiện lọc đã nhập và trả về danh sách nhật ký phù hợp. Giao diện Quản trị hiển thị kết quả. \newline
+5. Admin chọn một dòng nhật ký để xem chi tiết. \newline
+6. Giao diện Quản trị gửi yêu cầu chi tiết sự kiện tới Log Service. Log Service truy vấn chi tiết theo logId từ Cơ sở Dữ liệu và trả về toàn bộ thông tin. Giao diện Quản trị hiển thị. \\ \hline
+\textbf{Alternative flows} &
+\textbf{AF1 - Export nhật ký đã lọc ra file (tại Step 4):} \newline
+4.1. Sau khi Log Service trả về kết quả lọc, Admin chọn ``Xuất nhật ký'' thay vì đọc từng dòng. \newline
+4.2. Giao diện Quản trị gửi yêu cầu xuất nhật ký tới Log Service. Log Service truy vấn toàn bộ nhật ký phù hợp với điều kiện lọc hiện tại và chuyển dữ liệu tới File Generator. \newline
+4.3. File Generator tạo file CSV và trả về đường dẫn tải về. Giao diện Quản trị cung cấp liên kết tải về. \newline
+4.4. UC kết thúc thành công mà không cần Admin thực hiện Step 5-6. \\ \hline
+\textbf{Post conditions} & Nhật ký hệ thống được hiển thị thành công trên màn hình. Dữ liệu nhật ký là append-only và không thể bị sửa đổi hoặc xóa bởi bất kỳ actor nào, kể cả Admin. \\ \hline
+\textbf{Exception flow} &
+- \textbf{E1 (Không có dữ liệu):} Nếu Log Service truy vấn Cơ sở Dữ liệu với điều kiện lọc hiện tại và nhận về tập rỗng, Log Service trả về trạng thái không có kết quả. Giao diện Quản trị hiển thị thông báo ``Không tìm thấy nhật ký phù hợp với điều kiện lọc''. \newline
+- \textbf{E2 (Khoảng thời gian không hợp lệ):} Nếu Log Service phát hiện fromDate lớn hơn toDate hoặc bỏ trống, Log Service trả về lỗi validation. Giao diện Quản trị hiển thị lỗi và yêu cầu chọn lại. \\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{pictures/uc55_sequence}
+    \caption{Sequence Diagram --- UC5.5: Truy cập nhật ký hệ thống}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{pictures/uc55_activity}
+    \caption{Activity Diagram --- UC5.5: Truy cập nhật ký hệ thống}
+\end{figure}
+
+\newpage
+
+% --- Use Case U5.6 ---
+\subsubsection{Use-case 5.6: Giám sát tình trạng bãi đỗ xe}
+\vspace{0.5cm}
+\noindent
+{\small
+\renewcommand{\arraystretch}{0.95}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}p{11.5cm}|}
+\hline
+\textbf{Use-case ID} \newline \textbf{Use-case name} & U5.6 \newline \textbf{Giám sát tình trạng bãi đỗ xe} \\ \hline
+\endhead
+\textbf{Use-case overview} & Cho phép quản trị viên theo dõi tình trạng chiếm dụng chỗ đỗ xe theo thời gian thực trên toàn bộ hệ thống, xem chi tiết từng khu vực và từng chỗ đỗ cụ thể, phục vụ công tác điều phối và xử lý sự cố liên quan đến sức chứa bãi đỗ. \\ \hline
+\textbf{Actors} & 1. Primary: Admin \newline 2. Secondary: IoT Sensor (thông qua Gateway, cung cấp dữ liệu chiếm dụng của từng chỗ đỗ) \\ \hline
+\textbf{Internal Components} &
+\textbf{Parking Service:} Quản lý và tổng hợp dữ liệu chiếm dụng chỗ đỗ xe theo thời gian thực từ cảm biến IoT, hỗ trợ truy vấn theo khu vực và từng chỗ đỗ cụ thể. \newline
+\textbf{Audit Logger:} Hệ thống ghi vết, đảm bảo tính toàn vẹn và minh bạch của mọi hành động thay đổi dữ liệu từ Admin. \newline
+\textbf{Cơ sở Dữ liệu:} Lưu trữ toàn bộ dữ liệu nghiệp vụ, tiếp nhận các yêu cầu đọc/ghi từ các service nội bộ thông qua lớp truy cập dữ liệu. \\ \hline
+\textbf{Preconditions} &
+1. Admin đã đăng nhập và được phân quyền quản trị hệ thống. \newline
+2. Ít nhất một gateway đang kết nối và truyền dữ liệu cảm biến về hệ thống trung tâm. \newline
+3. Dữ liệu chiếm dụng chỗ đỗ đã được hệ thống tổng hợp từ các cảm biến. \\ \hline
+\textbf{Trigger} & Admin chọn mục ``Tình trạng bãi đỗ xe'' trên giao diện quản trị. \\ \hline
+\textbf{Steps} &
+1. Giao diện Quản trị gửi yêu cầu tổng quan tình trạng bãi đỗ tới Parking Service. Parking Service truy vấn Cơ sở Dữ liệu và trả về tổng quan chiếm dụng, bao gồm: tổng số chỗ đỗ toàn hệ thống, số chỗ đang có xe (occupied), số chỗ trống (available), số chỗ không xác định được trạng thái (do cảm biến lỗi hoặc offline) - phân chia theo từng khu vực bãi đỗ, kèm trạng thái tổng hợp mỗi khu vực (còn chỗ / gần đầy / hết chỗ). \newline
+2. Admin chọn một khu vực bãi đỗ cụ thể để xem chi tiết. \newline
+3. Parking Service truy vấn Cơ sở Dữ liệu và trả về trạng thái từng chỗ đỗ trong khu vực được chọn. Giao diện Quản trị hiển thị sơ đồ khu vực với trạng thái từng chỗ đỗ được mã hóa bằng màu sắc: trống (available), có xe (occupied), không xác định (cảm biến offline hoặc báo lỗi). \newline
+4. Admin chọn một chỗ đỗ cụ thể trên sơ đồ. \newline
+5. Parking Service truy vấn Cơ sở Dữ liệu và trả về thông tin chỗ đỗ đó, bao gồm: mã chỗ đỗ, trạng thái hiện tại, thời điểm cập nhật trạng thái lần cuối, và mã cảm biến liên kết kèm trạng thái hoạt động của cảm biến đó. \\ \hline
+\textbf{Alternative flows} &
+\textbf{AF1 - Admin xem lịch sử biến động chiếm dụng của một khu vực (tại Step 2):} \newline
+2.1. Thay vì xem sơ đồ trực tiếp, Admin chọn ``Xem lịch sử'' của khu vực đó. \newline
+2.2. Admin chọn khoảng thời gian cần xem (theo giờ hoặc theo ngày). \newline
+2.3. Parking Service truy vấn Cơ sở Dữ liệu và trả về chuỗi dữ liệu lịch sử chiếm dụng theo khu vực và khoảng thời gian đã chọn. Giao diện Quản trị hiển thị biểu đồ biến động tỷ lệ chiếm dụng theo trục thời gian, giúp Admin nhận diện khung giờ cao điểm và thấp điểm. \newline
+2.4. Admin xem xét và kết thúc UC, hoặc quay lại Step 2 để xem khu vực khác. \newline\newline
+\textbf{AF2 - Admin ghi chú thủ công trạng thái một chỗ đỗ (tại Step 5):} \newline
+5.1. Admin phát hiện dữ liệu cảm biến không khớp với thực tế (ví dụ: cảm biến báo trống nhưng thực tế có xe). \newline
+5.2. Admin chọn ``Ghi chú trạng thái thực tế'' và nhập mô tả tình trạng. \newline
+5.3. Parking Service lưu ghi chú vào Cơ sở Dữ liệu kèm thông tin người thực hiện và thời điểm. Audit Logger ghi nhận hành động (adminId, mã chỗ đỗ, hành động ghi chú, timestamp). Giao diện Quản trị hiển thị icon cảnh báo trên chỗ đỗ đó trong sơ đồ. \newline
+5.4. UC kết thúc thành công. \\ \hline
+\textbf{Post conditions} &
+1. Tình trạng chiếm dụng bãi đỗ xe được hiển thị thành công, phản ánh dữ liệu cảm biến mới nhất mà hệ thống nhận được. \newline
+2. Nếu Admin thực hiện AF2: ghi chú trạng thái thực tế được lưu trong Cơ sở Dữ liệu và Audit Logger ghi nhật ký hành động đầy đủ. \newline
+3. Dữ liệu cảm biến không bị thay đổi bởi bất kỳ thao tác nào trong UC này. \\ \hline
+\textbf{Exception flow} &
+\textbf{E1 (Toàn bộ cảm biến của một khu vực offline):} Nếu Parking Service phát hiện tất cả cảm biến trong một khu vực đều không phản hồi, Parking Service cập nhật trạng thái khu vực đó thành ``Không xác định - mất dữ liệu cảm biến'' và loại trừ khu vực này khỏi phép tính tỷ lệ chiếm dụng tổng hợp để tránh sai lệch. Giao diện Quản trị hiển thị trạng thái này kèm cảnh báo rõ ràng. \newline
+\textbf{E2 (Dữ liệu cảm biến lỗi thời):} Nếu Parking Service phát hiện thời điểm cập nhật trạng thái của một chỗ đỗ vượt quá 5 phút so với thời điểm hiện tại, Parking Service gắn nhãn ``dữ liệu có thể lỗi thời'' trên chỗ đỗ đó và cung cấp thời điểm cập nhật lần cuối để Admin tự đánh giá độ tin cậy. \\ \hline
+\end{longtable}
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{pictures/uc56_sequence}
+    \caption{Sequence Diagram --- UC5.6: Giám sát tình trạng bãi đỗ xe}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{pictures/uc56_activity}
+    \caption{Activity Diagram --- UC5.6: Giám sát tình trạng bãi đỗ xe}
+\end{figure}
+
+\newpage
