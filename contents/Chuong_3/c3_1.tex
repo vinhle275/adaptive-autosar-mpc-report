@@ -1,2 +1,148 @@
 \chapter{Cơ sở lý thuyết}
-\section{Kiến trúc Adaptive AUTOSAR}
+\section{Kiến trúc Adaptive AUTOSAR (R25-11) và Quy trình phát triển hướng mô hình}
+
+Sự phát triển của các hệ thống hỗ trợ lái nâng cao (ADAS) và xe tự hành đặt ra yêu cầu xử lý lượng dữ liệu cảm biến lớn, thực thi các thuật toán tối ưu hóa phức tạp và hỗ trợ cập nhật phần mềm linh hoạt qua mạng. Kiến trúc truyền thống \emph{Classic AUTOSAR} --- vốn dựa trên liên kết tĩnh mã nguồn ngôn ngữ C, giao tiếp hướng tín hiệu (CAN/LIN) và hệ điều hành thời gian thực OSEK --- không còn đáp ứng được các tác vụ tính toán hiệu năng cao. Để giải quyết bài toán này, tổ chức AUTOSAR đã ban hành chuẩn \textbf{AUTOSAR Adaptive Platform} (phiên bản R25-11), xây dựng trên nền tảng hệ điều hành chuẩn \texttt{POSIX} và ngôn ngữ lập trình \texttt{C++} hiện đại \cite{autosar_ap_exp_arch}.
+
+\subsection{Tổng quan kiến trúc phân tầng ARA}
+
+Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \textbf{ARA} (\emph{AUTOSAR Runtime for Adaptive Applications}), cung cấp các giao diện lập trình chuẩn hóa cho các ứng dụng người dùng (\emph{Adaptive Applications --- AA}) chạy dưới dạng các tiến trình độc lập của hệ điều hành (\emph{OS Processes}). Như minh họa trong Hình~\ref{fig:ara_layered_arch}, kiến trúc ARA được chia thành hai nhóm cụm chức năng (\emph{Functional Clusters --- FC}) chính:
+
+\begin{itemize}
+    \item \textbf{Nhóm nền tảng (\emph{Platform Foundation FCs}):} Cung cấp các thư viện API C++ cốt lõi trực tiếp cho ứng dụng và các dịch vụ khác, bao gồm:
+    \begin{itemize}
+        \item \emph{Communication Management (\texttt{ara::com}):} Quản lý truyền thông hướng dịch vụ giữa các tiến trình cục bộ (IPC) và qua mạng (SOME/IP, DDS).
+        \item \emph{Execution Management (\texttt{ara::exec}):} Điều phối vòng đời khởi chạy, giám sát trạng thái và thu hồi tiến trình.
+        \item \emph{Diagnostic Log and Trace (\texttt{ara::log}):} Thu thập và chuẩn hóa thông điệp nhật ký phục vụ gỡ lỗi và giám sát thời gian thực.
+        \item \emph{Các phân hệ hỗ trợ khác:} Lưu trữ bền vững (\texttt{ara::per}), giám sát sức khỏe tiến trình (\texttt{ara::phm}), đồng bộ thời gian (\texttt{ara::tsync}), mật mã (\texttt{ara::crypto}) và kiểm soát truy cập (\texttt{ara::iam}).
+    \end{itemize}
+    \item \textbf{Nhóm dịch vụ nền tảng (\emph{Platform Service FCs}):} Đóng vai trò là các dịch vụ hệ thống chuẩn hóa, giao tiếp với ứng dụng thông qua \emph{Service Interfaces}, tiêu biểu gồm: Quản lý trạng thái hệ thống (\emph{State Management --- SM}), Quản lý cập nhật và cấu hình từ xa (\emph{Update and Configuration Management --- UCM}), Chẩn đoán phương tiện (\emph{Diagnostics --- DM}) và Quản lý mạng (\emph{Network Management --- NM}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.35cm and 0.4cm,
+    app/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=3pt, thick, align=center, minimum height=0.85cm, text width=3.5cm, font=\scriptsize\bfseries\color{blue!75!black}},
+    nonpf/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=3pt, thick, align=center, minimum height=0.85cm, text width=3.5cm, font=\scriptsize\bfseries\color{teal!75!black}},
+    srv/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=3pt, thick, align=center, minimum height=0.8cm, text width=1.85cm, font=\scriptsize},
+    fnd/.style={rectangle, draw=blue!65!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=0.8cm, text width=1.85cm, font=\scriptsize},
+    os/.style={rectangle, draw=gray!70!black, fill=gray!15, rounded corners=3pt, thick, align=center, minimum height=0.65cm, text width=12.4cm, font=\scriptsize\bfseries},
+    hw/.style={rectangle, draw=black!80, fill=gray!30, rounded corners=3pt, thick, align=center, minimum height=0.65cm, text width=12.4cm, font=\scriptsize\bfseries}
+]
+% Layer 1: Applications
+\node[app] (aa1) {Adaptive Application 1\\{\normalfont\tiny (User Process)}};
+\node[app, right=0.5cm of aa1] (aa2) {Adaptive Application 2\\{\normalfont\tiny (User Process)}};
+\node[nonpf, right=0.5cm of aa2] (npf) {Non-Platform Services\\{\normalfont\tiny (Extended Middleware)}};
+
+% Layer 2: ARA Platform Services
+\node[srv, below=0.55cm of aa1, xshift=-0.85cm] (sm) {\textbf{SM}\\{\tiny State Mgmt}};
+\node[srv, right=0.2cm of sm] (ucm) {\textbf{UCM}\\{\tiny Update Mgmt}};
+\node[srv, right=0.2cm of ucm] (diag) {\textbf{DM}\\{\tiny Diagnostics}};
+\node[srv, right=0.2cm of diag] (nm) {\textbf{NM}\\{\tiny Network Mgmt}};
+\node[srv, right=0.2cm of nm] (ts) {\textbf{TSync}\\{\tiny Global Time}};
+\node[srv, right=0.2cm of ts] (ids) {\textbf{IDSM}\\{\tiny Intrusion Det.}};
+
+% Layer 3: ARA Platform Foundation
+\node[fnd, below=0.35cm of sm] (com) {\texttt{ara::com}\\{\tiny Communication}};
+\node[fnd, right=0.2cm of com] (exec) {\texttt{ara::exec}\\{\tiny Execution Mgmt}};
+\node[fnd, right=0.2cm of exec] (log) {\texttt{ara::log}\\{\tiny Trace \& Log}};
+\node[fnd, right=0.2cm of log] (phm) {\texttt{ara::phm}\\{\tiny Health Mgmt}};
+\node[fnd, right=0.2cm of phm] (per) {\texttt{ara::per}\\{\tiny Persistency}};
+\node[fnd, right=0.2cm of per] (core) {\texttt{ara::core}\\{\tiny Core \& Crypto}};
+
+% Layer 4 & 5: OS & Hardware
+\node[os, below=0.55cm of com, xshift=5.25cm] (os) {Hệ điều hành chuẩn POSIX (PSE51) \& Thư viện chuẩn C++};
+\node[hw, below=0.3cm of os] (hw) {Phần cứng ECU hiệu năng cao / Máy ảo (Virtual Machine / Container)};
+
+% ARA Outer Box
+\begin{pgfonlayer}{background}
+\node[draw=blue!50!black, dashed, rounded corners=5pt, fill=blue!2, fit=(sm)(ids)(com)(core), inner sep=7pt, label=above right:{\scriptsize\bfseries\color{blue!65!black}AUTOSAR Runtime for Adaptive Applications (ARA)}] {};
+\end{pgfonlayer}
+\end{tikzpicture}%
+}
+\caption{Kiến trúc phần mềm phân tầng của AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_exp_arch}.}
+\label{fig:ara_layered_arch}
+\end{figure}
+
+\subsection{Cơ chế truyền thông hướng dịch vụ (\texttt{ara::com} và SOME/IP)}
+
+Khác với mô hình truyền thông hướng tín hiệu cố định tại thời điểm biên dịch của Classic AUTOSAR, phân hệ \textbf{Communication Management (\texttt{ara::com})} áp dụng kiến trúc hướng dịch vụ (\emph{Service-Oriented Architecture --- SOA}), cho phép các ứng dụng tìm kiếm và kết nối dịch vụ động tại thời điểm chạy \cite{autosar_ap_com}:
+
+\begin{itemize}
+    \item \textbf{Hợp đồng dịch vụ (\emph{Service Interface}):} Định nghĩa trừu tượng các thành phần dữ liệu và hành vi mà một dịch vụ cung cấp, bao gồm ba cơ chế giao tiếp:
+    \begin{enumerate}
+        \item \emph{Events:} Cơ chế xuất bản/đăng ký (\emph{Publish/Subscribe}) bất đồng bộ hoặc theo chu kỳ, truyền dữ liệu một chiều từ bên cung cấp tới các bên đăng ký.
+        \item \emph{Methods:} Cơ chế gọi thủ tục từ xa (\emph{Remote Procedure Call --- RPC}) theo mô hình yêu cầu/phản hồi (\emph{Request/Response}) hoặc gửi một chiều không chờ phản hồi (\emph{Fire-and-Forget}).
+        \item \emph{Fields:} Thuộc tính trạng thái của dịch vụ cho phép đọc (\emph{Getter}), ghi (\emph{Setter}) hoặc tự động thông báo khi giá trị thay đổi (\emph{Notifier}).
+    \end{enumerate}
+    \item \textbf{Ánh xạ ngôn ngữ (\emph{Proxy / Skeleton}) và định danh \texttt{InstanceSpecifier}:} Từ định nghĩa \emph{Service Interface}, bộ sinh mã tự động tạo ra lớp \textbf{\texttt{Skeleton}} cho bên cung cấp dịch vụ (\emph{Service Provider}, gắn với cổng \texttt{PPort}) và lớp \textbf{\texttt{Proxy}} cho bên tiêu thụ dịch vụ (\emph{Service Consumer}, gắn với cổng \texttt{RPort}). Mã nguồn ứng dụng chỉ tham chiếu tới cổng thông qua chuỗi định danh trừu tượng \texttt{ara::core::InstanceSpecifier}, tách biệt hoàn toàn logic C++ khỏi địa chỉ mạng hay giao thức vận chuyển bên dưới.
+    \item \textbf{Giao thức mạng SOME/IP và Service Discovery:} Ở tầng mạng, \texttt{ara::com} ánh xạ các lời gọi C++ sang giao thức \textbf{SOME/IP} (\emph{Scalable service-Oriented MiddlewarE over IP}) chạy trên UDP/TCP. Giao thức \textbf{SOME/IP-SD} (\emph{Service Discovery}) sử dụng các bản tin quảng bá multicast (\texttt{OfferService}, \texttt{FindService}, \texttt{SubscribeEventgroup}) để tự động phát hiện thực thể dịch vụ (\emph{Service Instance}) và thiết lập kênh truyền thông mà không cần cấu hình địa chỉ tĩnh trong mã nguồn ứng dụng.
+\end{itemize}
+
+\subsection{Quản lý thực thi và vòng đời tiến trình (\texttt{ara::exec})}
+
+Trên Adaptive Platform, mỗi ứng dụng được biên dịch thành tệp thực thi (\emph{Executable}) và có thể được khởi chạy thành một hoặc nhiều tiến trình hệ điều hành (\emph{OS Processes}) độc lập. Phân hệ \textbf{Execution Management (\texttt{ara::exec})} chịu trách nhiệm kiểm soát toàn bộ vòng đời thực thi này dựa trên các tệp cấu hình \emph{Execution Manifest} \cite{autosar_ap_exec}:
+
+\begin{itemize}
+    \item \textbf{Điều phối theo nhóm chức năng (\emph{Function Groups}):} Thay vì khởi chạy đồng loạt tất cả ứng dụng, hệ thống tổ chức các tiến trình thành từng máy trạng thái gọi là \emph{Function Group} (trong đó \texttt{MachineFG} là nhóm quản lý trạng thái tổng thể của máy như \texttt{Off}, \texttt{Startup}, \texttt{Shutdown}). Mỗi tiến trình chỉ được kích hoạt khi \emph{Function Group} mà nó phụ thuộc chuyển sang trạng thái tương ứng.
+    \item \textbf{Giám sát trạng thái tiến trình xác định:} Khi được hệ điều hành khởi tạo, tiến trình chuyển từ trạng thái \texttt{kIdle} sang \texttt{kStarting}. Sau khi hoàn tất khởi tạo tài nguyên nội bộ và các cổng giao tiếp, tiến trình bắt buộc gọi hàm \texttt{ara::exec::ExecutionClient::ReportExecutionState(kRunning)} để xác nhận sẵn sàng hoạt động với \texttt{EM}. Khi nhận tín hiệu dừng, tiến trình thực hiện dọn dẹp tài nguyên an toàn và báo cáo trạng thái \texttt{kTerminating} trước khi kết thúc hoàn toàn (\texttt{kTerminated}).
+\end{itemize}
+
+\subsection{Quy trình phát triển hướng mô hình (SPEM R25-11)}
+
+Theo đặc tả \texttt{AUTOSAR\_AP\_TR\_Methodology} (R25-11) \cite{autosar_ap_methodology}, quy trình phát triển một hệ thống Adaptive AUTOSAR tuân theo chuẩn mô hình hóa quy trình kỹ thuật phần mềm \textbf{SPEM} (\emph{Software \& Systems Process Engineering Metamodel}). Nguyên lý cốt lõi của phương pháp luận này là \textbf{tách biệt giai đoạn thiết kế độc lập phần cứng (\emph{Design})} khỏi \textbf{giai đoạn tích hợp triển khai trên máy đích (\emph{Integration \& Deployment})}, thể hiện qua Hình~\ref{fig:spem_methodology_flow}:
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.6cm and 1.1cm,
+    dbox/.style={rectangle, draw=blue!75!black, fill=blue!6, rounded corners=4pt, thick, align=center, minimum height=0.95cm, text width=3.6cm, font=\scriptsize},
+    ibox/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=4pt, thick, align=center, minimum height=0.95cm, text width=3.8cm, font=\scriptsize},
+    outb/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=4pt, thick, align=center, minimum height=0.95cm, text width=4.0cm, font=\scriptsize\bfseries\color{orange!75!black}},
+    arr/.style={-{Stealth[length=2.3mm]}, thick, color=blue!70!black}
+]
+% Phase 1: Hardware-Independent Design
+\node[dbox] (d1) {\textbf{1. DataType \& Service Interface}\\{\tiny Định nghĩa kiểu dữ liệu C++ và hợp đồng dịch vụ (\texttt{.arxml})}};
+\node[dbox, right=of d1] (d2) {\textbf{2. Application Design (SWC)}\\{\tiny Thiết kế thành phần phần mềm, cổng \texttt{RPort}/\texttt{PPort} \& \texttt{Process Design}}};
+\node[dbox, right=of d2] (d3) {\textbf{3. System \& Machine Design}\\{\tiny Cấu trúc liên kết mạng Ethernet, phân bổ \texttt{Service Instances}}};
+
+% Phase 2: Target Integration & Deployment
+\node[ibox, below=1.05cm of d1] (i1) {\textbf{4. Software Cluster Design}\\{\tiny Đóng gói ứng dụng và mô tả triển khai vào \texttt{SoftwareCluster}}};
+\node[ibox, right=of i1] (i2) {\textbf{5. Codegen \& SW Integration}\\{\tiny Sinh mã keo \texttt{Proxy}/\texttt{Skeleton}, biên dịch nhị phân \texttt{C++}}};
+\node[outb, right=of i2] (i3) {6. Runtime Manifests \& Binary\\{\normalfont\tiny \texttt{Execution}, \texttt{Service Instance}, \texttt{Machine Manifest} \& File thực thi}};
+
+% Arrows
+\draw[arr] (d1) -- (d2);
+\draw[arr] (d2) -- (d3);
+\draw[arr, dashed] (d3.south) -- ++(0,-0.45) -| node[above, pos=0.25, font=\tiny\bfseries]{Chuyển giao sang tích hợp máy đích} (i1.north);
+\draw[arr, color=teal!75!black] (i1) -- (i2);
+\draw[arr, color=teal!75!black] (i2) -- (i3);
+
+% Background Phase Boxes
+\begin{pgfonlayer}{background}
+\node[draw=blue!45, rounded corners=5pt, fill=blue!2, fit=(d1)(d3), inner sep=7pt, label=above:{\scriptsize\bfseries\color{blue!75!black}Giai đoạn 1: Thiết kế độc lập phần cứng (Hardware-Independent Design --- ARXML)}] {};
+\node[draw=teal!45, rounded corners=5pt, fill=teal!2, fit=(i1)(i3), inner sep=7pt, label=below:{\scriptsize\bfseries\color{teal!75!black}Giai đoạn 2: Tích hợp \& Triển khai máy đích (Target Integration \& Deployment)}] {};
+\end{pgfonlayer}
+\end{tikzpicture}%
+}
+\caption{Quy trình phát triển hướng mô hình chuẩn trên AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_methodology}.}
+\label{fig:spem_methodology_flow}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth} X}
+\toprule
+\textbf{Giai đoạn / Thực thể} & \textbf{Vai trò và Ý nghĩa kỹ thuật theo đặc tả R25-11} \\
+\midrule
+\textbf{Thiết kế độc lập phần cứng} (\emph{Design Phase}) & Kiến trúc sư hệ thống mô hình hóa kiểu dữ liệu, \emph{Service Interfaces}, các thành phần \emph{Adaptive SWC} và \emph{Process Design} dưới dạng tệp trao đổi chuẩn \texttt{.arxml}. Các mô hình này hoàn toàn không phụ thuộc vào phần cứng vi xử lý hay địa chỉ mạng cụ thể. \\
+\addlinespace
+\textbf{Đóng gói cụm phần mềm} (\emph{Software Cluster}) & Trên Adaptive Platform, các ứng dụng và mô tả cấu hình bắt buộc phải được gom nhóm vào một thực thể triển khai gọi là \texttt{SoftwareCluster} để quản lý phiên bản, ánh xạ lên máy đích (\emph{Machine}) và phục vụ cập nhật phần mềm. \\
+\addlinespace
+\textbf{Tích hợp và Sinh tệp cấu hình} (\emph{Integration Phase}) & Công cụ tích hợp kết hợp mô hình thiết kế với cấu hình máy đích (\emph{Machine Manifest}) để biên dịch mã nguồn C++ cùng mã keo \texttt{Proxy}/\texttt{Skeleton} thành tệp nhị phân thực thi, đồng thời xuất ra các tệp \emph{Execution Manifest} và \emph{Service Instance Manifest} định vị địa chỉ IP, cổng UDP và trạng thái khởi chạy. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Khung kiến trúc phân tầng ARA, cơ chế giao tiếp hướng dịch vụ \texttt{ara::com}/SOME/IP cùng quy trình phát triển hướng mô hình hai giai đoạn trình bày ở trên là cơ sở lý thuyết trực tiếp để nhóm thiết kế kiến trúc phần mềm, ánh xạ các dịch vụ truyền thông và triển khai bộ điều khiển QP-MPC trên công cụ PopcornSAR PAIO/PARA ở Chương 4.
