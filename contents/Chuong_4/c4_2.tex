@@ -1,0 +1,78 @@
+\section{Thiết kế Mô hình AUTOSAR \& Giao tiếp SOME/IP}
+
+Quá trình xây dựng kiến trúc phần mềm cho bộ điều khiển MPC tuân thủ nghiêm ngặt phương pháp luận thiết kế hướng mô hình (\emph{Model-Driven Design}) của đặc tả AUTOSAR Adaptive Platform R25-11. Toàn bộ cấu trúc dữ liệu, hợp đồng dịch vụ, thành phần phần mềm và ánh xạ phần cứng được mô hình hóa trên công cụ \textbf{PopcornSAR PAIO} dưới dạng các tệp chuẩn \texttt{ARXML}, làm cơ sở để trình sinh mã \textbf{PARA} tự động xuất khung mã nguồn C++ (\emph{Proxy/Skeleton}) và bộ tệp cấu hình \emph{Manifest JSON}.
+
+\subsection{Thiết kế hướng mô hình (Model-Driven Design) với ARXML}
+
+Trên công cụ PopcornSAR PAIO, kiến trúc hệ thống được xây dựng theo quy trình 5 bước phân tầng từ thiết kế logic độc lập phần cứng đến đóng gói triển khai trên nút tính toán đích (minh họa tại Hình~\ref{fig:ch4_paio_workflow}):
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.45cm,
+    stepbox/.style={rectangle, draw=blue!70!black, fill=blue!5, rounded corners=4pt, thick, align=center, minimum height=2.05cm, text width=3.15cm, font=\scriptsize, inner xsep=5pt, inner ysep=5pt},
+    outbox/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=4pt, thick, align=center, minimum height=0.85cm, text width=18.5cm, font=\scriptsize\bfseries\color{teal!75!black}, inner xsep=5pt, inner ysep=5pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=blue!70!black}
+]
+\node[stepbox] (s1) {\textbf{Bước 1: DataType}\\Khai báo Struct \&\\Mảng động C++\\(\texttt{\_DataType.arxml})};
+\node[stepbox, right=of s1] (s2) {\textbf{Bước 2: Interface}\\Định nghĩa 3 dịch vụ\\SOA \& Namespace\\(\texttt{\_Interface.arxml})};
+\node[stepbox, right=of s2] (s3) {\textbf{Bước 3: SWC \& Exec}\\Tạo \texttt{MpcController},\\Ports \& \texttt{kRunning}\\(\texttt{\_SWC.arxml})};
+\node[stepbox, right=of s3] (s4) {\textbf{Bước 4: System}\\Tạo \texttt{RPi5\_HPC},\\Ethernet \& Bind ID\\(\texttt{\_System/COM.arxml})};
+\node[stepbox, right=of s4] (s5) {\textbf{Bước 5: SW Cluster}\\Đóng gói ứng dụng\\vào Cluster đích\\(\texttt{\_SoftwareCluster})};
+
+\draw[arr] (s1.east) -- (s2.west);
+\draw[arr] (s2.east) -- (s3.west);
+\draw[arr] (s3.east) -- (s4.west);
+\draw[arr] (s4.east) -- (s5.west);
+
+\node[outbox, below=0.8cm of s3] (gen) {PARA Code Generator $\Longrightarrow$ Sinh tự động Proxy/Skeleton Headers (\texttt{ara::com}) + Bộ tệp Manifest JSON (\texttt{EM}, \texttt{CM})};
+\draw[arr, color=teal!75!black] (s5.south) -- (s5.south |- gen.north);
+\end{tikzpicture}%
+}
+\caption{Quy trình 5 bước thiết kế hướng mô hình trên PopcornSAR PAIO và sinh mã PARA.}
+\label{fig:ch4_paio_workflow}
+\end{figure}
+
+{\emergencystretch 3em
+\begin{enumerate}
+    \item \textbf{Bước 1 --- Định nghĩa Kiểu dữ liệu (\emph{DataType Editor} $\rightarrow$ \texttt{RPi5\_HPC\_\allowbreak DataType.arxml}):} Khai báo các kiểu dữ liệu cơ sở (\texttt{float}, \texttt{double}, \texttt{uint32}, \texttt{boolean}), các kiểu cấu trúc (\emph{Implementation Data Type} dạng \texttt{STRUCTURE}) như \texttt{VehicleState}, \texttt{TrajectoryPoint}, \texttt{ObstacleActor}, \texttt{CorridorBounds}, \texttt{Vehicle\allowbreak ControlCmd}, cùng các kiểu mảng động (\texttt{DYNAMIC\_ARRAY}) như \texttt{TrajectoryList} và \texttt{Obstacle\allowbreak ActorList} ánh xạ trực tiếp sang \texttt{std::vector} trong C++20.
+    \item \textbf{Bước 2 --- Thiết kế Giao diện Dịch vụ (\emph{Interface Editor} $\rightarrow$ \texttt{RPi5\_HPC\_\allowbreak Interface.arxml}):} Xây dựng 3 giao diện dịch vụ hướng sự kiện (\emph{Event-based Service Interfaces}) kèm không gian tên C++ tương ứng: \texttt{VehicleState\allowbreak ServiceInterface} (\texttt{namespace vehicle::motion}), \texttt{Perception\allowbreak ServiceInterface} (\texttt{namespace perception}) và \texttt{VehicleControl\allowbreak ServiceInterface} (\texttt{namespace vehicle::control}).
+    \item \textbf{Bước 3 --- Mô hình hóa Thành phần Phần mềm \& Hành vi Thực thi (\emph{VFB Editor} $\rightarrow$ \texttt{RPi5\_HPC\_\allowbreak SWC.arxml}):} Khởi tạo thành phần ứng dụng \texttt{MpcController\allowbreak AppType} (\texttt{AdaptiveApplication\allowbreak SwComponentType}) với 2 cổng nhận dữ liệu (\texttt{RPort\_\allowbreak VehicleMotion}, \texttt{RPort\_\allowbreak Perception}) và 1 cổng phát lệnh (\texttt{PPort\_\allowbreak VehicleControl}), sau đó tổ hợp vào \texttt{Vehicle\allowbreak CompositionType}. Tại thẻ \texttt{AA Internal Behavior > EXECUTION}, khai báo thực thể \texttt{Executable} và tiến trình \texttt{MpcController\allowbreak AppType\_Process} với thuộc tính \texttt{REPORTING-BEHAVIOR = REPORTS-EXECUTION-STATE}, bắt buộc ứng dụng báo cáo trạng thái \texttt{kRunning} cho \emph{Execution Management}.
+    \item \textbf{Bước 4 --- Cấu hình Hạ tầng Mạng \& Ánh xạ Phần cứng (\emph{System Editor} $\rightarrow$ \texttt{\_System.arxml}, \texttt{\_COM.arxml}):} Khởi tạo nút tính toán \texttt{RPi5\_HPC} (\texttt{Machine}), gắn bộ điều khiển mạng \texttt{RPi5\_\allowbreak EthController} và cổng kết nối \texttt{RPi5\_\allowbreak EthConnector} vào cụm mạng \texttt{EthernetCluster\_0}. Thực hiện ánh xạ thành phần phần mềm \texttt{cp\_Vehicle\allowbreak Composition} lên \texttt{RPi5\_HPC}, đồng thời cấu hình triển khai giao thức SOME/IP và khởi tạo các thực thể dịch vụ mạng.
+    \item \textbf{Bước 5 --- Nhập nền tảng PARA \& Đóng gói Software Cluster (\texttt{RPi5\_HPC\_\allowbreak SoftwareCluster.arxml}):} Theo nguyên tắc của đặc tả R25-11, một tiến trình chỉ có thể triển khai thực thi khi được đóng gói trong một cụm phần mềm. Sau khi chạy \texttt{PARA Platform Import} để nạp cấu hình các module nền tảng (\texttt{EM}, \texttt{CM}, \texttt{SM} với ngưỡng \texttt{maxActionListDuration = 5.0 s}), ứng dụng \texttt{MpcController\allowbreak AppType} được đăng ký vào \texttt{RPi5\_HPC\_\allowbreak SoftwareCluster0} (\texttt{Version = 1.0.0}) gắn với nút \texttt{RPi5\_HPC} trước khi thực hiện sinh mã tự động.
+\end{enumerate}
+}
+
+\subsection{Thiết kế giao tiếp hướng dịch vụ (SOA) qua SOME/IP}
+
+Để tách biệt hoàn toàn mã nguồn thuật toán C++ khỏi các tham số mạng vật lý (địa chỉ IP, cổng UDP), hệ thống sử dụng cơ chế ánh xạ thực thể dịch vụ (\emph{Service Instance Mapping}) thông qua chuỗi định danh \texttt{InstanceSpecifier}. Trong mã nguồn, ứng dụng chỉ tham chiếu tới đường dẫn cổng trừu tượng (ví dụ \texttt{"MpcControllerAppType/AA/RPort\_VehicleMotion"}), còn thông số định tuyến mạng được lưu trong các tệp Manifest JSON.
+
+\subsubsection{Đặc tả 3 giao diện dịch vụ và ánh xạ thực thể mạng}
+Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ hợp đồng dữ liệu, định danh dịch vụ và cấu hình cổng giao vận của 3 dịch vụ SOME/IP trong hệ thống:
+
+\begin{table}[H]
+\centering
+\caption{Đặc tả chi tiết 3 dịch vụ truyền thông hướng dịch vụ SOME/IP trên nút \texttt{RPi5\_HPC}.}
+\label{tab:ch4_someip_services}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{blue!8}
+\textbf{Cổng trên SWC \& Vai trò} & \textbf{Service Interface} & \textbf{Định danh \& Giao vận} & \textbf{Danh sách Events \& Trường dữ liệu} \\
+\hline
+\texttt{RPort\_\allowbreak VehicleMotion}\newline(Consumer Proxy) & \texttt{VehicleState\allowbreak ServiceInterface} & \texttt{Service ID = 4096}\newline(\texttt{0x1000})\newline\texttt{Instance ID = 1}\newline UDP Port: \texttt{31000} & \textbf{Event 1 (\texttt{vehicleStateEvent}):} Trạng thái động học xe $(x, y, \psi, v)$.\newline\textbf{Event 2 (\texttt{trajectoryEvent}):} Quỹ đạo tham chiếu cục bộ $(x, y, \theta, v_{\text{ref}})$. \\
+\hline
+\texttt{RPort\_\allowbreak Perception}\newline(Consumer Proxy) & \texttt{Perception\allowbreak ServiceInterface} & \texttt{Service ID = 4098}\newline(\texttt{0x1002})\newline\texttt{Instance ID = 1}\newline UDP Port: \texttt{31001} & \textbf{Event 1 (\texttt{obstaclesEvent}):} Danh sách vật cản (\texttt{id}, tọa độ, kích thước, vận tốc).\newline\textbf{Event 2 (\texttt{corridorEvent}):} Biên làn đường (\texttt{road\_min}, \texttt{road\_max}, \texttt{is\_yellow\_solid}, \texttt{is\_junction}). \\
+\hline
+\texttt{PPort\_\allowbreak VehicleControl}\newline(Provider Skeleton) & \texttt{VehicleControl\allowbreak ServiceInterface} & \texttt{Service ID = 4097}\newline(\texttt{0x1001})\newline\texttt{Instance ID = 1}\newline UDP Port: \texttt{32000} & \textbf{Event 1 (\texttt{controlCommand\allowbreak Event}):} Lệnh chấp hành tối ưu góc lái \texttt{steering\_angle} ($\text{rad}$) và gia tốc \texttt{acceleration} ($\text{m/s}^2$). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsubsection{Cơ chế tìm kiếm dịch vụ, tuần tự hóa và tối ưu kích thước gói tin UDP}
+\begin{itemize}
+    \item \textbf{Tìm kiếm dịch vụ động (SOME/IP-SD) \& Tương thích phiên bản:} Cả phía ECU và CARLA Bridge đều sử dụng địa chỉ Multicast chuẩn \texttt{224.244.224.245:30490} với thời gian sống \texttt{TTL = 16777215} (\texttt{0xFFFFFF}) để khám phá và đăng ký dịch vụ tự động. Tại các cổng tiêu thụ (\texttt{RPort\_VehicleMotion}, \texttt{RPort\_Perception}), cấu hình phiên bản phụ được đặt là \texttt{minor-version = ANY} để đảm bảo khả năng tương thích ngược khi mở rộng trường dữ liệu; trong khi cổng phát lệnh \texttt{PPort\_VehicleControl} quảng bá định kỳ mỗi $0.5\text{ s}$ (\texttt{offer-cyclic = 0.5}) và truyền trực tiếp bằng Unicast UDP (\texttt{threshold = 0}) nhằm tối thiểu hóa độ trễ.
+    \item \textbf{Đóng gói nhị phân chuẩn Big-Endian:} Toàn bộ cấu trúc dữ liệu và mảng động được tuần tự hóa theo định dạng khung tin SOME/IP (Header 16 byte gồm \emph{Message ID, Length, Request ID, Protocol/Interface Version, Message Type, Return Code} theo sau bởi Payload chuẩn hóa thứ tự byte \emph{Big-Endian}), đảm bảo tính nhất quán dữ liệu giữa Python trên máy trạm mô phỏng và C++20 trên PARA Runtime.
+    \item \textbf{Kỹ thuật cắt giảm điểm quỹ đạo (\texttt{subsample\_for\_udp}):} Theo đặc tả giao thức IPv4/UDP, kích thước tối đa của phần tải dữ liệu (\emph{UDP Payload}) bị giới hạn ở mức $65,507\text{ bytes}$. Do quỹ đạo tham chiếu toàn cục từ bản đồ OpenDRIVE có thể chứa hàng nghìn điểm \texttt{TrajectoryPoint} ($32\text{ bytes/điểm}$), việc truyền nguyên vẹn sẽ gây phân mảnh hoặc tràn gói tin UDP. Để khắc phục, cầu nối áp dụng hàm \texttt{subsample\_for\_udp} giới hạn số lượng điểm gửi đi ở mức tối đa \textbf{$1,850\text{ điểm}$} (tương đương $59,200\text{ bytes} + \text{Header} \le 59,204\text{ bytes}$), vừa đảm bảo nằm trọn trong một gói tin UDP duy nhất (không phân mảnh IP), vừa bảo toàn độ phân giải hình học dọc theo tầm nhìn dự báo của bộ điều khiển MPC.
+\end{itemize}
