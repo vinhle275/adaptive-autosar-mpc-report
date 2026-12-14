@@ -22,43 +22,43 @@ Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.35cm and 0.4cm,
-    app/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=3pt, thick, align=center, minimum height=0.85cm, text width=3.5cm, font=\scriptsize\bfseries\color{blue!75!black}},
-    nonpf/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=3pt, thick, align=center, minimum height=0.85cm, text width=3.5cm, font=\scriptsize\bfseries\color{teal!75!black}},
-    srv/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=3pt, thick, align=center, minimum height=0.8cm, text width=1.85cm, font=\scriptsize},
-    fnd/.style={rectangle, draw=blue!65!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=0.8cm, text width=1.85cm, font=\scriptsize},
-    os/.style={rectangle, draw=gray!70!black, fill=gray!15, rounded corners=3pt, thick, align=center, minimum height=0.65cm, text width=12.4cm, font=\scriptsize\bfseries},
-    hw/.style={rectangle, draw=black!80, fill=gray!30, rounded corners=3pt, thick, align=center, minimum height=0.65cm, text width=12.4cm, font=\scriptsize\bfseries}
+    node distance=0.35cm and 0.22cm,
+    app/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=3pt, thick, align=center, minimum height=0.9cm, text width=4.3cm, font=\scriptsize\bfseries\color{blue!75!black}, inner xsep=5pt, inner ysep=5pt},
+    nonpf/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=3pt, thick, align=center, minimum height=0.9cm, text width=4.3cm, font=\scriptsize\bfseries\color{teal!75!black}, inner xsep=5pt, inner ysep=5pt},
+    srv/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=3pt, thick, align=center, minimum height=0.85cm, text width=1.9cm, font=\scriptsize, inner xsep=4pt, inner ysep=4pt},
+    fnd/.style={rectangle, draw=blue!65!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=0.85cm, text width=1.9cm, font=\scriptsize, inner xsep=4pt, inner ysep=4pt},
+    os/.style={rectangle, draw=gray!70!black, fill=gray!15, rounded corners=3pt, thick, align=center, minimum height=0.7cm, text width=14.18cm, font=\scriptsize\bfseries, inner xsep=7pt, inner ysep=4pt},
+    hw/.style={rectangle, draw=black!80, fill=gray!30, rounded corners=3pt, thick, align=center, minimum height=0.7cm, text width=14.18cm, font=\scriptsize\bfseries, inner xsep=7pt, inner ysep=4pt}
 ]
-% Layer 1: Applications
-\node[app] (aa1) {Adaptive Application 1\\{\normalfont\tiny (User Process)}};
-\node[app, right=0.5cm of aa1] (aa2) {Adaptive Application 2\\{\normalfont\tiny (User Process)}};
-\node[nonpf, right=0.5cm of aa2] (npf) {Non-Platform Services\\{\normalfont\tiny (Extended Middleware)}};
+% Layer 2: ARA Platform Services (centered around x=0)
+\node[srv, anchor=east, xshift=-0.11cm] (diag) {\textbf{DM}\\{\tiny Diagnostics}};
+\node[srv, left=0.22cm of diag] (ucm) {\textbf{UCM}\\{\tiny Update Mgmt}};
+\node[srv, left=0.22cm of ucm] (sm) {\textbf{SM}\\{\tiny State Mgmt}};
+\node[srv, right=0.22cm of diag] (nm) {\textbf{NM}\\{\tiny Network Mgmt}};
+\node[srv, right=0.22cm of nm] (ts) {\textbf{TSync}\\{\tiny Global Time}};
+\node[srv, right=0.22cm of ts] (ids) {\textbf{IDSM}\\{\tiny Intrusion Det.}};
 
-% Layer 2: ARA Platform Services
-\node[srv, below=0.55cm of aa1, xshift=-0.85cm] (sm) {\textbf{SM}\\{\tiny State Mgmt}};
-\node[srv, right=0.2cm of sm] (ucm) {\textbf{UCM}\\{\tiny Update Mgmt}};
-\node[srv, right=0.2cm of ucm] (diag) {\textbf{DM}\\{\tiny Diagnostics}};
-\node[srv, right=0.2cm of diag] (nm) {\textbf{NM}\\{\tiny Network Mgmt}};
-\node[srv, right=0.2cm of nm] (ts) {\textbf{TSync}\\{\tiny Global Time}};
-\node[srv, right=0.2cm of ts] (ids) {\textbf{IDSM}\\{\tiny Intrusion Det.}};
-
-% Layer 3: ARA Platform Foundation
+% Layer 3: ARA Platform Foundation (aligned column-by-column under Layer 2)
 \node[fnd, below=0.35cm of sm] (com) {\texttt{ara::com}\\{\tiny Communication}};
-\node[fnd, right=0.2cm of com] (exec) {\texttt{ara::exec}\\{\tiny Execution Mgmt}};
-\node[fnd, right=0.2cm of exec] (log) {\texttt{ara::log}\\{\tiny Trace \& Log}};
-\node[fnd, right=0.2cm of log] (phm) {\texttt{ara::phm}\\{\tiny Health Mgmt}};
-\node[fnd, right=0.2cm of phm] (per) {\texttt{ara::per}\\{\tiny Persistency}};
-\node[fnd, right=0.2cm of per] (core) {\texttt{ara::core}\\{\tiny Core \& Crypto}};
-
-% Layer 4 & 5: OS & Hardware
-\node[os, below=0.55cm of com, xshift=5.25cm] (os) {Hệ điều hành chuẩn POSIX (PSE51) \& Thư viện chuẩn C++};
-\node[hw, below=0.3cm of os] (hw) {Phần cứng ECU hiệu năng cao / Máy ảo (Virtual Machine / Container)};
+\node[fnd, below=0.35cm of ucm] (exec) {\texttt{ara::exec}\\{\tiny Execution Mgmt}};
+\node[fnd, below=0.35cm of diag] (log) {\texttt{ara::log}\\{\tiny Trace \& Log}};
+\node[fnd, below=0.35cm of nm] (phm) {\texttt{ara::phm}\\{\tiny Health Mgmt}};
+\node[fnd, below=0.35cm of ts] (per) {\texttt{ara::per}\\{\tiny Persistency}};
+\node[fnd, below=0.35cm of ids] (core) {\texttt{ara::core}\\{\tiny Core \& Crypto}};
 
 % ARA Outer Box
 \begin{pgfonlayer}{background}
-\node[draw=blue!50!black, dashed, rounded corners=5pt, fill=blue!2, fit=(sm)(ids)(com)(core), inner sep=7pt, label=above right:{\scriptsize\bfseries\color{blue!65!black}AUTOSAR Runtime for Adaptive Applications (ARA)}] {};
+\node[draw=blue!50!black, dashed, rounded corners=5pt, fill=blue!2, fit=(sm)(ids)(com)(core), inner sep=7pt, label={[yshift=2pt]above:{\scriptsize\bfseries\color{blue!65!black}AUTOSAR Runtime for Adaptive Applications (ARA)}}] (ara) {};
 \end{pgfonlayer}
+
+% Layer 1: Applications (centered above ARA outer box)
+\node[app, above=0.95cm of ara.north, anchor=south] (aa2) {Adaptive Application 2\\{\normalfont\tiny (User Process)}};
+\node[app, left=0.45cm of aa2] (aa1) {Adaptive Application 1\\{\normalfont\tiny (User Process)}};
+\node[nonpf, right=0.45cm of aa2] (npf) {Non-Platform Services\\{\normalfont\tiny (Extended Middleware)}};
+
+% Layer 4 & 5: OS & Hardware (centered below ARA outer box, matching width)
+\node[os, below=0.4cm of ara.south, anchor=north] (os) {Hệ điều hành chuẩn POSIX (PSE51) \& Thư viện chuẩn C++};
+\node[hw, below=0.28cm of os.south, anchor=north] (hw) {Phần cứng ECU hiệu năng cao / Máy ảo (Virtual Machine / Container)};
 \end{tikzpicture}%
 }
 \caption{Kiến trúc phần mềm phân tầng của AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_exp_arch}.}
@@ -86,7 +86,7 @@ Trên Adaptive Platform, mỗi ứng dụng được biên dịch thành tệp t
 
 \begin{itemize}
     \item \textbf{Điều phối theo nhóm chức năng (\emph{Function Groups}):} Thay vì khởi chạy đồng loạt tất cả ứng dụng, hệ thống tổ chức các tiến trình thành từng máy trạng thái gọi là \emph{Function Group} (trong đó \texttt{MachineFG} là nhóm quản lý trạng thái tổng thể của máy như \texttt{Off}, \texttt{Startup}, \texttt{Shutdown}). Mỗi tiến trình chỉ được kích hoạt khi \emph{Function Group} mà nó phụ thuộc chuyển sang trạng thái tương ứng.
-    \item \textbf{Giám sát trạng thái tiến trình xác định:} Khi được hệ điều hành khởi tạo, tiến trình chuyển từ trạng thái \texttt{kIdle} sang \texttt{kStarting}. Sau khi hoàn tất khởi tạo tài nguyên nội bộ và các cổng giao tiếp, tiến trình bắt buộc gọi hàm \texttt{ara::exec::ExecutionClient::ReportExecutionState(kRunning)} để xác nhận sẵn sàng hoạt động với \texttt{EM}. Khi nhận tín hiệu dừng, tiến trình thực hiện dọn dẹp tài nguyên an toàn và báo cáo trạng thái \texttt{kTerminating} trước khi kết thúc hoàn toàn (\texttt{kTerminated}).
+    \item \textbf{Giám sát trạng thái tiến trình xác định:} Khi được hệ điều hành khởi tạo, tiến trình chuyển từ trạng thái \texttt{kIdle} sang \texttt{kStarting}. Sau khi hoàn tất khởi tạo tài nguyên nội bộ và các cổng giao tiếp, tiến trình bắt buộc gọi hàm \texttt{ara::exec::\allowbreak ExecutionClient::\allowbreak ReportExecutionState(\allowbreak kRunning)} để xác nhận sẵn sàng hoạt động với \texttt{EM}. Khi nhận tín hiệu dừng, tiến trình thực hiện dọn dẹp tài nguyên an toàn và báo cáo trạng thái \texttt{kTerminating} trước khi kết thúc hoàn toàn (\texttt{kTerminated}).
 \end{itemize}
 
 \subsection{Quy trình phát triển hướng mô hình (SPEM R25-11)}
@@ -109,20 +109,20 @@ Theo đặc tả \texttt{AUTOSAR\_AP\_TR\_Methodology} (R25-11) \cite{autosar_ap
 \node[dbox, right=of d2] (d3) {\textbf{3. System \& Machine Design}\\{\tiny Cấu trúc liên kết mạng Ethernet, phân bổ \texttt{Service Instances}}};
 
 % Phase 2: Target Integration & Deployment
-\node[ibox, below=1.05cm of d1] (i1) {\textbf{4. Software Cluster Design}\\{\tiny Đóng gói ứng dụng và mô tả triển khai vào \texttt{SoftwareCluster}}};
+\node[ibox, below=1.65cm of d1] (i1) {\textbf{4. Software Cluster Design}\\{\tiny Đóng gói ứng dụng và mô tả triển khai vào \texttt{SoftwareCluster}}};
 \node[ibox, right=of i1] (i2) {\textbf{5. Codegen \& SW Integration}\\{\tiny Sinh mã keo \texttt{Proxy}/\texttt{Skeleton}, biên dịch nhị phân \texttt{C++}}};
 \node[outb, right=of i2] (i3) {6. Runtime Manifests \& Binary\\{\normalfont\tiny \texttt{Execution}, \texttt{Service Instance}, \texttt{Machine Manifest} \& File thực thi}};
 
 % Arrows
 \draw[arr] (d1) -- (d2);
 \draw[arr] (d2) -- (d3);
-\draw[arr, dashed] (d3.south) -- ++(0,-0.45) -| node[above, pos=0.25, font=\tiny\bfseries]{Chuyển giao sang tích hợp máy đích} (i1.north);
+\draw[arr, dashed] (d3.south) -- ++(0,-0.90) -| node[above=2pt, pos=0.25, font=\tiny\bfseries]{Chuyển giao sang tích hợp máy đích} (i1.north);
 \draw[arr, color=teal!75!black] (i1) -- (i2);
 \draw[arr, color=teal!75!black] (i2) -- (i3);
 
 % Background Phase Boxes
 \begin{pgfonlayer}{background}
-\node[draw=blue!45, rounded corners=5pt, fill=blue!2, fit=(d1)(d3), inner sep=7pt, label=above:{\scriptsize\bfseries\color{blue!75!black}Giai đoạn 1: Thiết kế độc lập phần cứng (Hardware-Independent Design --- ARXML)}] {};
+\node[draw=blue!45, rounded corners=5pt, fill=blue!2, fit=(d1)(d3), inner sep=7pt, label=above:{\scriptsize\bfseries\color{blue!75!black}Giai đoạn 1: Thiết kế độc lập phần cứng (Hardware-Independent Design - ARXML)}] {};
 \node[draw=teal!45, rounded corners=5pt, fill=teal!2, fit=(i1)(i3), inner sep=7pt, label=below:{\scriptsize\bfseries\color{teal!75!black}Giai đoạn 2: Tích hợp \& Triển khai máy đích (Target Integration \& Deployment)}] {};
 \end{pgfonlayer}
 \end{tikzpicture}%
@@ -131,18 +131,23 @@ Theo đặc tả \texttt{AUTOSAR\_AP\_TR\_Methodology} (R25-11) \cite{autosar_ap
 \label{fig:spem_methodology_flow}
 \end{figure}
 
-\begin{center}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.26\textwidth} X}
-\toprule
+\begin{table}[H]
+\centering
+\caption{Vai trò và ý nghĩa kỹ thuật của các giai đoạn và thực thể trong quy trình SPEM R25-11.}
+\label{tab:ch3_spem_roles}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.26\textwidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{blue!8}
 \textbf{Giai đoạn / Thực thể} & \textbf{Vai trò và Ý nghĩa kỹ thuật theo đặc tả R25-11} \\
-\midrule
+\hline
 \textbf{Thiết kế độc lập phần cứng} (\emph{Design Phase}) & Kiến trúc sư hệ thống mô hình hóa kiểu dữ liệu, \emph{Service Interfaces}, các thành phần \emph{Adaptive SWC} và \emph{Process Design} dưới dạng tệp trao đổi chuẩn \texttt{.arxml}. Các mô hình này hoàn toàn không phụ thuộc vào phần cứng vi xử lý hay địa chỉ mạng cụ thể. \\
-\addlinespace
+\hline
 \textbf{Đóng gói cụm phần mềm} (\emph{Software Cluster}) & Trên Adaptive Platform, các ứng dụng và mô tả cấu hình bắt buộc phải được gom nhóm vào một thực thể triển khai gọi là \texttt{SoftwareCluster} để quản lý phiên bản, ánh xạ lên máy đích (\emph{Machine}) và phục vụ cập nhật phần mềm. \\
-\addlinespace
+\hline
 \textbf{Tích hợp và Sinh tệp cấu hình} (\emph{Integration Phase}) & Công cụ tích hợp kết hợp mô hình thiết kế với cấu hình máy đích (\emph{Machine Manifest}) để biên dịch mã nguồn C++ cùng mã keo \texttt{Proxy}/\texttt{Skeleton} thành tệp nhị phân thực thi, đồng thời xuất ra các tệp \emph{Execution Manifest} và \emph{Service Instance Manifest} định vị địa chỉ IP, cổng UDP và trạng thái khởi chạy. \\
-\bottomrule
+\hline
 \end{tabularx}
-\end{center}
+\end{table}
 
 Khung kiến trúc phân tầng ARA, cơ chế giao tiếp hướng dịch vụ \texttt{ara::com}/SOME/IP cùng quy trình phát triển hướng mô hình hai giai đoạn trình bày ở trên là cơ sở lý thuyết trực tiếp để nhóm thiết kế kiến trúc phần mềm, ánh xạ các dịch vụ truyền thông và triển khai bộ điều khiển QP-MPC trên công cụ PopcornSAR PAIO/PARA ở Chương 4.
