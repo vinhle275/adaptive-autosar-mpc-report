@@ -1,0 +1,252 @@
+\section{Kiến trúc nền tảng AUTOSAR Adaptive Platform (R25-11)}
+
+Sự phát triển của các hệ thống hỗ trợ lái nâng cao (ADAS) và xe tự hành đặt ra yêu cầu xử lý đồng thời lượng dữ liệu lớn từ nhiều cảm biến, thực thi các thuật toán tối ưu hóa theo thời gian thực và hỗ trợ cập nhật phần mềm linh hoạt qua mạng. Kiến trúc truyền thống \emph{Classic AUTOSAR} -- vốn dựa trên liên kết tĩnh mã nguồn ngôn ngữ C, giao tiếp hướng tín hiệu (CAN/LIN) và hệ điều hành thời gian thực OSEK -- không còn đáp ứng được các tác vụ tính toán hiệu năng cao. Để giải quyết bài toán này, tổ chức AUTOSAR đã ban hành chuẩn \textbf{AUTOSAR Adaptive Platform} (phiên bản R25-11), xây dựng trên nền tảng hệ điều hành chuẩn \texttt{POSIX} và ngôn ngữ lập trình \texttt{C++} hiện đại \cite{autosar_ap_exp_arch}.
+
+\subsection{Tổng quan kiến trúc phân tầng ARA và nền tảng POSIX/C++}
+
+Khác với Classic Platform (nơi toàn bộ phần mềm được biên dịch thành một ảnh nhị phân duy nhất trên vi điều khiển), các ứng dụng trên Adaptive Platform (\emph{Adaptive Applications} -- AA) thực thi dưới dạng các tiến trình hệ điều hành (\emph{OS Processes}) độc lập, có thể khởi chạy, phân bổ tài nguyên và dừng động trong suốt vòng đời vận hành của phương tiện \cite{autosar_ap_exp_arch}. Bảng~\ref{tab:ch3_classic_vs_adaptive} đối chiếu các đặc trưng kỹ thuật cốt lõi giữa hai nền tảng:
+
+\begin{table}[H]
+    \centering
+    \caption{So sánh kiến trúc giữa AUTOSAR Classic Platform và Adaptive Platform \cite{autosar_ap_exp_arch}.}
+    \label{tab:ch3_classic_vs_adaptive}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{gray!15}
+        \textbf{Tiêu chí kỹ thuật}    & \textbf{AUTOSAR Classic Platform}                                   & \textbf{AUTOSAR Adaptive Platform}                                                                                 \\
+        \hline
+        \textbf{Phần cứng mục tiêu}   & Vi điều khiển nhúng tài nguyên hạn chế (MCU, kiến trúc Cortex-R/M). & Bộ xử lý hiệu năng cao (HPC, SoC đa nhân Cortex-A, x86\_64).                                                       \\
+        \hline
+        \textbf{Hệ điều hành}         & OSEK / AUTOSAR OS (lập lịch tĩnh, không bảo vệ bộ nhớ ảo đầy đủ).   & Hệ điều hành chuẩn POSIX PSE51 (ví dụ Linux), hỗ trợ đa tiến trình và không gian địa chỉ ảo độc lập.               \\
+        \hline
+        \textbf{Ngôn ngữ lập trình}   & Ngôn ngữ C (chuẩn C90/C99).                                         & Ngôn ngữ C++ hiện đại (C++14/17/20) kèm thư viện chuẩn STL.                                                        \\
+        \hline
+        \textbf{Mô hình truyền thông} & Hướng tín hiệu (\emph{Signal-based}): CAN, LIN, FlexRay.            & Hướng dịch vụ (\emph{Service-Oriented}): SOME/IP, DDS, IPC cục bộ.                                                 \\
+        \hline
+        \textbf{Cấu hình \& Cập nhật} & Liên kết tĩnh lúc biên dịch; cập nhật toàn bộ firmware ECU.         & Cấu hình động lúc khởi chạy qua tệp \emph{Manifest}; cập nhật từng cụm phần mềm (\emph{Software Cluster}) qua OTA. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \textbf{ARA} (\emph{AUTOSAR Runtime for Adaptive Applications}), đóng vai trò lớp trung gian (\emph{Middleware}) cung cấp các giao diện lập trình chuẩn hóa cho ứng dụng người dùng. Như minh họa tại Hình~\ref{fig:ch3_ara_architecture}, kiến trúc ARA được tổ chức thành hai nhóm cụm chức năng (\emph{Functional Clusters} -- FC) chính:
+
+\begin{itemize}
+    \item \textbf{Nhóm nền tảng (\emph{Platform Foundation FCs}):} Cung cấp các thư viện API C++ cốt lõi trực tiếp cho ứng dụng và các dịch vụ khác, bao gồm: \emph{Communication Management} (\texttt{ara::com}), \emph{Execution Management} (\texttt{ara::exec}), \emph{Diagnostic Log and Trace} (\texttt{ara::log}), \emph{Persis\-tency} (\texttt{ara::per}), \emph{Platform Health Management} (\texttt{ara::phm}), \emph{Time Syn\-chro\-ni\-za\-tion} (\texttt{ara::tsync}), \emph{Cryptography} (\texttt{ara::crypto}) và \emph{Identity and Access Management} (\texttt{ara::iam}).
+    \item \textbf{Nhóm dịch vụ nền tảng (\emph{Platform Service FCs}):} Đóng vai trò là các dịch vụ hệ thống chuẩn hóa, giao tiếp với ứng dụng thông qua \emph{Service Interfaces}, tiêu biểu gồm: Quản lý trạng thái hệ thống (\emph{State Management} -- SM), Quản lý cập nhật và cấu hình từ xa (\emph{Update and Configuration Management} -- UCM), Chẩn đoán phương tiện (\emph{Diagnostics} -- DM) và Quản lý mạng (\emph{Network Management} -- NM).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+                app/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=4.0cm, text width=3.8cm, inner sep=0.1cm, font=\scriptsize\bfseries\color{blue!75!black}},
+                nonpf/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=4.0cm, text width=3.8cm, inner sep=0.1cm, font=\scriptsize\bfseries\color{teal!75!black}},
+                srv/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=2.0cm, text width=1.8cm, inner sep=0.1cm, font=\scriptsize},
+                fnd/.style={rectangle, draw=blue!65!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=2.0cm, text width=1.8cm, inner sep=0.1cm, font=\scriptsize},
+                os/.style={rectangle, draw=gray!70!black, fill=gray!15, rounded corners=3pt, thick, align=center, minimum height=0.7cm, minimum width=13.0cm, text width=12.8cm, inner sep=0.1cm, font=\scriptsize\bfseries},
+                hw/.style={rectangle, draw=black!80, fill=gray!30, rounded corners=3pt, thick, align=center, minimum height=0.7cm, minimum width=13.0cm, text width=12.8cm, inner sep=0.1cm, font=\scriptsize\bfseries}
+            ]
+            % Layer 1: Applications (Total width = 3*4.0 + 2*0.5 = 13.0cm)
+            \node[app] (aa1) at (0,0) {Adaptive Application 1\\{\normalfont\tiny (User Process)}};
+            \node[app, right=0.5cm of aa1] (aa2) {Adaptive Application 2\\{\normalfont\tiny (User Process)}};
+            \node[nonpf, right=0.5cm of aa2] (npf) {Non-Platform Services\\{\normalfont\tiny (Extended Middleware)}};
+
+            % Layer 2: ARA Platform Services (Total width = 6*2.0 + 5*0.2 = 13.0cm)
+            \node[srv, below=0.95cm of aa1.south west, anchor=north west] (sm) {\textbf{SM}\\{\tiny State Mgmt}};
+            \node[srv, right=0.2cm of sm] (ucm) {\textbf{UCM}\\{\tiny Update Mgmt}};
+            \node[srv, right=0.2cm of ucm] (diag) {\textbf{DM}\\{\tiny Diagnostics}};
+            \node[srv, right=0.2cm of diag] (nm) {\textbf{NM}\\{\tiny Network Mgmt}};
+            \node[srv, right=0.2cm of nm] (ts) {\textbf{TSync}\\{\tiny Global Time}};
+            \node[srv, right=0.2cm of ts] (ids) {\textbf{IDSM}\\{\tiny Intrusion Det.}};
+
+            % Layer 3: ARA Platform Foundation
+            \node[fnd, below=0.3cm of sm] (com) {\texttt{ara::com}\\{\tiny Communication}};
+            \node[fnd, right=0.2cm of com] (exec) {\texttt{ara::exec}\\{\tiny Exec. Mgmt}};
+            \node[fnd, right=0.2cm of exec] (log) {\texttt{ara::log}\\{\tiny Trace \& Log}};
+            \node[fnd, right=0.2cm of log] (phm) {\texttt{ara::phm}\\{\tiny Health Mgmt}};
+            \node[fnd, right=0.2cm of phm] (per) {\texttt{ara::per}\\{\tiny Persistency}};
+            \node[fnd, right=0.2cm of per] (core) {\texttt{ara::core}\\{\tiny Core \& Crypto}};
+
+            % Layer 4 & 5: OS & Hardware (Total width = 13.0cm)
+            \node[os, below=0.55cm of com.south west, anchor=north west] (os) {Hệ điều hành chuẩn POSIX (PSE51) \& Thư viện chuẩn C++};
+            \node[hw, below=0.25cm of os.south west, anchor=north west] (hw) {Phần cứng ECU hiệu năng cao (HPC) / Môi trường ảo hóa Container};
+
+            % ARA Outer Box
+            \begin{pgfonlayer}{background}
+                \node[draw=blue!50!black, dashed, rounded corners=5pt, fill=blue!2, fit=(sm)(ids)(com)(core), inner sep=8pt, label={[fill=white, inner sep=2pt]above:{\scriptsize\bfseries\color{blue!65!black}AUTOSAR Runtime for Adaptive Applications (ARA)}}] {};
+            \end{pgfonlayer}
+        \end{tikzpicture}%
+    }
+    \caption{Kiến trúc phần mềm phân tầng của AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_exp_arch}.}
+    \label{fig:ch3_ara_architecture}
+\end{figure}
+
+\subsection{Quản lý thực thi (\texttt{ara::exec}) và Điều phối trạng thái (\texttt{ara::sm})}
+
+Sự phối hợp giữa \textbf{Execution Management (\texttt{EM})} và \textbf{State Management (\texttt{SM})} tạo nên cơ chế điều khiển vòng đời tiến trình và trạng thái vận hành xác định cho toàn bộ hệ thống trên một máy tính hiệu năng cao:
+
+\begin{itemize}
+    \item \textbf{Phân định trách nhiệm giữa \texttt{SM} và \texttt{EM}:} \texttt{SM} đóng vai trò bộ phận ra quyết định mức hệ thống (\emph{policy maker}), tiếp nhận các sự kiện kích hoạt (\emph{Triggers}) từ mạng, chẩn đoán hoặc ứng dụng, đánh giá điều kiện và phát danh sách hành động (\emph{Action Lists}, giới hạn bởi ngưỡng thời gian \texttt{maxActionListDuration}) yêu cầu chuyển trạng thái chức năng \cite{autosar_ap_sws_sm}. Trong khi đó, \texttt{EM} đóng vai trò cơ chế thực thi mức hệ điều hành (\emph{enforcement mechanism}), trực tiếp khởi tạo, giám sát và thu hồi các tiến trình dựa trên thông số trong tệp \emph{Execution Manifest} \cite{autosar_ap_sws_em}.
+    \item \textbf{Điều phối theo nhóm chức năng (\emph{Function Groups}):} Các tiến trình có liên kết vận hành được tổ chức thành các máy trạng thái gọi là \emph{Function Group}. Trong đó, nhóm chuẩn \texttt{MachineFG} quản lý trạng thái tổng thể của máy tính đích (gồm các trạng thái chuẩn \texttt{Off}, \texttt{Startup}, \texttt{Shutdown}, \texttt{Restart}, \texttt{Verify}). Mỗi tiến trình chỉ được kích hoạt khi \emph{Function Group} mà nó phụ thuộc chuyển sang trạng thái tương ứng và các tiến trình tiền đề (\emph{Execution Dependencies}, ví dụ \texttt{CM:Running}) đã sẵn sàng \cite{autosar_ap_sws_em}.
+    \item \textbf{Vòng đời trạng thái tiến trình (\emph{Execution States}):} Như minh họa tại Hình~\ref{fig:ch3_em_sm_lifecycle}, khi hệ điều hành tạo tiến trình mới, tiến trình ở trạng thái \texttt{kIdle} và chuyển sang \texttt{kStarting}. Sau khi hoàn tất khởi tạo bộ nhớ nội bộ và mở các cổng giao tiếp \texttt{ara::com}, tiến trình bắt buộc gọi hàm API \texttt{ara::exec::ExecutionClient::ReportExecutionState(kRunning)} để xác nhận với \texttt{EM} trong khoảng thời gian \texttt{startup-timeout}. Khi nhận yêu cầu dừng (\texttt{SIGTERM}) từ \texttt{EM}, tiến trình thực hiện giải phóng tài nguyên an toàn và báo cáo \texttt{kTerminating} trước khi kết thúc hẳn (\texttt{kTerminated}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+            smbox/.style={rectangle, draw=orange!80!black, fill=orange!8, rounded corners=4pt, thick, align=center, minimum height=1.15cm, text width=4.3cm, font=\scriptsize},
+            embox/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=4pt, thick, align=center, minimum height=1.15cm, text width=4.6cm, font=\scriptsize},
+            st/.style={rectangle, draw=blue!70!black, fill=blue!5, rounded corners=12pt, thick, align=center, minimum height=0.85cm, text width=2.5cm, font=\scriptsize\bfseries\color{blue!75!black}},
+            arr/.style={-{Stealth[length=2.2mm]}, thick, color=blue!70!black}
+            ]
+            % Top row: SM & EM coordination
+            \node[smbox] (sm) {\textbf{State Management (\texttt{SM})}\\Nhận \emph{Trigger} $\rightarrow$ Thực thi \emph{Action List}};
+            \node[embox, right=2.8cm of sm] (em) {\textbf{Execution Management (\texttt{EM})}\\Chuyển \texttt{MachineFG}: \texttt{Off} $\rightarrow$ \texttt{Startup}};
+
+            % Bottom row: Process State Machine (centered under top row)
+            \node[st, below=1.6cm of sm, xshift=-2.0cm] (s1) {\texttt{kIdle / kStarting}};
+            \node[st, right=2.0cm of s1] (s2) {\texttt{kRunning}};
+            \node[st, right=2.0cm of s2] (s3) {\texttt{kTerminating}};
+            \node[st, right=2.0cm of s3] (s4) {\texttt{kTerminated}};
+
+            % Connections
+            \draw[arr, color=orange!80!black] (sm.east) -- node[above, yshift=2pt, font=\tiny\bfseries]{\texttt{SetState(Startup)}} (em.west);
+            \draw[arr, color=teal!75!black] ([xshift=-0.9cm]em.south) -- node[midway, fill=white, inner sep=2pt, font=\tiny]{POSIX \texttt{fork/exec}} (s1.north);
+            \draw[arr] (s1.east) -- node[above, yshift=2pt, font=\tiny]{\texttt{Report(kRunning)}} (s2.west);
+            \draw[arr] (s2.east) -- node[above, yshift=2pt, font=\tiny]{\texttt{SIGTERM}} (s3.west);
+            \draw[arr] (s3.east) -- node[above, yshift=2pt, font=\tiny]{Exit} (s4.west);
+            \draw[arr, dashed, color=teal!75!black] (s2.north) -- node[midway, fill=white, inner sep=2pt, font=\tiny]{Xác nhận với \texttt{EM}} ([xshift=0.5cm]em.south);
+        \end{tikzpicture}%
+    }
+    \caption{Cơ chế điều phối trạng thái giữa \texttt{SM}, \texttt{EM} và vòng đời tiến trình ứng dụng \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.}
+    \label{fig:ch3_em_sm_lifecycle}
+\end{figure}
+
+\subsection{Kiến trúc truyền thông hướng dịch vụ \texttt{ara::com}}
+
+Phân hệ \textbf{Communication Management (\texttt{ara::com})} hiện thực hóa mô hình giao tiếp hướng dịch vụ (\emph{Service-Oriented Architecture} -- SOA), cho phép các ứng dụng khám phá và trao đổi dữ liệu động mà không phụ thuộc vào vị trí vật lý trên mạng \cite{autosar_ap_sws_cm}:
+
+\begin{itemize}
+    \item \textbf{Hợp đồng dịch vụ (\emph{Service Interface}):} Đặc tả trừu tượng cấu trúc dữ liệu và hành vi của một dịch vụ thông qua ba cơ chế giao tiếp chuẩn:
+          \begin{enumerate}
+              \item \emph{Events:} Cơ chế xuất bản/đăng ký (\emph{Publish/Subscribe}) bất đồng bộ hoặc định kỳ một chiều từ bên cung cấp dịch vụ tới các bên đăng ký nhận dữ liệu.
+              \item \emph{Methods:} Cơ chế gọi hàm từ xa (\emph{Remote Procedure Call} -- RPC) hỗ trợ mô hình yêu cầu/phản hồi (\emph{Request/Response}) hoặc gửi lệnh một chiều không chờ phản hồi (\emph{Fire-and-Forget}).
+              \item \emph{Fields:} Thuộc tính trạng thái cho phép đọc (\emph{Getter}), ghi (\emph{Setter}) và tự động phát thông báo khi giá trị thay đổi (\emph{Notifier}).
+          \end{enumerate}
+    \item \textbf{Ánh xạ ngôn ngữ (\emph{Language Binding} -- Proxy/Skeleton):} Từ định nghĩa \emph{Service Interface}, trình sinh mã tạo ra lớp \textbf{\texttt{Skeleton}} cho bên cung cấp dịch vụ (\emph{Service Provider}, gắn với cổng \texttt{PPort}) và lớp \textbf{\texttt{Proxy}} cho bên tiêu thụ dịch vụ (\emph{Service Consumer}, gắn với cổng \texttt{RPort}). Ở phía nhận, ứng dụng có thể truy xuất dữ liệu mới thông qua phương thức \texttt{GetNewSamples()} theo cơ chế thăm dò định kỳ (\emph{Polling}) hoặc kích hoạt hàm xử lý bất đồng bộ (\emph{Event-driven}) thông qua \texttt{SetReceiveHandler()}.
+    \item \textbf{Ánh xạ mạng (\emph{Network Binding}) và định danh \texttt{InstanceSpecifier}:} Lớp ánh xạ mạng chịu trách nhiệm chuyển đổi các đối tượng C++ thành luồng byte trên giao thức truyền tải cụ thể (SOME/IP, DDS hoặc IPC dùng chung bộ nhớ). Trong mã nguồn C++, ứng dụng chỉ tham chiếu tới cổng giao tiếp thông qua chuỗi định danh trừu tượng \texttt{ara::core::InstanceSpecifier}, tách biệt hoàn toàn logic xử lý khỏi địa chỉ IP hay số hiệu cổng UDP trong các tệp \emph{Service Instance Manifest} \cite{autosar_ap_sws_cm}.
+\end{itemize}
+
+\subsection{Giao thức mạng SOME/IP và SOME/IP-SD}
+
+Để hiện thực hóa truyền thông hướng dịch vụ trên mạng Ethernet ô tô, \texttt{ara::com} sử dụng bộ giao thức \textbf{SOME/IP} (\emph{Scalable service-Oriented MiddlewarE over IP}) kết hợp với cơ chế khám phá dịch vụ động \textbf{SOME/IP-SD} (\emph{Service Discovery}) \cite{autosar_prs_someip, autosar_prs_someipsd}.
+
+\subsubsection{Cấu trúc khung tin và quy tắc tuần tự hóa SOME/IP}
+Mỗi thông điệp SOME/IP được đóng gói bên trong phần tải của gói tin UDP hoặc TCP, bắt đầu bằng phần tiêu đề (\emph{Header}) cố định dài \textbf{16 bytes} theo thứ tự byte \emph{Big-Endian} như minh họa tại Hình~\ref{fig:ch3_someip_header}:
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+                hdr/.style={align=center, font=\tiny\bfseries},
+                cell/.style={align=center, font=\scriptsize}
+            ]
+            % Bit ruler (y = 0 to -0.6)
+            \filldraw[draw=gray!60, fill=gray!15, thick] (0,0) rectangle (3.5,-0.6);
+            \filldraw[draw=gray!60, fill=gray!15, thick] (3.5,0) rectangle (7,-0.6);
+            \filldraw[draw=gray!60, fill=gray!15, thick] (7,0) rectangle (10.5,-0.6);
+            \filldraw[draw=gray!60, fill=gray!15, thick] (10.5,0) rectangle (14,-0.6);
+            \node[hdr] at (1.75,-0.3) {Bit 0 -- 7 (Byte 0)};
+            \node[hdr] at (5.25,-0.3) {Bit 8 -- 15 (Byte 1)};
+            \node[hdr] at (8.75,-0.3) {Bit 16 -- 23 (Byte 2)};
+            \node[hdr] at (12.25,-0.3) {Bit 24 -- 31 (Byte 3)};
+
+            % Row 1: Message ID (y = -0.6 to -1.65)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-0.6) rectangle (7,-1.65);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (7,-0.6) rectangle (14,-1.65);
+            \node[cell] at (3.5,-1.125) {\textbf{Service ID} (16-bit)};
+            \node[cell] at (10.5,-1.125) {\textbf{Method ID / Event ID} (16-bit)\\{\tiny Bit cao nhất = \texttt{0} (Method) hoặc \texttt{1} (\texttt{0x8000}, Event)}};
+
+            % Row 2: Length (y = -1.65 to -2.55)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-1.65) rectangle (14,-2.55);
+            \node[cell] at (7,-2.1) {\textbf{Length} (32-bit): Tổng số byte tính từ trường \texttt{Client ID} đến hết phần \texttt{Payload} ($8 + N\text{ bytes}$)};
+
+            % Row 3: Request ID (y = -2.55 to -3.45)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-2.55) rectangle (7,-3.45);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (7,-2.55) rectangle (14,-3.45);
+            \node[cell] at (3.5,-3.0) {\textbf{Client ID} (16-bit)};
+            \node[cell] at (10.5,-3.0) {\textbf{Session ID} (16-bit)};
+
+            % Row 4: Versions, Type, Return Code (y = -3.45 to -4.5)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-3.45) rectangle (3.5,-4.5);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (3.5,-3.45) rectangle (7,-4.5);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (7,-3.45) rectangle (10.5,-4.5);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (10.5,-3.45) rectangle (14,-4.5);
+            \node[cell] at (1.75,-3.975) {\textbf{Protocol Ver.}\\(8-bit: \texttt{0x01})};
+            \node[cell] at (5.25,-3.975) {\textbf{Interface Ver.}\\(8-bit: Major)};
+            \node[cell] at (8.75,-3.975) {\textbf{Message Type}\\(8-bit: \texttt{0x02} Notif.)};
+            \node[cell] at (12.25,-3.975) {\textbf{Return Code}\\(8-bit: \texttt{0x00} OK)};
+
+            % Row 5: Payload (y = -4.5 to -5.45)
+            \filldraw[draw=teal!75!black, fill=teal!7, thick] (0,-4.5) rectangle (14,-5.45);
+            \node[cell] at (7,-4.975) {\textbf{Serialized Payload} ($0 \dots N\text{ bytes}$): Dữ liệu tham số được tuần tự hóa chuẩn Big-Endian};
+        \end{tikzpicture}%
+    }
+    \caption{Cấu trúc khung gói tin chuẩn của giao thức SOME/IP (Header 16 bytes + Payload) \cite{autosar_prs_someip}.}
+    \label{fig:ch3_someip_header}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Định danh thông điệp (\emph{Message ID} -- 32 bit):} Gồm \texttt{Service ID} (16 bit) định danh loại dịch vụ và \texttt{Method/Event ID} (16 bit). Trong đó, bit trọng số cao nhất (\emph{MSB}) bằng \texttt{0} biểu thị lời gọi \emph{Method} (\texttt{0x0000--0x7FFF}), còn bằng \texttt{1} biểu thị thông báo \emph{Event/Notification} (\texttt{0x8000--0xFFFE}) \cite{autosar_prs_someip}.
+    \item \textbf{Định danh phiên giao dịch (\emph{Request ID} -- 32 bit):} Kết hợp \texttt{Client ID} (phân biệt các nút gọi dịch vụ) và \texttt{Session ID} (bộ đếm tăng tuần tự giúp phát hiện mất gói hoặc ghép cặp yêu cầu/phản hồi).
+    \item \textbf{Lựa chọn giao thức giao vận (UDP vs. TCP):} Đối với các vòng lặp điều khiển thời gian thực truyền dữ liệu chu kỳ tần số cao, giao thức \textbf{UDP} được ưu tiên nhờ độ trễ thấp và không tốn chi phí thiết lập lại phiên khi rớt gói đơn lẻ; trong khi \textbf{TCP} chỉ sử dụng cho các khối dữ liệu lớn cần đảm bảo toàn vẹn tuyệt đối và phân mảnh tự động ở tầng giao vận.
+\end{itemize}
+
+\subsubsection{Cơ chế khám phá dịch vụ động SOME/IP-SD}
+\textbf{SOME/IP-SD} vận hành trên một dịch vụ dành riêng có \texttt{Service ID = 0xFFFF}, \texttt{Method ID = 0x8100}, sử dụng địa chỉ UDP Multicast chuẩn \texttt{224.244.224.245} và cổng \texttt{30490} \cite{autosar_prs_someipsd}. Mỗi bản tin SD chứa mảng các mục điều khiển (\emph{Entries}) kèm thông tin địa chỉ mạng (\emph{Options} chứa IPv4/IPv6 Endpoint và số hiệu cổng UDP/TCP):
+
+\begin{enumerate}
+    \item \textbf{Quảng bá và Tìm kiếm dịch vụ:} Phía cung cấp (\emph{Provider/Skeleton}) phát bản tin \texttt{OfferService} chứa bộ định danh (\texttt{Service ID}, \texttt{Instance ID}, \texttt{Major/Minor Version}) và thời gian hiệu lực \texttt{TTL} (\emph{Time-To-Live}; giá trị \texttt{0xFFFFFF} biểu thị hiệu lực vô hạn trong suốt phiên chạy). Phía tiêu thụ (\emph{Consumer/Proxy}) có thể chủ động phát bản tin \texttt{FindService} hoặc lắng nghe trực tiếp bản tin \texttt{OfferService}.
+    \item \textbf{Đăng ký nhóm sự kiện (\emph{Eventgroup Subscription}):} Ngay khi tìm thấy thực thể dịch vụ phù hợp, phía Consumer gửi bản tin \texttt{SubscribeEventgroup} qua Unicast tới địa chỉ Endpoint của Provider. Provider xác nhận bằng bản tin \texttt{SubscribeEventgroupAck} và bắt đầu truyền các gói tin dữ liệu \texttt{NOTIFICATION} (\texttt{Message Type = 0x02}) tới cổng UDP của Consumer.
+    \item \textbf{Máy trạng thái định thời 3 pha:} Để tránh hiện tượng nghẽn mạng cục bộ (\emph{broadcast storm}) khi nhiều ECU khởi động đồng thời, cả Server và Client trong SOME/IP-SD đều tuân theo 3 pha định thời: \textbf{Pha chờ khởi tạo (\emph{Initial Wait Phase})} trì hoãn một khoảng ngẫu nhiên trong đoạn $[\text{initial-delay-min}, \text{initial-delay-max}]$; \textbf{Pha lặp lại (\emph{Repetition Phase})} gửi lặp lại bản tin theo chu kỳ nhân đôi dựa trên \texttt{repetition-base} và \texttt{repetition-max}; và \textbf{Pha vận hành chính (\emph{Main Phase})} duy trì quảng bá định kỳ theo tham số \texttt{offer-cyclic}.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.96\textwidth}{!}{%
+        \begin{tikzpicture}[
+            actor/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=4pt, thick, align=center, minimum height=0.85cm, text width=4.0cm, font=\scriptsize\bfseries\color{blue!75!black}},
+            msg/.style={-{Stealth[length=2.2mm]}, thick, color=blue!70!black},
+            sdmsg/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=orange!80!black},
+            evmsg/.style={-{Stealth[length=2.2mm]}, thick, color=teal!75!black},
+            lbl/.style={above, yshift=1pt, align=center, font=\scriptsize}
+            ]
+            % Actors
+            \node[actor] (prov) {Service Provider (Skeleton)\\{\normalfont\tiny Endpoint: \texttt{IP\_A : Port\_A}}};
+            \node[actor, right=7.0cm of prov] (cons) {Service Consumer (Proxy)\\{\normalfont\tiny Endpoint: \texttt{IP\_B : Port\_B}}};
+
+            % Lifelines
+            \draw[thick, gray!60] (prov.south) -- ++(0,-6.2);
+            \draw[thick, gray!60] (cons.south) -- ++(0,-6.2);
+
+            % Phase 1: FindService (Multicast)
+            \draw[sdmsg] ([yshift=-0.95cm]cons.south) -- node[lbl]{\texttt{FindService}\\{\tiny (UDP Multicast \texttt{224.244.224.245:30490})}} ([yshift=-0.95cm]prov.south);
+
+            % Phase 2: OfferService (Multicast)
+            \draw[sdmsg] ([yshift=-2.1cm]prov.south) -- node[lbl]{\texttt{OfferService}\\{\tiny (\texttt{ServiceID}, \texttt{InstanceID}, \texttt{TTL=0xFFFFFF}, \texttt{Option IP\_A:Port\_A})}} ([yshift=-2.1cm]cons.south);
+
+            % Phase 3: SubscribeEventgroup (Unicast)
+            \draw[msg] ([yshift=-3.25cm]cons.south) -- node[lbl]{\texttt{SubscribeEventgroup}\\{\tiny (\texttt{EventgroupID}, \texttt{Option IP\_B:Port\_B})}} ([yshift=-3.25cm]prov.south);
+
+            % Phase 4: SubscribeEventgroupAck (Unicast)
+            \draw[msg] ([yshift=-4.3cm]prov.south) -- node[lbl]{\texttt{SubscribeEventgroupAck}} ([yshift=-4.3cm]cons.south);
+
+            % Phase 5: Event Notification Stream (Unicast)
+            \draw[evmsg] ([yshift=-5.45cm]prov.south) -- node[lbl]{\textbf{\texttt{SOME/IP NOTIFICATION (0x02)}}\\{\tiny Truyền dữ liệu Event định kỳ}} ([yshift=-5.45cm]cons.south);
+        \end{tikzpicture}%
+    }
+    \caption{Biểu đồ tuần tự quá trình khám phá dịch vụ và đăng ký nhận sự kiện qua SOME/IP-SD \cite{autosar_prs_someipsd}.}
+    \label{fig:ch3_someipsd_sequence}
+\end{figure}
