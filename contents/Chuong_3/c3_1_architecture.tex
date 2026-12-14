@@ -1,14 +1,14 @@
 \section{Kiến trúc nền tảng AUTOSAR Adaptive Platform (R25-11)}
 
-Sự phát triển của các hệ thống hỗ trợ lái nâng cao (ADAS) và xe tự hành đặt ra yêu cầu xử lý đồng thời lượng dữ liệu lớn từ nhiều cảm biến, thực thi các thuật toán tối ưu hóa theo thời gian thực và hỗ trợ cập nhật phần mềm linh hoạt qua mạng. Kiến trúc truyền thống \emph{Classic AUTOSAR} -- vốn dựa trên liên kết tĩnh mã nguồn ngôn ngữ C, giao tiếp hướng tín hiệu (CAN/LIN) và hệ điều hành thời gian thực OSEK -- không còn đáp ứng được các tác vụ tính toán hiệu năng cao. Để giải quyết bài toán này, tổ chức AUTOSAR đã ban hành chuẩn \textbf{AUTOSAR Adaptive Platform} (phiên bản R25-11), xây dựng trên nền tảng hệ điều hành chuẩn \texttt{POSIX} và ngôn ngữ lập trình \texttt{C++} hiện đại \cite{autosar_ap_exp_arch}.
+Sự phát triển của các hệ thống hỗ trợ lái nâng cao (ADAS) và xe tự hành đặt ra yêu cầu xử lý đồng thời lượng dữ liệu lớn từ nhiều cảm biến, thực thi các thuật toán tối ưu hóa theo thời gian thực và hỗ trợ cập nhật phần mềm linh hoạt qua mạng. Kiến trúc truyền thống \emph{Classic AUTOSAR} -- vốn dựa trên liên kết tĩnh mã nguồn ngôn ngữ C, giao tiếp hướng tín hiệu (CAN/LIN) và hệ điều hành thời gian thực OSEK -- không còn đáp ứng được các tác vụ tính toán hiệu năng cao. Để giải quyết bài toán này, tổ chức AUTOSAR đã ban hành chuẩn \textbf{AUTOSAR Adaptive Platform} (phiên bản R25-11), xây dựng trên nền tảng hệ điều hành chuẩn \texttt{POSIX} và ngôn ngữ lập trình \texttt{C++} hiện đại \cite{autosar_ap_exp_arch, autosar_ap_exp_design}.
 
-\subsection{Tổng quan kiến trúc phân tầng ARA và nền tảng POSIX/C++}
+\subsection{Góc nhìn Logic (\emph{Logical View}) và Môi trường thực thi ARA}
 
 Khác với Classic Platform (nơi toàn bộ phần mềm được biên dịch thành một ảnh nhị phân duy nhất trên vi điều khiển), các ứng dụng trên Adaptive Platform (\emph{Adaptive Applications} -- AA) thực thi dưới dạng các tiến trình hệ điều hành (\emph{OS Processes}) độc lập, có thể khởi chạy, phân bổ tài nguyên và dừng động trong suốt vòng đời vận hành của phương tiện \cite{autosar_ap_exp_arch}. Bảng~\ref{tab:ch3_classic_vs_adaptive} đối chiếu các đặc trưng kỹ thuật cốt lõi giữa hai nền tảng:
 
 \begin{table}[H]
     \centering
-    \caption{So sánh kiến trúc giữa AUTOSAR Classic Platform và Adaptive Platform \cite{autosar_ap_exp_arch}.}
+    \caption{So sánh kiến trúc giữa AUTOSAR Classic Platform và Adaptive Platform \cite{autosar_ap_exp_arch, autosar_ap_exp_design}.}
     \label{tab:ch3_classic_vs_adaptive}
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|>{\raggedright\arraybackslash}X|}
@@ -22,65 +22,44 @@ Khác với Classic Platform (nơi toàn bộ phần mềm được biên dịch
         \hline
         \textbf{Ngôn ngữ lập trình}   & Ngôn ngữ C (chuẩn C90/C99).                                         & Ngôn ngữ C++ hiện đại (C++14/17/20) kèm thư viện chuẩn STL.                                                        \\
         \hline
-        \textbf{Mô hình truyền thông} & Hướng tín hiệu (\emph{Signal-based}): CAN, LIN, FlexRay.            & Hướng dịch vụ (\emph{Service-Oriented}): SOME/IP, DDS, IPC cục bộ.                                                 \\
+        \textbf{Mô hình truyền thông} & Hướng tín hiệu (\emph{Signal-based}): CAN, LIN, FlexRay.            & Hướng dịch vụ (\emph{Service-Oriented}): SOME/IP, DDS, zero-copy IPC.                                              \\
         \hline
         \textbf{Cấu hình \& Cập nhật} & Liên kết tĩnh lúc biên dịch; cập nhật toàn bộ firmware ECU.         & Cấu hình động lúc khởi chạy qua tệp \emph{Manifest}; cập nhật từng cụm phần mềm (\emph{Software Cluster}) qua OTA. \\
         \hline
     \end{tabularx}
 \end{table}
 
-Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \textbf{ARA} (\emph{AUTOSAR Runtime for Adaptive Applications}), đóng vai trò lớp trung gian (\emph{Middleware}) cung cấp các giao diện lập trình chuẩn hóa cho ứng dụng người dùng. Như minh họa tại Hình~\ref{fig:ch3_ara_architecture}, kiến trúc ARA được tổ chức thành hai nhóm cụm chức năng (\emph{Functional Clusters} -- FC) chính:
+Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \textbf{ARA} (\emph{AUTOSAR Runtime for Adaptive Applications}), đóng vai trò lớp trung gian (\emph{Middleware}) cung cấp các giao diện lập trình chuẩn hóa cho ứng dụng người dùng. Bản thân các ứng dụng không được phép truy cập trực tiếp xuống phần cứng hay các giao diện socket thô của hệ điều hành mà bắt buộc phải thông qua ARA. Như minh họa tại Hình~\ref{fig:ch3_ara_architecture}, kiến trúc ARA được tổ chức thành 4 nhóm cụm chức năng (\emph{Functional Clusters} -- FC) chính \cite{autosar_ap_exp_design}:
 
 \begin{itemize}
-    \item \textbf{Nhóm nền tảng (\emph{Platform Foundation FCs}):} Cung cấp các thư viện API C++ cốt lõi trực tiếp cho ứng dụng và các dịch vụ khác, bao gồm: \emph{Communication Management} (\texttt{ara::com}), \emph{Execution Management} (\texttt{ara::exec}), \emph{Diagnostic Log and Trace} (\texttt{ara::log}), \emph{Persis\-tency} (\texttt{ara::per}), \emph{Platform Health Management} (\texttt{ara::phm}), \emph{Time Syn\-chro\-ni\-za\-tion} (\texttt{ara::tsync}), \emph{Cryptography} (\texttt{ara::crypto}) và \emph{Identity and Access Management} (\texttt{ara::iam}).
-    \item \textbf{Nhóm dịch vụ nền tảng (\emph{Platform Service FCs}):} Đóng vai trò là các dịch vụ hệ thống chuẩn hóa, giao tiếp với ứng dụng thông qua \emph{Service Interfaces}, tiêu biểu gồm: Quản lý trạng thái hệ thống (\emph{State Management} -- SM), Quản lý cập nhật và cấu hình từ xa (\emph{Update and Configuration Management} -- UCM), Chẩn đoán phương tiện (\emph{Diagnostics} -- DM) và Quản lý mạng (\emph{Network Management} -- NM).
+    \item \textbf{Nhóm nền tảng (\emph{Adaptive Platform Foundation FCs}):} Cung cấp các chức năng cơ bản nhất của nền tảng thông qua thư viện API C++, bao gồm: \emph{Communication Management} (\texttt{ara::com}), \emph{Execution Management} (\texttt{ara::exec}), \emph{Diagnostic Management} (\texttt{ara::diag}), \emph{Intrusion Detection System Manager} (\texttt{ara::idsm}), \emph{Network Management} (\texttt{ara::nm}), \emph{Persistency} (\texttt{ara::per}), \emph{Time Synchronization} (\texttt{ara::tsync}), \emph{Cryptography} (\texttt{ara::crypto}), \emph{Raw Data Stream} (\texttt{ara::rds}), \emph{Platform Health Management} (\texttt{ara::phm}), \emph{Diagnostic Log and Trace} (\texttt{ara::log}), \emph{Safe Hardware Acceleration} (\texttt{ara::shwa}), \emph{Firewall} (\texttt{ara::fw}) và \emph{Core} (\texttt{ara::core}).
+    \item \textbf{Nhóm dịch vụ nền tảng (\emph{Adaptive Platform Service FCs}):} Cung cấp các dịch vụ tiêu chuẩn cấp nền tảng cho toàn bộ nút tính toán, tiêu biểu gồm Quản lý trạng thái (\emph{State Management} -- \texttt{ara::sm}) và Quản lý cập nhật và cấu hình (\emph{Update and Configuration Management} -- \texttt{ara::ucm}).
+    \item \textbf{Nhóm ứng dụng và giao diện chuẩn hóa (\emph{Standardized App/Interface FCs}):} Cung cấp các giao diện hoặc ứng dụng chuẩn hóa chuyên biệt theo miền chức năng, điển hình là giao diện cảm biến (\emph{Sensor Interfaces} -- \texttt{ara::adi::sensoritf}) tuân thủ chuẩn ISO~23150 phục vụ hợp nhất dữ liệu lái tự động.
+    \item \textbf{Nhóm dịch vụ toàn xe (\emph{Vehicle Service FCs}):} Cung cấp các dịch vụ hoạt động ở quy mô toàn phương tiện như Cập nhật toàn xe (\texttt{ara::vucm}), Cổng giao tiếp API ô tô (\emph{Automotive API Gateway} -- \texttt{ara::aag} hỗ trợ chuẩn VISS) và Lưu trữ từ xa (\texttt{ara::rper}). Ngoài ra, bất kỳ ứng dụng người dùng (AA) nào cũng có thể đóng vai trò cung cấp dịch vụ (\emph{Service Provider}) cho các AA khác thông qua ARA.
 \end{itemize}
 
 \begin{figure}[H]
     \centering
-    \resizebox{\textwidth}{!}{%
-        \begin{tikzpicture}[
-                app/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=4.0cm, text width=3.8cm, inner sep=0.1cm, font=\scriptsize\bfseries\color{blue!75!black}},
-                nonpf/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=4.0cm, text width=3.8cm, inner sep=0.1cm, font=\scriptsize\bfseries\color{teal!75!black}},
-                srv/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=2.0cm, text width=1.8cm, inner sep=0.1cm, font=\scriptsize},
-                fnd/.style={rectangle, draw=blue!65!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=2.0cm, text width=1.8cm, inner sep=0.1cm, font=\scriptsize},
-                os/.style={rectangle, draw=gray!70!black, fill=gray!15, rounded corners=3pt, thick, align=center, minimum height=0.7cm, minimum width=13.0cm, text width=12.8cm, inner sep=0.1cm, font=\scriptsize\bfseries},
-                hw/.style={rectangle, draw=black!80, fill=gray!30, rounded corners=3pt, thick, align=center, minimum height=0.7cm, minimum width=13.0cm, text width=12.8cm, inner sep=0.1cm, font=\scriptsize\bfseries}
-            ]
-            % Layer 1: Applications (Total width = 3*4.0 + 2*0.5 = 13.0cm)
-            \node[app] (aa1) at (0,0) {Adaptive Application 1\\{\normalfont\tiny (User Process)}};
-            \node[app, right=0.5cm of aa1] (aa2) {Adaptive Application 2\\{\normalfont\tiny (User Process)}};
-            \node[nonpf, right=0.5cm of aa2] (npf) {Non-Platform Services\\{\normalfont\tiny (Extended Middleware)}};
-
-            % Layer 2: ARA Platform Services (Total width = 6*2.0 + 5*0.2 = 13.0cm)
-            \node[srv, below=0.95cm of aa1.south west, anchor=north west] (sm) {\textbf{SM}\\{\tiny State Mgmt}};
-            \node[srv, right=0.2cm of sm] (ucm) {\textbf{UCM}\\{\tiny Update Mgmt}};
-            \node[srv, right=0.2cm of ucm] (diag) {\textbf{DM}\\{\tiny Diagnostics}};
-            \node[srv, right=0.2cm of diag] (nm) {\textbf{NM}\\{\tiny Network Mgmt}};
-            \node[srv, right=0.2cm of nm] (ts) {\textbf{TSync}\\{\tiny Global Time}};
-            \node[srv, right=0.2cm of ts] (ids) {\textbf{IDSM}\\{\tiny Intrusion Det.}};
-
-            % Layer 3: ARA Platform Foundation
-            \node[fnd, below=0.3cm of sm] (com) {\texttt{ara::com}\\{\tiny Communication}};
-            \node[fnd, right=0.2cm of com] (exec) {\texttt{ara::exec}\\{\tiny Exec. Mgmt}};
-            \node[fnd, right=0.2cm of exec] (log) {\texttt{ara::log}\\{\tiny Trace \& Log}};
-            \node[fnd, right=0.2cm of log] (phm) {\texttt{ara::phm}\\{\tiny Health Mgmt}};
-            \node[fnd, right=0.2cm of phm] (per) {\texttt{ara::per}\\{\tiny Persistency}};
-            \node[fnd, right=0.2cm of per] (core) {\texttt{ara::core}\\{\tiny Core \& Crypto}};
-
-            % Layer 4 & 5: OS & Hardware (Total width = 13.0cm)
-            \node[os, below=0.55cm of com.south west, anchor=north west] (os) {Hệ điều hành chuẩn POSIX (PSE51) \& Thư viện chuẩn C++};
-            \node[hw, below=0.25cm of os.south west, anchor=north west] (hw) {Phần cứng ECU hiệu năng cao (HPC) / Môi trường ảo hóa Container};
-
-            % ARA Outer Box
-            \begin{pgfonlayer}{background}
-                \node[draw=blue!50!black, dashed, rounded corners=5pt, fill=blue!2, fit=(sm)(ids)(com)(core), inner sep=8pt, label={[fill=white, inner sep=2pt]above:{\scriptsize\bfseries\color{blue!65!black}AUTOSAR Runtime for Adaptive Applications (ARA)}}] {};
-            \end{pgfonlayer}
-        \end{tikzpicture}%
-    }
-    \caption{Kiến trúc phần mềm phân tầng của AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_exp_arch}.}
+    \includegraphics[width=\textwidth]{pictures/Chapter3-AP/Figure4.1-AP-architecture-logical-view.png}
+    \caption{Góc nhìn logic kiến trúc AUTOSAR Adaptive Platform R25-11 (\emph{AP architecture logical view}) \cite{autosar_ap_exp_design}.}
     \label{fig:ch3_ara_architecture}
 \end{figure}
+
+Để bảo đảm tính khả chuyển (\emph{portability}) của mã nguồn ứng dụng giữa các hệ điều hành nhúng khác nhau (như Linux, QNX) và duy trì tính độc lập không can thiệp lẫn nhau (\emph{freedom from interference}), chuẩn R25-11 áp đặt hai quy tắc lập trình cốt lõi \cite{autosar_ap_exp_design}:
+\begin{itemize}
+    \item \textbf{Ràng buộc giao diện hệ điều hành \texttt{POSIX PSE51}:} Các ứng dụng người dùng (AA) chỉ được phép sử dụng tập con giao diện \texttt{PSE51} (hồ sơ POSIX đơn tiến trình) kết hợp với thư viện chuẩn \texttt{C++ STL}. Vì \texttt{PSE51} không bao gồm các hàm giao tiếp liên tiến trình (IPC) trực tiếp, phân hệ \texttt{ara::com} trở thành \textbf{kênh giao tiếp tường minh duy nhất} giữa các AA, bảo đảm tính trong suốt về vị trí triển khai (cùng một máy qua IPC hay khác máy qua mạng Ethernet) \cite{autosar_ap_exp_design}.
+    \item \textbf{Thiết kế giao diện không ngoại lệ (\emph{Exception-less API}):} Nhằm đáp ứng các tiêu chuẩn an toàn chức năng (ISO~26262 / ASIL) và kiểm soát thời gian thực xác định, các giao diện API của ARA không sử dụng cơ chế ném ngoại lệ \texttt{try/catch} của C++ mà trả về đối tượng bọc kết quả hoặc mã lỗi thông qua kiểu chuẩn \texttt{ara::core::Result} \cite{autosar_ap_exp_design}.
+\end{itemize}
+
+\subsection{Góc nhìn Vật lý (\emph{Physical View}) và Trừu tượng hóa Phần cứng}
+
+Ở góc nhìn vật lý, kiến trúc Adaptive Platform ánh xạ các thực thể logic xuống hệ điều hành đa tiến trình và phần cứng thực tế theo ba nguyên tắc sau \cite{autosar_ap_exp_design}:
+
+\begin{itemize}
+    \item \textbf{Cô lập đa tiến trình (\emph{Multi-process Isolation}):} Mỗi ứng dụng sau khi biên dịch thành tệp thực thi (\emph{Executable}) sẽ được hệ điều hành cấp phát thành một hoặc nhiều tiến trình (\emph{OS Processes}) độc lập, sở hữu không gian địa chỉ ảo và không gian tên riêng biệt. Nhờ vậy, sự cố bộ nhớ ở một ứng dụng không thể làm sập các tiến trình khác hoặc làm gián đoạn lõi nền tảng.
+    \item \textbf{Hai mô hình hiện thực hóa Functional Cluster:} Các cụm chức năng thuộc nhóm \emph{Foundation} thường được triển khai theo mô hình \textbf{dựa trên thư viện (\emph{Library-based})}, liên kết trực tiếp vào không gian tiến trình ứng dụng để đạt độ trễ gọi hàm thấp nhất. Ngược lại, các cụm chức năng thuộc nhóm \emph{Platform Services} (như State Management, UCM) thường vận hành dưới dạng các tiến trình nền độc lập theo mô hình \textbf{dựa trên dịch vụ (\emph{Service-based})} và giao tiếp qua Proxy của \texttt{ara::com}.
+    \item \textbf{Trừu tượng hóa phần cứng qua khái niệm \emph{Machine}:} Phần cứng đích được mô hình hóa thành thực thể logic gọi là \textbf{\texttt{Machine}}, có thể là vi xử lý vật lý (như kiến trúc ARM64), máy ảo (VM) hoặc vùng chứa ảo hóa mức hệ điều hành (Docker Container). Trên mỗi \texttt{Machine} vận hành duy nhất một thực thể (\emph{instance}) của nền tảng Adaptive AUTOSAR \cite{autosar_ap_exp_design}.
+\end{itemize}
 
 \subsection{Quản lý thực thi (\texttt{ara::exec}) và Điều phối trạng thái (\texttt{ara::sm})}
 
