@@ -40,14 +40,14 @@ Quá trình xây dựng kiến trúc phần mềm cho bộ điều khiển QP-MP
 \subsection{Thiết kế Mô hình Dữ liệu và Hợp đồng Dịch vụ (\texttt{DataType} \& \texttt{Interface})}
 
 \subsubsection{Đặc tả các kiểu dữ liệu triển khai (\emph{Implementation Data Types})}
-Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao đổi ở đường biên giữa cầu nối mô phỏng và bộ điều khiển QP-MPC được khai báo thành các kiểu dữ liệu triển khai (\emph{Implementation Data Types}) ánh xạ trực tiếp sang kiểu dữ liệu chuẩn của C++20 \cite{autosar_ap_methodology}, như tổng hợp tại Bảng~\ref{tab:ch4_datatypes} và minh họa tại Hình~\ref{fig:ch4_paio_datatypes}:
+Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao đổi ở đường biên giữa cầu nối mô phỏng và bộ điều khiển QP-MPC được khai báo thành các kiểu dữ liệu triển khai (\emph{Implementation Data Types}) ánh xạ trực tiếp sang kiểu dữ liệu chuẩn của C++20 \cite{autosar_ap_methodology}, như tổng hợp tại Bảng~\ref{tab:ch4_datatypes} và minh họa từ Hình~\ref{fig:ch4_paio_dt_traj_point} đến Hình~\ref{fig:ch4_paio_dt_ctrl_cmd}:
 
 \begin{table}[H]
     \centering
     \caption{Đặc tả chi tiết các kiểu dữ liệu triển khai (\emph{Implementation Data Types}) của hệ thống.}
     \label{tab:ch4_datatypes}
     \renewcommand{\arraystretch}{1.35}
-    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}X|}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.21\textwidth}|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
         \rowcolor{blue!8}
         \textbf{Tên kiểu dữ liệu}  & \textbf{Phân loại (\texttt{Category})} & \textbf{Các trường thành phần, Kiểu dữ liệu C++ \& Ý nghĩa vật lý}                                                                                                                                                                                                                                                                                  \\
@@ -73,27 +73,27 @@ Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao 
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.32\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/DataType_TrajectoryPoint.png}\\
-        {\small (a) \texttt{TrajectoryPoint}}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.32\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/DataType_TrajectoryList.png}\\
-        {\small (b) \texttt{TrajectoryList}}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.32\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/DataType_VehicleControlCmd.png}\\
-        {\small (c) \texttt{VehicleControlCmd}}
-    \end{minipage}
-    \caption{Cấu hình các kiểu dữ liệu cốt lõi (\texttt{STRUCTURE} và \texttt{DYNAMIC\_ARRAY}) trong \emph{DataType Editor}.}
-    \label{fig:ch4_paio_datatypes}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/DataType_TrajectoryPoint.png}
+    \caption{Cấu hình kiểu dữ liệu \texttt{TrajectoryPoint} (\texttt{STRUCTURE}) trong \emph{DataType Editor}.}
+    \label{fig:ch4_paio_dt_traj_point}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/DataType_TrajectoryList.png}
+    \caption{Cấu hình kiểu dữ liệu \texttt{TrajectoryList} (\texttt{DYNAMIC\_ARRAY}) trong \emph{DataType Editor}.}
+    \label{fig:ch4_paio_dt_traj_list}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/DataType_VehicleControlCmd.png}
+    \caption{Cấu hình kiểu dữ liệu \texttt{VehicleControlCmd} (\texttt{STRUCTURE}) trong \emph{DataType Editor}.}
+    \label{fig:ch4_paio_dt_ctrl_cmd}
 \end{figure}
 
 \subsubsection{Thiết kế Giao diện Dịch vụ (\emph{Service Interface}) và Quản lý Phiên bản}
-Tại mục \texttt{DESIGN > Interface}, hệ thống áp dụng nguyên lý \textbf{phân tách giao diện dịch vụ theo chiều cung cấp (\emph{Service Provider})} của kiến trúc SOA \cite{autosar_ap_sws_cm}, tuyệt đối không gộp chung luồng dữ liệu cảm biến đầu vào và lệnh chấp hành đầu ra vào cùng một giao diện. Hệ thống định nghĩa 3 giao diện dịch vụ hướng sự kiện (\emph{Event-based Service Interfaces}) độc lập kèm không gian tên (\texttt{namespace}) C++ riêng biệt (minh họa hai giao diện điều khiển chuyển động cốt lõi tại Hình~\ref{fig:ch4_paio_interfaces}):
+Tại mục \texttt{DESIGN > Interface}, hệ thống áp dụng nguyên lý \textbf{phân tách giao diện dịch vụ theo chiều cung cấp (\emph{Service Provider})} của kiến trúc SOA \cite{autosar_ap_sws_cm}, tuyệt đối không gộp chung luồng dữ liệu cảm biến đầu vào và lệnh chấp hành đầu ra vào cùng một giao diện. Hệ thống định nghĩa 3 giao diện dịch vụ hướng sự kiện (\emph{Event-based Service Interfaces}) độc lập kèm không gian tên (\texttt{namespace}) C++ riêng biệt (minh họa hai giao diện điều khiển chuyển động cốt lõi tại Hình~\ref{fig:ch4_paio_if_vehicle_state} và Hình~\ref{fig:ch4_paio_if_vehicle_ctrl}):
 
 \begin{itemize}
     \item \texttt{VehicleStateServiceInterface} (\texttt{namespace vehicle::motion}, phiên bản \texttt{1.0}): Khai báo hai sự kiện \texttt{VehicleStateEvent} (kiểu \texttt{TrajectoryPoint}) và \texttt{TrajectoryEvent} (kiểu \texttt{TrajectoryList}).
@@ -104,47 +104,43 @@ Tại mục \texttt{DESIGN > Interface}, hệ thống áp dụng nguyên lý \te
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/Interface_VehicleStateServiceInterface_VehicleStateEvent.png}\\
-        {\small (a) \texttt{VehicleStateServiceInterface}}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/Interface_VehicleControlServiceInterface_ControlCommandEvent.png}\\
-        {\small (b) \texttt{VehicleControlServiceInterface}}
-    \end{minipage}
-    \caption{Thiết kế các giao diện dịch vụ phân tách theo chiều truyền dữ liệu trong \emph{Interface Editor}.}
-    \label{fig:ch4_paio_interfaces}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/Interface_VehicleStateServiceInterface_VehicleStateEvent.png}
+    \caption{Thiết kế giao diện dịch vụ \texttt{VehicleStateServiceInterface} trong \emph{Interface Editor}.}
+    \label{fig:ch4_paio_if_vehicle_state}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/Interface_VehicleControlServiceInterface_ControlCommandEvent.png}
+    \caption{Thiết kế giao diện dịch vụ \texttt{VehicleControlServiceInterface} trong \emph{Interface Editor}.}
+    \label{fig:ch4_paio_if_vehicle_ctrl}
 \end{figure}
 
 \subsection{Thiết kế Thành phần Phần mềm và Vòng đời Thực thi (\texttt{VFB} \& \texttt{Execution Management})}
 
 \subsubsection{Mô hình hóa Thành phần Phần mềm và Cổng giao tiếp (\emph{VFB Editor})}
 Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng được tổ chức theo cấu trúc phân cấp hai mức:
-\begin{enumerate}
+\begin{enumerate}\emergencystretch 2.5em
     \item \textbf{Khối tổ hợp hệ thống (\emph{Composition}):} Khởi tạo kiểu tổ hợp \texttt{VehicleCompositionType} cùng thể hiện mẫu \texttt{cp\_VehicleComposition} đóng vai trò khung chứa logic cấp hệ thống để ánh xạ lên nút tính toán phần cứng.
-    \item \textbf{Thành phần ứng dụng thích ứng (\emph{Adaptive Application SWC}):} Bên trong \texttt{VehicleCompositionType}, khởi tạo thành phần \texttt{MpcControllerAppType} (\texttt{AdaptiveApplicationSwComponentType}) với thể hiện \texttt{cp\_MpcControllerApp}, gắn kết hai cổng tiêu thụ dịch vụ (\texttt{RPort\_VehicleMotion}, \texttt{RPort\_Perception}) và một cổng cung cấp dịch vụ (\texttt{PPort\_VehicleControl}). Như thể hiện trên giao diện thuộc tính \texttt{SERVICE COMSPEC} tại Hình~\ref{fig:ch4_paio_vfb_ports}, PAIO tự động sinh đặc tả hàng đợi \texttt{QUEUED-RECEIVER} cho các sự kiện đầu vào tại \texttt{RPort} và \texttt{QUEUED-SENDER} cho sự kiện đầu ra tại \texttt{PPort}.
+    \item \textbf{Thành phần ứng dụng thích ứng (\emph{Adaptive Application SWC}):} Bên trong \texttt{Vehicle\allowbreak CompositionType}, khởi tạo thành phần \texttt{MpcController\allowbreak AppType} (\texttt{Adaptive\allowbreak Application\allowbreak SwComponent\allowbreak Type}) với thể hiện \texttt{cp\_MpcControllerApp}, gắn kết hai cổng tiêu thụ dịch vụ (\texttt{RPort\_\allowbreak VehicleMotion}, \texttt{RPort\_\allowbreak Perception}) và một cổng cung cấp dịch vụ (\texttt{PPort\_\allowbreak Vehicle\allowbreak Control}). Như thể hiện trên giao diện thuộc tính \texttt{SERVICE COMSPEC} tại Hình~\ref{fig:ch4_paio_vfb_rport} và Hình~\ref{fig:ch4_paio_vfb_pport}, PAIO tự động sinh đặc tả hàng đợi \texttt{QUEUED-RECEIVER} cho các sự kiện đầu vào tại \texttt{RPort} và \texttt{QUEUED-SENDER} cho sự kiện đầu ra tại \texttt{PPort}.
 \end{enumerate}
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/VFB_AA_MPC_RPort_TRUEconfig.png}\\
-        {\small (a) Cấu hình \texttt{RPort\_VehicleMotion} (\texttt{QUEUED-RECEIVER})}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/VFB_AA_MPC_PPort_TRUEconfig.png}\\
-        {\small (b) Cấu hình \texttt{PPort\_VehicleControl} (\texttt{QUEUED-SENDER})}
-    \end{minipage}
-    \caption{Cấu hình các cổng giao tiếp hướng dịch vụ (\texttt{RPort} và \texttt{PPort}) cùng \texttt{SERVICE COMSPEC} trên \texttt{MpcControllerAppType}.}
-    \label{fig:ch4_paio_vfb_ports}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/VFB_AA_MPC_RPort_TRUEconfig.png}
+    \caption{Cấu hình cổng tiêu thụ dịch vụ \texttt{RPort\_VehicleMotion} (\texttt{QUEUED-RECEIVER}) và \texttt{SERVICE COMSPEC} trên \texttt{MpcControllerAppType}.}
+    \label{fig:ch4_paio_vfb_rport}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/VFB_AA_MPC_PPort_TRUEconfig.png}
+    \caption{Cấu hình cổng cung cấp dịch vụ \texttt{PPort\_VehicleControl} (\texttt{QUEUED-SENDER}) và \texttt{SERVICE COMSPEC} trên \texttt{MpcControllerAppType}.}
+    \label{fig:ch4_paio_vfb_pport}
 \end{figure}
 
 \subsubsection{Cấu hình Hành vi Thực thi và Vòng đời Tiến trình (\texttt{AA Internal Behavior})}
-Để phân hệ \emph{Execution Management} (\texttt{ara::exec}) quản lý được tiến trình ứng dụng theo chuẩn R25-11 \cite{autosar_ap_sws_em}, cấu hình tại thẻ \texttt{AA Internal Behavior > EXECUTION} của \texttt{MpcControllerAppType} được thiết lập đầy đủ các tham số trong Bảng~\ref{tab:ch4_exec_config} (minh họa tại Hình~\ref{fig:ch4_paio_execution}):
+Để phân hệ \emph{Execution Management} (\texttt{ara::exec}) quản lý được tiến trình ứng dụng theo chuẩn R25-11 \cite{autosar_ap_sws_em}, cấu hình tại thẻ \texttt{AA Internal Behavior > EXECUTION} của \texttt{MpcControllerAppType} được thiết lập đầy đủ các tham số trong Bảng~\ref{tab:ch4_exec_config} (minh họa tại Hình~\ref{fig:ch4_paio_exec_behavior} và Hình~\ref{fig:ch4_paio_exec_machine}):
 
 \begin{table}[H]
     \centering
@@ -171,44 +167,40 @@ Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng đư�
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/VFB_VehicleCompositionType_MpcControllerAppType_Internal_Execution_config2.png}\\
-        {\small (a) Khai báo Process, Dependency \& Log Config}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/VFB_MachineConfiguration_Processes_MpcProcess_config_3.png}\\
-        {\small (b) Xác nhận \texttt{MpcControllerAppType\_Process} dưới cột \texttt{Startup}}
-    \end{minipage}
-    \caption{Cấu hình vòng đời thực thi trong \texttt{AA Internal Behavior} và ánh xạ trạng thái trong \texttt{Machine Configuration}.}
-    \label{fig:ch4_paio_execution}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/VFB_VehicleCompositionType_MpcControllerAppType_Internal_Execution_config2.png}
+    \caption{Khai báo Process, Execution Dependency và Log Config trong \texttt{AA Internal Behavior}.}
+    \label{fig:ch4_paio_exec_behavior}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/VFB_MachineConfiguration_Processes_MpcProcess_config_3.png}
+    \caption{Xác nhận ánh xạ tiến trình \texttt{MpcControllerAppType\_Process} dưới cột \texttt{Startup} trong \texttt{Machine Configuration}.}
+    \label{fig:ch4_paio_exec_machine}
 \end{figure}
 
 \subsection{Thiết kế Hạ tầng Mạng và Triển khai Giao thức SOME/IP (\texttt{System} \& \texttt{COM})}
 
 \subsubsection{Cấu hình Topology Mạng và Ánh xạ Phần cứng (\emph{System Editor})}
-Trong mục \texttt{DESIGN > System}, hạ tầng phần cứng của bộ điều khiển trung tâm và kênh truyền thông Ethernet được mô hình hóa như sau (minh họa tại Hình~\ref{fig:ch4_paio_system_eth} và Hình~\ref{fig:ch4_paio_sw_mapping}):
-\begin{itemize}
-    \item \textbf{Nút tính toán đích và giao diện mạng:} Khởi tạo nút tính toán hiệu năng cao \texttt{RPi5\_HPC} (loại \texttt{HPC} dành riêng cho Adaptive Platform), gắn bộ điều khiển mạng \texttt{RPi5\_EthController} (\texttt{MAC LAYER TYPE = XGMII}) và cổng kết nối \texttt{RPi5\_EthConnector} nối vào kênh vật lý \texttt{EthernetCluster\_0/PhysicalChannel}.
-    \item \textbf{Cấu hình điểm cuối IPv4 và Multicast SD:} Tại thuộc tính \texttt{NETWORK ENDPOINT} của \texttt{RPi5\_EthConnector}, địa chỉ IPv4 thiết kế được đặt ở chế độ tĩnh (\texttt{FIXED}, \texttt{192.168.1.50}, mặt nạ mạng \texttt{255.255.255.0}) cùng địa chỉ Multicast phục vụ giao thức khám phá dịch vụ SOME/IP-SD tại \texttt{224.244.224.245}, cổng UDP \texttt{30490} \cite{autosar_prs_someipsd}.
+Trong mục \texttt{DESIGN > System}, hạ tầng phần cứng của bộ điều khiển trung tâm và kênh truyền thông Ethernet được mô hình hóa như sau (minh họa tại Hình~\ref{fig:ch4_paio_sys_eth_cluster}, Hình~\ref{fig:ch4_paio_sys_eth_endpoint} và Hình~\ref{fig:ch4_paio_sw_mapping}):
+\begin{itemize}\emergencystretch 2.5em
+    \item \textbf{Nút tính toán đích và giao diện mạng:} Khởi tạo nút tính toán hiệu năng cao \texttt{RPi5\_HPC} (loại \texttt{HPC} dành riêng cho Adaptive Platform), gắn bộ điều khiển mạng \texttt{RPi5\_EthController} (\texttt{MAC LAYER TYPE = XGMII}) và cổng kết nối \texttt{RPi5\_\allowbreak EthConnector} nối vào kênh vật lý \texttt{EthernetCluster\_0/\allowbreak PhysicalChannel}.
+    \item \textbf{Cấu hình điểm cuối IPv4 và Multicast SD:} Tại thuộc tính \texttt{NETWORK ENDPOINT} của \texttt{RPi5\_\allowbreak EthConnector}, địa chỉ IPv4 thiết kế được đặt ở chế độ tĩnh (\texttt{FIXED}, \texttt{192.168.\allowbreak 1.50}, mặt nạ mạng \texttt{255.255.255.0}) cùng địa chỉ Multicast phục vụ giao thức khám phá dịch vụ SOME/IP-SD tại \texttt{224.244.224.245}, cổng UDP \texttt{30490} \cite{autosar_prs_someipsd}.
     \item \textbf{Ánh xạ phần mềm lên phần cứng (\emph{SW Mapping}):} Thực hiện ánh xạ nguyên mẫu tổ hợp \texttt{cp\_VehicleComposition} lên nút \texttt{RPi5\_HPC}, xác lập phạm vi triển khai vật lý cho toàn bộ các thành phần ứng dụng bên trong.
 \end{itemize}
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/System_RPi5_HPC_EthernetCluster_default.png}\\
-        {\small (a) Kết nối cụm mạng \texttt{EthernetCluster\_0}}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/System_RPi5_HPC_EthernetCluster_config_EthernetConnectorCheck.png}\\
-        {\small (b) Thuộc tính IPv4 \& Multicast SD trên \texttt{RPi5\_EthConnector}}
-    \end{minipage}
-    \caption{Thiết kế cấu trúc liên kết mạng Ethernet và cấu hình điểm cuối trên \emph{System Editor}.}
-    \label{fig:ch4_paio_system_eth}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/System_RPi5_HPC_EthernetCluster_default.png}
+    \caption{Thiết kế cấu trúc liên kết mạng và kết nối cụm \texttt{EthernetCluster\_0} trên \emph{System Editor}.}
+    \label{fig:ch4_paio_sys_eth_cluster}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/System_RPi5_HPC_EthernetCluster_config_EthernetConnectorCheck.png}
+    \caption{Cấu hình thuộc tính IPv4 và Multicast SD trên điểm cuối \texttt{RPi5\_EthConnector}.}
+    \label{fig:ch4_paio_sys_eth_endpoint}
 \end{figure}
 
 \begin{figure}[H]
@@ -249,7 +241,7 @@ Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ tham số triển
     \end{tabularx}
 \end{table}
 
-\begin{itemize}
+\begin{itemize}\emergencystretch 2.5em
     \item \textbf{Quy tắc ánh xạ \texttt{Event ID} trên gói tin SOME/IP:} Theo đặc tả giao thức SOME/IP \cite{autosar_prs_someip}, các giá trị thập phân \texttt{1, 2} khai báo trong mục \texttt{SOA DEPLOYMENT} của PAIO tự động được đặt bit trọng số cao nhất bằng \texttt{1} (cộng thêm \texttt{0x8000}) để tạo thành mã \texttt{0x8001, 0x8002} trong trường \texttt{Method/Event ID} 16-bit của tiêu đề gói tin, giúp phân biệt bản tin thông báo sự kiện (\texttt{NOTIFICATION = 0x02}) với lời gọi phương thức RPC.
     \item \textbf{Tham số Service Discovery (SD) và truyền Unicast:} Cả hai phía đều thiết lập thời gian sống bản ghi \texttt{TTL = 16777215} (\texttt{0xFFFFFF}), pha chờ khởi tạo \texttt{Initial Delay = 10--100 ms}, chu kỳ quảng bá \texttt{Offer Cyclic Delay = 500 ms} và ngưỡng chuyển multicast \texttt{Multicast Threshold = 0} (ép truyền dữ liệu sự kiện qua Unicast UDP trực tiếp tới nút nhận nhằm giảm thiểu độ trễ) \cite{autosar_prs_someipsd}. Hai cổng tiêu thụ đặt \texttt{minor-version = ANY} để bảo đảm khả năng tương thích ngược khi mở rộng trường dữ liệu.
     \item \textbf{Kỹ thuật lấy mẫu giảm điểm quỹ đạo (\texttt{subsample\_for\_udp}):} Theo chuẩn IPv4/UDP, kích thước tải tối đa của một datagram UDP đơn lẻ bị giới hạn ở mức $65{,}507\text{ bytes}$. Vì quỹ đạo tham chiếu toàn cục trích xuất từ bản đồ OpenDRIVE có thể chứa hàng nghìn điểm \texttt{TrajectoryPoint} ($32\text{ bytes/điểm}$), việc truyền nguyên vẹn sẽ gây phân mảnh IP hoặc tràn gói tin. Do đó, cầu nối tích hợp hàm \texttt{subsample\_for\_udp} giới hạn số điểm truyền đi tối đa ở mức \textbf{$1{,}850$ điểm} (tương ứng $59{,}200\text{ bytes}$ tải + tiêu đề $\le 59{,}204\text{ bytes} < 65{,}507\text{ bytes}$), bảo đảm toàn bộ gói tin nằm gọn trong một khung UDP duy nhất mà vẫn giữ nguyên độ phân giải hình học dọc theo tầm dự báo của MPC.
@@ -257,18 +249,16 @@ Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ tham số triển
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/Interface_SOA_VehicleState_TRUEconfig.png}\\
-        {\small (a) Cấu hình \texttt{SOA DEPLOYMENT} (\texttt{Service ID = 0x1000})}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/System_RPi5_HPC_AddConnector_Ethernet_config_ServiceInstance_TRUEconfig.png}\\
-        {\small (b) Gắn \emph{Service Instances} \& cổng UDP trên Connector}
-    \end{minipage}
-    \caption{Cấu hình triển khai SOME/IP và gán cổng giao vận UDP cho các thực thể dịch vụ.}
-    \label{fig:ch4_paio_someip_deploy}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/Interface_SOA_VehicleState_TRUEconfig.png}
+    \caption{Cấu hình triển khai \texttt{SOA DEPLOYMENT} (\texttt{Service ID = 0x1000}) cho giao diện dịch vụ SOME/IP.}
+    \label{fig:ch4_paio_someip_soa}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/System_RPi5_HPC_AddConnector_Ethernet_config_ServiceInstance_TRUEconfig.png}
+    \caption{Gắn \emph{Service Instances} và cấu hình cổng giao vận UDP trên \texttt{RPi5\_EthConnector}.}
+    \label{fig:ch4_paio_someip_connector}
 \end{figure}
 
 \subsection{Đóng gói Cụm Phần mềm, Xử lý Ràng buộc Chuẩn và Sinh mã PARA}
@@ -276,39 +266,35 @@ Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ tham số triển
 Để chuyển đổi mô hình thiết kế sang bộ mã nguồn C++ và các tệp cấu hình thực thi hợp lệ cho PARA Runtime, quy trình hoàn thiện mô hình giải quyết hai yêu cầu kiểm tra tính toàn vẹn nghiêm ngặt của chuẩn AUTOSAR R25-11:
 
 \begin{enumerate}
-    \item \textbf{Nạp nền tảng PARA và xử lý ràng buộc State Management (\texttt{constr\_10641}):} Thông qua chức năng \texttt{PARA Platform Import} trong hộp thoại \texttt{Machine Configuration} (Hình~\ref{fig:ch4_paio_platform_import}a), các đặc tả chuẩn của hệ điều hành POSIX, nhân xử lý \texttt{Core0}, máy trạng thái \texttt{MachineFG} (\texttt{Off}, \texttt{Startup}, \texttt{Shutdown}, \texttt{Restart}, \texttt{Verify}) cùng các cụm chức năng nền tảng (\texttt{EM}, \texttt{CM}, \texttt{SM}, \texttt{DLT}) được nạp tự động vào mô hình. Tiếp đó, để thỏa mãn quy tắc kiểm tra tính nhất quán \texttt{constr\_10641} của phân hệ \emph{State Management} \cite{autosar_ap_sws_sm}, tham số \texttt{MAX ACTION LIST DURATION} được thiết lập bằng \texttt{5 s} tại thẻ \texttt{MODULE > State Management > ACTION ITEMS} (Hình~\ref{fig:ch4_paio_platform_import}b).
-    \item \textbf{Đóng gói cụm phần mềm (\texttt{SoftwareCluster}):} Theo nguyên tắc triển khai của đặc tả R25-11 \cite{autosar_ap_methodology}, một tiến trình ứng dụng chỉ được phép kích hoạt trên máy đích khi thuộc về một thực thể \texttt{SoftwareCluster}. Trong giao diện \texttt{SOFTWARE CLUSTER} (Hình~\ref{fig:ch4_paio_codegen}a), cụm triển khai \texttt{RPi5\_HPC\_SoftwareCluster0} (\texttt{Version = 1.0.0}, \texttt{Vendor ID = 1}, \texttt{Vendor Signature = VendorCert}) được khởi tạo và gắn kết với nút \texttt{RPi5\_HPC}, đồng thời đăng ký \texttt{MpcControllerAppType} vào danh sách ứng dụng thành phần.
-    \item \textbf{Trích xuất mô hình và sinh mã tự động:} Thực hiện lệnh \texttt{Extract Machine} trên nút \texttt{RPi5\_HPC} để xuất ra 6 tệp trao đổi chuẩn trong thư mục \texttt{EXPORT/RPi5\_HPC/} (\texttt{\_COM.arxml}, \texttt{\_DataType.arxml}, \texttt{\_Interface.arxml}, \texttt{\_SoftwareCluster.arxml}, \texttt{\_SWC.arxml}, \texttt{\_System.arxml}). Cuối cùng, công cụ \texttt{PARA Code Generation} biên dịch các tệp ARXML này thành 14 tệp đầu ra hoàn chỉnh (Hình~\ref{fig:ch4_paio_codegen}b), bao gồm hệ thống tệp cấu hình \texttt{CMakeLists.txt}, bộ tệp \emph{Manifest JSON} cho \texttt{EM}/\texttt{CM}/\texttt{MachineFG} và khung mã nguồn C++20 (\texttt{Proxy}/\texttt{Skeleton} headers cùng \texttt{main.cpp}) làm nền tảng tích hợp trực tiếp với bộ điều khiển QP-MPC.
+    \item \textbf{Nạp nền tảng PARA và xử lý ràng buộc State Management (\texttt{constr\_10641}):} Thông qua chức năng \texttt{PARA Platform Import} trong hộp thoại \texttt{Machine Configuration} (Hình~\ref{fig:ch4_paio_platform_import}), các đặc tả chuẩn của hệ điều hành POSIX, nhân xử lý \texttt{Core0}, máy trạng thái \texttt{MachineFG} (\texttt{Off}, \texttt{Startup}, \texttt{Shutdown}, \texttt{Restart}, \texttt{Verify}) cùng các cụm chức năng nền tảng (\texttt{EM}, \texttt{CM}, \texttt{SM}, \texttt{DLT}) được nạp tự động vào mô hình. Tiếp đó, để thỏa mãn quy tắc kiểm tra tính nhất quán \texttt{constr\_10641} của phân hệ \emph{State Management} \cite{autosar_ap_sws_sm}, tham số \texttt{MAX ACTION LIST DURATION} được thiết lập bằng \texttt{5 s} tại thẻ \texttt{MODULE > State Management > ACTION ITEMS} (Hình~\ref{fig:ch4_paio_sm_action_items}).
+    \item \textbf{Đóng gói cụm phần mềm (\texttt{SoftwareCluster}):} Theo nguyên tắc triển khai của đặc tả R25-11 \cite{autosar_ap_methodology}, một tiến trình ứng dụng chỉ được phép kích hoạt trên máy đích khi thuộc về một thực thể \texttt{SoftwareCluster}. Trong giao diện \texttt{SOFTWARE CLUSTER} (Hình~\ref{fig:ch4_paio_sw_cluster}), cụm triển khai \texttt{RPi5\_HPC\_SoftwareCluster0} (\texttt{Version = 1.0.0}, \texttt{Vendor ID = 1}, \texttt{Vendor Signature = VendorCert}) được khởi tạo và gắn kết với nút \texttt{RPi5\_HPC}, đồng thời đăng ký \texttt{MpcControllerAppType} vào danh sách ứng dụng thành phần.
+    \item \textbf{Trích xuất mô hình và sinh mã tự động:} Thực hiện lệnh \texttt{Extract Machine} trên nút \texttt{RPi5\_HPC} để xuất ra 6 tệp trao đổi chuẩn trong thư mục \texttt{EXPORT/RPi5\_HPC/} (\texttt{\_COM.\allowbreak arxml}, \texttt{\_DataType.\allowbreak arxml}, \texttt{\_Interface.\allowbreak arxml}, \texttt{\_Software\allowbreak Cluster.\allowbreak arxml}, \texttt{\_SWC.\allowbreak arxml}, \texttt{\_System.\allowbreak arxml}). Cuối cùng, công cụ \texttt{PARA Code Generation} biên dịch các tệp ARXML này thành 14 tệp đầu ra hoàn chỉnh (Hình~\ref{fig:ch4_paio_codegen}), bao gồm hệ thống tệp cấu hình \texttt{CMakeLists.txt}, bộ tệp \emph{Manifest JSON} cho \texttt{EM}/\texttt{CM}/\texttt{MachineFG} và khung mã nguồn C++20 (\texttt{Proxy}/\texttt{Skeleton} headers cùng \texttt{main.cpp}) làm nền tảng tích hợp trực tiếp với bộ điều khiển QP-MPC.
 \end{enumerate}
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/VFB_MachineConfiguration_PARA_PlatformImport.png}\\
-        {\small (a) Hộp thoại nạp nền tảng \texttt{PARA Platform Import}}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/VFB_MachineConfiguration_Module_afterPARA_SM_ActionItems_config5s.png}\\
-        {\small (b) Thiết lập \texttt{MAX ACTION LIST DURATION = 5 s}}
-    \end{minipage}
-    \caption{Nạp cấu hình nền tảng PARA và giải quyết ràng buộc \texttt{constr\_10641} của State Management.}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/VFB_MachineConfiguration_PARA_PlatformImport.png}
+    \caption[Hộp thoại nạp cấu hình nền tảng PARA Platform Import.]{Hộp thoại nạp cấu hình nền tảng \texttt{PARA Platform Import} trong \texttt{Machine Configuration}.}
     \label{fig:ch4_paio_platform_import}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/VFB_SoftwareCluster_SoftwareClusterTab_add_config1.png}\\
-        {\small (a) Đóng gói ứng dụng vào \texttt{RPi5\_HPC\_SoftwareCluster0}}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{0.49\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{pictures/PAIO_UI/CodeGenerationResult_TheFourthTime.png}\\
-        {\small (b) Cây thư mục mã nguồn C++ và Manifest JSON sinh ra}
-    \end{minipage}
-    \caption{Đóng gói cụm phần mềm \texttt{SoftwareCluster} và kết quả sinh mã tự động từ PARA.}
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/VFB_MachineConfiguration_Module_afterPARA_SM_ActionItems_config5s.png}
+    \caption{Thiết lập \texttt{MAX ACTION LIST DURATION = 5 s} để giải quyết ràng buộc \texttt{constr\_10641} của State Management.}
+    \label{fig:ch4_paio_sm_action_items}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/VFB_SoftwareCluster_SoftwareClusterTab_add_config1.png}
+    \caption{Đóng gói ứng dụng \texttt{MpcControllerAppType} vào cụm phần mềm \texttt{RPi5\_\allowbreak HPC\_\allowbreak Software\allowbreak Cluster0}.}
+    \label{fig:ch4_paio_sw_cluster}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pictures/PAIO_UI/CodeGenerationResult_TheFourthTime.png}
+    \caption{Kết quả sinh mã tự động từ PARA gồm cây thư mục mã nguồn C++ và bộ tệp Manifest JSON.}
     \label{fig:ch4_paio_codegen}
 \end{figure}
