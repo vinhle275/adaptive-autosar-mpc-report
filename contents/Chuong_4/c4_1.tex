@@ -38,12 +38,12 @@ Bên trong nút tính toán \texttt{RPi5\_HPC}, phần mềm được tổ chứ
 
 % Background for Layer 3
 \begin{pgfonlayer}{background}
-\node[layer, draw=orange!75!black, fill=orange!3, fit=(c1)(c4), inner sep=8pt, label={[yshift=2pt]above:{\scriptsize\bfseries\color{orange!75!black}Tầng 3: Lõi Thuật toán Độc lập SDK (Pure C++20 --- Không phụ thuộc AUTOSAR)}}] (layer3) {};
+\node[layer, draw=orange!75!black, fill=orange!3, fit=(c1)(c4), inner sep=8pt, label={[yshift=2pt]above:{\scriptsize\bfseries\color{orange!75!black}Tầng 3: Lõi Thuật toán Độc lập SDK (Pure C++20 -- Không phụ thuộc AUTOSAR)}}] (layer3) {};
 \end{pgfonlayer}
 
 % Layer 2: Adaptive Application (Middle) - centered below Layer 3
 \node[box, below=0.85cm of layer3.south, anchor=north, text width=16.0cm] (app) {
-    {\color{blue!65!black}\textbf{Tầng 2: Ứng dụng Adaptive (\texttt{MpcControllerAppType\_Process} --- C++20)}}\\[4pt]
+    {\color{blue!65!black}\textbf{Tầng 2: Ứng dụng Adaptive (\texttt{MpcControllerAppType\_Process} -- C++20)}}\\[4pt]
     \texttt{StubMpcController} (Adapter): Đồng bộ đa luồng (\texttt{std::mutex}), \texttt{Pose Watchdog}, \texttt{Jerk Limiter}\\[4pt]
     {\setlength{\tabcolsep}{3pt}%
     \begin{tabular}{ccc}
@@ -59,7 +59,7 @@ Bên trong nút tính toán \texttt{RPi5\_HPC}, phần mềm được tổ chứ
 
 % Background for Layer 1
 \begin{pgfonlayer}{background}
-\node[layer, draw=teal!75!black, fill=teal!3, fit=(m1)(m4), inner sep=8pt, label={[yshift=-2pt]below:{\scriptsize\bfseries\color{teal!75!black}Tầng 1: Middleware Nền tảng Adaptive AUTOSAR (PARA Runtime --- Cấu hình qua JSON Manifest)}}] (layer1) {};
+\node[layer, draw=teal!75!black, fill=teal!3, fit=(m1)(m4), inner sep=8pt, label={[yshift=-2pt]below:{\scriptsize\bfseries\color{teal!75!black}Tầng 1: Middleware Nền tảng Adaptive AUTOSAR (PARA Runtime -- Cấu hình qua JSON Manifest)}}] (layer1) {};
 \end{pgfonlayer}
 
 % OS Layer - placed cleanly below Layer 1's bottom label
@@ -75,14 +75,14 @@ Bên trong nút tính toán \texttt{RPi5\_HPC}, phần mềm được tổ chứ
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{Tầng 1 --- Middleware Nền tảng Adaptive AUTOSAR (PARA Runtime):} Bao gồm các cụm chức năng hệ thống (\emph{Functional Clusters}) vận hành trên nền hệ điều hành Linux/POSIX:
+    \item \textbf{Tầng 1 -- Middleware Nền tảng Adaptive AUTOSAR (PARA Runtime):} Bao gồm các cụm chức năng hệ thống (\emph{Functional Clusters}) vận hành trên nền hệ điều hành Linux/POSIX:
     \begin{itemize}
         \item \emph{Execution Management (\texttt{EM}):} Quản lý vòng đời khởi chạy và kết thúc các tiến trình dựa trên máy trạng thái \texttt{MachineFG} (chuyển từ \texttt{Off} sang \texttt{Startup}) và giám sát trạng thái báo cáo \texttt{kRunning}.
         \item \emph{Communication Management (\texttt{CM}):} Cung cấp lớp trừu tượng truyền thông \texttt{ara::com}, đảm nhận việc tuần tự hóa dữ liệu nhị phân, tìm kiếm dịch vụ động (SOME/IP-SD) và định tuyến gói tin UDP.
         \item \emph{State Management (\texttt{SM}) \& Diagnostic Log and Trace (\texttt{DLT}):} \texttt{SM} phối hợp quản lý chuyển đổi trạng thái hoạt động của máy; \texttt{DLT} (\texttt{ara::log}) thu thập nhật ký vận hành tập trung thông qua định danh ứng dụng \texttt{MPCC}.
     \end{itemize}
-    \item \textbf{Tầng 2 --- Tầng Ứng dụng Adaptive (\emph{Adaptive Application Layer}):} Là tiến trình người dùng \texttt{MpcControllerAppType\_Process}, đóng vai trò lớp chuyển đổi (\emph{Adapter}) thông qua đối tượng \texttt{StubMpcController}. Tầng này sở hữu 3 cổng giao tiếp \texttt{ara::com} (\texttt{RPort\_VehicleMotion}, \texttt{RPort\_Perception}, \texttt{PPort\_VehicleControl}), thực hiện đồng bộ dữ liệu đa luồng bằng \texttt{std::mutex}, giám sát quá hạn gói tin (\emph{Pose Watchdog}) và hậu kiểm giới hạn độ giật (\emph{Jerk Limiter}) trước khi phát lệnh điều khiển.
-    \item \textbf{Tầng 3 --- Tầng Lõi Thuật toán Độc lập SDK (\emph{Algorithm Core Layer}):} Toàn bộ mã nguồn xử lý toán học và nhận thức được đóng gói thành các thư viện thuần C++20 (\texttt{libs/common}, \texttt{libs/perception\_core}, \texttt{libs/safety\_guard}, \texttt{libs/mpc\_core}) liên kết với bộ giải \texttt{third\_party/osqp}. Việc tách rời hoàn toàn tầng này khỏi bộ thư viện \texttt{PARA SDK} giúp thuật toán có thể biên dịch, kiểm thử đơn vị độc lập và dễ dàng tái sử dụng trên các nền tảng phần cứng khác nhau.
+    \item \textbf{Tầng 2 -- Tầng Ứng dụng Adaptive (\emph{Adaptive Application Layer}):} Là tiến trình người dùng \texttt{MpcControllerAppType\_Process}, đóng vai trò lớp chuyển đổi (\emph{Adapter}) thông qua đối tượng \texttt{StubMpcController}. Tầng này sở hữu 3 cổng giao tiếp \texttt{ara::com} (\texttt{RPort\_VehicleMotion}, \texttt{RPort\_Perception}, \texttt{PPort\_VehicleControl}), thực hiện đồng bộ dữ liệu đa luồng bằng \texttt{std::mutex}, giám sát quá hạn gói tin (\emph{Pose Watchdog}) và hậu kiểm giới hạn độ giật (\emph{Jerk Limiter}) trước khi phát lệnh điều khiển.
+    \item \textbf{Tầng 3 -- Tầng Lõi Thuật toán Độc lập SDK (\emph{Algorithm Core Layer}):} Toàn bộ mã nguồn xử lý toán học và nhận thức được đóng gói thành các thư viện thuần C++20 (\texttt{libs/common}, \texttt{libs/perception\_core}, \texttt{libs/safety\_guard}, \texttt{libs/mpc\_core}) liên kết với bộ giải \texttt{third\_party/osqp}. Việc tách rời hoàn toàn tầng này khỏi bộ thư viện \texttt{PARA SDK} giúp thuật toán có thể biên dịch, kiểm thử đơn vị độc lập và dễ dàng tái sử dụng trên các nền tảng phần cứng khác nhau.
 \end{enumerate}
 
 \subsection{Luồng vận hành vòng lặp kín 20 Hz}
