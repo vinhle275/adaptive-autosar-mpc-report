@@ -73,16 +73,16 @@ Kết thúc giai đoạn tích hợp, toàn bộ mô hình thiết kế được
     \caption{Phân vùng các mô tả thiết kế và tệp cấu hình \emph{Manifest} trong AUTOSAR AP R25-11 \cite{autosar_ap_exp_design, autosar_ap_methodology}.}
     \label{tab:ch3_manifest_partitions}
     \renewcommand{\arraystretch}{1.35}
-    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}X|}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
         \rowcolor{gray!15}
         \textbf{Phân vùng tài liệu}        & \textbf{Giai đoạn sử dụng}                   & \textbf{Vai trò và nội dung cấu hình cốt lõi}                                                                                                                                                                                          \\
         \hline
         \textbf{Application Design}        & Thời điểm thiết kế (\emph{Design-time})      & Đặc tả kiểu dữ liệu C++, \emph{Service Interfaces}, các thành phần phần mềm ứng dụng (SWC), cổng \texttt{RPort}/\texttt{PPort} và bản đại diện \emph{Process Design} độc lập phần cứng.                                                \\
         \hline
-        \textbf{Execution Manifest}        & Tích hợp \& Chạy (\emph{Deployment/Runtime}) & Quy định cách thức \texttt{EM} khởi chạy và giám sát tiến trình ứng dụng: gắn kết độc quyền với một \emph{Function Group}, phụ thuộc khởi động, nhóm tài nguyên và chính sách lập lịch POSIX.                                          \\
+        \textbf{Execution Manifest}        & Tích hợp \& Chạy (\emph{Deployment/\allowbreak Runtime}) & Quy định cách thức \texttt{EM} khởi chạy và giám sát tiến trình ứng dụng: gắn kết độc quyền với một \emph{Function Group}, phụ thuộc khởi động, nhóm tài nguyên và chính sách lập lịch POSIX.                                          \\
         \hline
-        \textbf{Service Instance Manifest} & Tích hợp \& Chạy (\emph{Deployment/Runtime}) & Cấu hình ánh xạ thực thể dịch vụ xuống ngăn xếp giao thức mạng thật (SOME/IP): \texttt{Service ID}, \texttt{Instance ID}, phiên bản, cổng giao vận UDP/TCP và tiêu chí Service Discovery.                                              \\
+        \textbf{Service Instance Manifest} & Tích hợp \& Chạy (\emph{Deployment/\allowbreak Runtime}) & Cấu hình ánh xạ thực thể dịch vụ xuống ngăn xếp giao thức mạng thật (SOME/IP): \texttt{Service ID}, \texttt{Instance ID}, phiên bản, cổng giao vận UDP/TCP và tiêu chí Service Discovery.                                              \\
         \hline
         \textbf{Machine Manifest}          & Thiết lập nền tảng (\emph{Machine Setup})    & Đặc tả cấu hình của \texttt{Machine} đích mà không phụ thuộc ứng dụng: địa chỉ IP tĩnh/DHCP, cổng Multicast SD, danh sách \emph{Function Groups}, tài nguyên CPU/RAM và các module nền tảng (\texttt{COM}, \texttt{SM}, \texttt{DLT}). \\
         \hline
