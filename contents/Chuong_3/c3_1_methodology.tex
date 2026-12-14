@@ -1,0 +1,92 @@
+\section{Phương pháp luận phát triển hướng mô hình cho Adaptive AUTOSAR}
+
+Để hỗ trợ quá trình phát triển phân tán, độc lập giữa các nhóm kỹ thuật phần mềm ứng dụng và nhóm tích hợp hệ thống, chuẩn AUTOSAR Adaptive Platform R25-11 quy định một quy trình phát triển hướng mô hình (\emph{Model-Driven Development}) chuẩn hóa theo ngôn ngữ mô hình hóa quy trình kỹ thuật phần mềm \textbf{SPEM} (\emph{Software \& Systems Process Engineering Metamodel}) \cite{autosar_ap_methodology, autosar_ap_exp_design}.
+
+\subsection{Khung quy trình SPEM và phân định vai trò kỹ thuật}
+
+Trong đặc tả phương pháp luận R25-11, mọi hoạt động kỹ thuật đều được chuẩn hóa thông qua ba thực thể SPEM cơ bản \cite{autosar_ap_methodology}:
+\begin{itemize}
+    \item \textbf{Vai trò (\emph{Roles}):} Phân định trách nhiệm giữa ba chủ thể chính gồm \textbf{System Architect} (thiết kế kiến trúc chức năng, giao diện dịch vụ và cấu trúc liên kết mạng), \textbf{Application Developer} (hiện thực mã nguồn C++ cho các thành phần phần mềm ứng dụng) và \textbf{Machine Integrator} (cấu hình máy đích, ánh xạ thực thể dịch vụ và đóng gói triển khai).
+    \item \textbf{Tác vụ (\emph{Tasks}):} Các bước kỹ thuật rời rạc, có thể lặp lại linh hoạt (\texttt{[TR\_AMETH\_00100]}) tùy theo vòng đời phát triển dự án.
+    \item \textbf{Sản phẩm công việc (\emph{Work Products}):} Các tệp mô hình trao đổi trung gian định dạng \texttt{.arxml}, mã nguồn/mã đối tượng C++, tệp thực thi nhị phân (\emph{Executable}) và các tệp cấu hình triển khai định dạng văn bản hoặc JSON (\emph{Manifests}) \cite{autosar_ap_methodology}.
+\end{itemize}
+
+\subsection{Nguyên lý tách biệt \emph{Design} và \emph{Deployment}}
+
+Nguyên lý cốt lõi của phương pháp luận Adaptive AUTOSAR là tách biệt rạch ròi giữa \textbf{giai đoạn thiết kế độc lập phần cứng (\emph{Hardware-Independent Design})} và \textbf{giai đoạn tích hợp triển khai máy đích (\emph{Target Integration \& Deployment})}, như minh họa tại Hình~\ref{fig:ch3_methodology_workflow} \cite{autosar_ap_methodology, autosar_ap_exp_design}:
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+            dbox/.style={rectangle, draw=blue!75!black, fill=blue!6, rounded corners=4pt, thick, align=center, minimum height=1.05cm, minimum width=4.2cm, text width=4.0cm, inner sep=0.1cm, font=\scriptsize},
+            ibox/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=4pt, thick, align=center, minimum height=1.05cm, minimum width=4.2cm, text width=4.0cm, inner sep=0.1cm, font=\scriptsize},
+            outb/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=4pt, thick, align=center, minimum height=1.05cm, minimum width=4.2cm, text width=4.0cm, inner sep=0.1cm, font=\scriptsize\bfseries\color{orange!75!black}},
+            arr/.style={-{Stealth[length=2.2mm]}, thick, color=blue!70!black}
+            ]
+            % Row 1: Hardware-Independent Design (Total width = 3*4.2 + 2*0.9 = 14.4cm)
+            \node[dbox] (d1) at (0,0) {\textbf{1. DataType \& Service Interface}\\{\tiny Định nghĩa kiểu dữ liệu C++ và hợp đồng dịch vụ (\texttt{.arxml})}};
+            \node[dbox, right=0.9cm of d1] (d2) {\textbf{2. Application Design (SWC)}\\{\tiny Thiết kế thành phần phần mềm, cổng \texttt{RPort}/\texttt{PPort} \& \texttt{Process Design}}};
+            \node[dbox, right=0.9cm of d2] (d3) {\textbf{3. System \& Machine Design}\\{\tiny Cấu trúc liên kết mạng Ethernet, phân bổ \texttt{Service Instances}}};
+
+            % Row 2: Target Integration & Deployment (Aligned directly below Row 1)
+            \node[ibox, below=1.25cm of d1.south west, anchor=north west] (i1) {\textbf{4. Software Cluster Design}\\{\tiny Đóng gói ứng dụng và mô tả triển khai vào \texttt{SoftwareCluster}}};
+            \node[ibox, right=0.9cm of i1] (i2) {\textbf{5. Codegen \& SW Integration}\\{\tiny Sinh mã keo \texttt{Proxy}/\texttt{Skeleton}, biên dịch nhị phân \texttt{C++}}};
+            \node[outb, right=0.9cm of i2] (i3) {6. Runtime Manifests \& Binary\\{\normalfont\tiny \texttt{Execution}, \texttt{Service Instance}, \texttt{Machine Manifest} \& File thực thi}};
+
+            % Arrows
+            \draw[arr] (d1.east) -- (d2.west);
+            \draw[arr] (d2.east) -- (d3.west);
+            \draw[arr, dashed] (d3.south) -- ++(0,-0.55) -| node[fill=white, inner sep=2pt, pos=0.25, font=\tiny\bfseries]{Chuyển giao sang tích hợp máy đích} (i1.north);
+            \draw[arr, color=teal!75!black] (i1.east) -- (i2.west);
+            \draw[arr, color=teal!75!black] (i2.east) -- (i3.west);
+
+            % Background Phase Boxes
+            \begin{pgfonlayer}{background}
+                \node[draw=blue!45, rounded corners=5pt, fill=blue!2, fit=(d1)(d3), inner sep=8pt, label={[fill=white, inner sep=2pt]above:{\scriptsize\bfseries\color{blue!75!black}Giai đoạn 1: Thiết kế độc lập phần cứng (Hardware-Independent Design -- ARXML)}}] {};
+                \node[draw=teal!45, rounded corners=5pt, fill=teal!2, fit=(i1)(i3), inner sep=8pt, label={[fill=white, inner sep=2pt]below:{\scriptsize\bfseries\color{teal!75!black}Giai đoạn 2: Tích hợp \& Triển khai máy đích (Target Integration \& Deployment)}}] {};
+            \end{pgfonlayer}
+        \end{tikzpicture}%
+    }
+    \caption{Quy trình phát triển hướng mô hình chuẩn trên AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_methodology, autosar_ap_exp_design}.}
+    \label{fig:ch3_methodology_workflow}
+\end{figure}
+
+Nhờ cơ chế phân tách này, mọi tham số thuộc nhóm cấu hình triển khai đều sở hữu \textbf{tính biến thiên sau biên dịch (\emph{post-build and runtime variance}, \texttt{[TR\_AMETH\_00251]})}: các thuộc tính như địa chỉ IP, cổng UDP/TCP, chu kỳ quảng bá Service Discovery hoặc trạng thái khởi chạy tiến trình có thể được điều chỉnh trực tiếp thông qua các tệp \emph{Manifest} mà hoàn toàn không cần biên dịch lại mã nhị phân C++ của ứng dụng \cite{autosar_ap_methodology}.
+
+\subsection{Chiến lược triển khai \emph{Top-Down} và \emph{Bottom-Up}}
+
+Đặc tả R25-11 hỗ trợ hai chiều tiếp cận linh hoạt trong quá trình xây dựng kiến trúc hệ thống \cite{autosar_ap_methodology}:
+\begin{itemize}
+    \item \textbf{Chiến lược \emph{Top-Down} (Từ kiến trúc toàn cục xuống máy đích):} Xuất phát từ yêu cầu chức năng tổng thể của hệ thống, kiến trúc sư thiết kế các \emph{Service Interfaces}, phân rã thành các thành phần phần mềm ứng dụng (\texttt{AdaptiveApplication\allowbreak SwComponentType}), quy hoạch cấu trúc liên kết mạng toàn xe (\emph{System Topology}) và cuối cùng ánh xạ các cụm phần mềm lên từng \texttt{Machine} cụ thể.
+    \item \textbf{Chiến lược \emph{Bottom-Up} (Từ thành phần ứng dụng có sẵn lên hệ thống):} Áp dụng khi tích hợp các ứng dụng đã phát triển sẵn (kèm mô tả cổng giao tiếp và \emph{Process Design}) vào một máy đích cục bộ, trích xuất các cổng kết nối để đóng gói vào \emph{Software Cluster} và đóng góp ngược lên cấu trúc mạng tổng thể.
+\end{itemize}
+
+\subsection{Đóng gói \emph{Software Cluster} và Phân vùng tệp \emph{Manifest}}
+
+Trên Adaptive Platform, các ứng dụng và mô tả cấu hình bắt buộc phải được gom nhóm vào đơn vị triển khai cơ sở gọi là \textbf{\texttt{SoftwareCluster}} trước khi ánh xạ lên phần cứng đích \cite{autosar_ap_methodology}. Thông qua cơ chế khung vỏ trừu tượng (\emph{Black box of contained SW}), quy trình ánh xạ dịch vụ được thực hiện qua hai bước: gắn các thực thể dịch vụ mạng (\texttt{Provided/Required Service Instances}) vào các cổng ủy quyền của \texttt{SoftwareCluster}, sau đó liên kết các cổng ủy quyền này tới cổng thực tế (\texttt{Port Prototype}) của từng \texttt{Executable} và \texttt{Process Design} \cite{autosar_ap_methodology}.
+
+Kết thúc giai đoạn tích hợp, toàn bộ mô hình thiết kế được chuyển hóa thành 4 phân vùng mô tả và cấu hình thực thi độc lập nhằm tối ưu khả năng tái sử dụng phần mềm \cite{autosar_ap_exp_design}:
+
+\begin{table}[H]
+    \centering
+    \caption{Phân vùng các mô tả thiết kế và tệp cấu hình \emph{Manifest} trong AUTOSAR AP R25-11 \cite{autosar_ap_exp_design, autosar_ap_methodology}.}
+    \label{tab:ch3_manifest_partitions}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{gray!15}
+        \textbf{Phân vùng tài liệu}        & \textbf{Giai đoạn sử dụng}                   & \textbf{Vai trò và nội dung cấu hình cốt lõi}                                                                                                                                                                                          \\
+        \hline
+        \textbf{Application Design}        & Thời điểm thiết kế (\emph{Design-time})      & Đặc tả kiểu dữ liệu C++, \emph{Service Interfaces}, các thành phần phần mềm ứng dụng (SWC), cổng \texttt{RPort}/\texttt{PPort} và bản đại diện \emph{Process Design} độc lập phần cứng.                                                \\
+        \hline
+        \textbf{Execution Manifest}        & Tích hợp \& Chạy (\emph{Deployment/Runtime}) & Quy định cách thức \texttt{EM} khởi chạy và giám sát tiến trình ứng dụng: gắn kết độc quyền với một \emph{Function Group}, phụ thuộc khởi động, nhóm tài nguyên và chính sách lập lịch POSIX.                                          \\
+        \hline
+        \textbf{Service Instance Manifest} & Tích hợp \& Chạy (\emph{Deployment/Runtime}) & Cấu hình ánh xạ thực thể dịch vụ xuống ngăn xếp giao thức mạng thật (SOME/IP): \texttt{Service ID}, \texttt{Instance ID}, phiên bản, cổng giao vận UDP/TCP và tiêu chí Service Discovery.                                              \\
+        \hline
+        \textbf{Machine Manifest}          & Thiết lập nền tảng (\emph{Machine Setup})    & Đặc tả cấu hình của \texttt{Machine} đích mà không phụ thuộc ứng dụng: địa chỉ IP tĩnh/DHCP, cổng Multicast SD, danh sách \emph{Function Groups}, tài nguyên CPU/RAM và các module nền tảng (\texttt{COM}, \texttt{SM}, \texttt{DLT}). \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Hệ thống kiến trúc phân tầng ARA, cơ chế truyền thông hướng dịch vụ \texttt{ara::com}/SOME/IP cùng quy trình phát triển hướng mô hình tách biệt \emph{Design} và \emph{Deployment} trình bày ở trên là nền tảng lý thuyết trực tiếp để nhóm thiết kế kiến trúc tổng thể, mô hình hóa giao tiếp dịch vụ trên công cụ PopcornSAR PAIO và triển khai bộ điều khiển QP-MPC ở Chương~4.
