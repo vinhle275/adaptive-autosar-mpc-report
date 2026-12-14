@@ -16,7 +16,7 @@ Về mặt triển khai vật lý và logic, kiến trúc toàn hệ thống đ�
 
 \subsection{Kiến trúc phần mềm phân tầng theo chuẩn Adaptive AUTOSAR}
 
-Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_exp_design}, kiến trúc phần mềm trên nút tính toán \texttt{RPi5\_HPC} được tổ chức thành \textbf{hai tầng chuẩn hóa} phía trên hệ điều hành POSIX: \textbf{Tầng Ứng dụng Adaptive (\emph{User Application})} và \textbf{Tầng Middleware nền tảng (\emph{ARA Runtime})}. Đặc biệt, bên trong tiến trình ứng dụng \texttt{MpcControllerAppType\_Process}, cấu trúc mã nguồn được thiết kế theo mô hình phân tách trách nhiệm (\emph{Separation of Concerns}), cô lập hoàn toàn khối lõi thuật toán thuần C++20 khỏi lớp giao tiếp với bộ công cụ AUTOSAR SDK (minh họa tại Hình~\ref{fig:ch4_layered_architecture}):
+Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_exp_design}, kiến trúc phần mềm trên nút tính toán \texttt{RPi5\_HPC} được tổ chức thành \textbf{hai tầng chuẩn hóa} phía trên hệ điều hành POSIX: \textbf{Tầng Ứng dụng Adaptive (\emph{User Application})} và \textbf{Tầng Middleware nền tảng (\emph{ARA Runtime})}. Đặc biệt, bên trong tiến trình ứng dụng \texttt{MpcControllerAppType\_\allowbreak Process}, cấu trúc mã nguồn được thiết kế theo mô hình phân tách trách nhiệm (\emph{Separation of Concerns}), cô lập hoàn toàn khối lõi thuật toán thuần C++20 khỏi lớp giao tiếp với bộ công cụ AUTOSAR SDK (minh họa tại Hình~\ref{fig:ch4_layered_architecture}):
 
 \begin{figure}[H]
     \centering
@@ -24,20 +24,23 @@ Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cit
         \begin{tikzpicture}[
                 node distance=0.5cm and 0.35cm,
                 layer/.style={rectangle, rounded corners=5pt, thick},
-                app/.style={rectangle, draw=blue!65!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=1.35cm, font=\scriptsize, inner xsep=6pt, inner ysep=6pt},
-                midbox/.style={rectangle, draw=teal!75!black, fill=teal!7, rounded corners=3pt, thick, align=center, minimum height=1.2cm, font=\scriptsize, inner xsep=5pt, inner ysep=5pt},
-                corebox/.style={rectangle, draw=orange!75!black, fill=orange!7, rounded corners=3pt, thick, align=center, minimum height=1.25cm, font=\scriptsize, inner xsep=5pt, inner ysep=5pt},
-                osbox/.style={rectangle, draw=gray!70!black, fill=gray!15, rounded corners=4pt, thick, align=center, minimum height=0.75cm, minimum width=15.3cm, font=\scriptsize\bfseries},
+                app/.style={rectangle, draw=blue!65!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=1.35cm, minimum width=15.87cm, text width=15.4cm, font=\scriptsize, inner xsep=6pt, inner ysep=6pt},
+                midbox/.style={rectangle, draw=teal!75!black, fill=teal!7, rounded corners=3pt, thick, align=center, minimum height=1.2cm, minimum width=3.705cm, text width=3.45cm, font=\scriptsize, inner xsep=0.12cm, inner ysep=5pt},
+                corebox/.style={rectangle, draw=orange!75!black, fill=orange!7, rounded corners=3pt, thick, align=center, minimum height=1.25cm, minimum width=3.6cm, text width=3.35cm, font=\scriptsize, inner xsep=0.12cm, inner ysep=5pt},
+                osbox/.style={rectangle, draw=gray!70!black, fill=gray!15, rounded corners=4pt, thick, align=center, minimum height=0.75cm, minimum width=16.57cm, font=\scriptsize\bfseries},
                 arr/.style={<->, >=Stealth, thick, color=blue!70!black}
             ]
-            % Sub-layer inside User Application: Pure C++ Core Libraries
-            \node[corebox, text width=3.4cm] (c1) {\textbf{\texttt{libs/perception\_core}}\\Xử lý Frenet, Vạch vàng,\\Phân tích OBB vật cản};
-            \node[corebox, right=0.35cm of c1, text width=3.4cm] (c2) {\textbf{\texttt{libs/mpc\_core}}\\Lập kế hoạch S-Curve,\\Tuyến tính hóa Jacobian};
-            \node[corebox, right=0.35cm of c2, text width=3.4cm] (c3) {\textbf{\texttt{third\_party/osqp}}\\Bộ giải QP ma trận thưa\\(\texttt{OSQP + QDLDL})};
-            \node[corebox, right=0.35cm of c3, text width=3.4cm] (c4) {\textbf{\texttt{libs/safety\_guard}}\\Vùng nguy hiểm SAT,\\Lá chắn vạch vàng};
+            % Sub-layer inside User Application: Pure C++ Core Libraries (Total width = 4*3.6 + 3*0.35 = 15.45cm)
+            \node[corebox] (c1) at (0,0) {\textbf{\texttt{libs/perception\_core}}\\Xử lý Frenet, Vạch vàng,\\Phân tích OBB vật cản};
+            \node[corebox, right=0.35cm of c1] (c2) {\textbf{\texttt{libs/mpc\_core}}\\Lập kế hoạch S-Curve,\\Tuyến tính hóa Jacobian};
+            \node[corebox, right=0.35cm of c2] (c3) {\textbf{\texttt{third\_party/osqp}}\\Bộ giải QP ma trận thưa\\(\texttt{OSQP + QDLDL})};
+            \node[corebox, right=0.35cm of c3] (c4) {\textbf{\texttt{libs/safety\_guard}}\\Vùng nguy hiểm SAT,\\Lá chắn vạch vàng};
 
-            % Sub-layer inside User Application: AUTOSAR Interface Adapter
-            \node[app, below=0.45cm of c1.south west, anchor=north west, text width=14.42cm] (stub) {
+            % Horizontal center of c1..c4
+            \coordinate (corecenter) at ($(c2.south east)!0.5!(c3.south west)$);
+
+            % Sub-layer inside User Application: AUTOSAR Interface Adapter (Centered under coregrp, width = 15.87cm)
+            \node[app, below=1.05cm of corecenter, anchor=north] (stub) {
             {\color{blue!65!black}\textbf{Khối Giao tiếp \& Chuyển đổi AUTOSAR (\texttt{StubMpcController} Adapter -- C++20)}}\\[3pt]
             Đồng bộ bản chụp đa luồng (\texttt{std::mutex}), Giám sát \texttt{Pose Watchdog}, Giới hạn \texttt{Jerk Limiter}\\[4pt]
             {\setlength{\tabcolsep}{3pt}%
@@ -48,25 +51,29 @@ Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cit
 
             % Outer Container: User Application Layer (Adaptive Application Process)
             \begin{pgfonlayer}{background}
-                \node[draw=orange!70!black, dashed, rounded corners=4pt, fill=orange!3, fit=(c1)(c4), inner sep=5pt, label={[fill=white, inner sep=1pt]above:{\tiny\bfseries\color{orange!75!black}Khối Lõi Thuật toán Độc lập SDK (Pure C++20 Static Libraries)}}] (coregrp) {};
-                \node[layer, draw=blue!70!black, fill=blue!3, fit=(coregrp)(stub), inner sep=8pt, yshift=3pt, label={[fill=white, inner sep=2pt]above:{\scriptsize\bfseries\color{blue!75!black}Tầng Ứng dụng Adaptive (\emph{User Application} -- Tiến trình \texttt{MpcControllerAppType\_Process})}}] (applayer) {};
+                \node[draw=orange!70!black, dashed, rounded corners=4pt, fill=orange!3, fit=(c1)(c4), inner sep=6pt] (coregrp) {};
+                \coordinate (coretop) at ([yshift=7pt]coregrp.north);
+                \node[layer, draw=blue!70!black, fill=blue!3, fit=(coregrp)(stub)(coretop), inner sep=10pt, label={[fill=white, inner sep=2pt]above:{\scriptsize\bfseries\color{blue!75!black}Tầng Ứng dụng Adaptive (\emph{User Application} -- Tiến trình \texttt{MpcControllerAppType\_Process})}}] (applayer) {};
+                % Redraw dashed orange box above applayer fill so it stays crisp
+                \node[draw=orange!70!black, dashed, rounded corners=4pt, fill=orange!3, fit=(c1)(c4), inner sep=6pt] {};
             \end{pgfonlayer}
+            \node[fill=blue!3, inner sep=2pt, font=\tiny\bfseries\color{orange!75!black}] at (coregrp.north) {Khối Lõi Thuật toán Độc lập SDK (Pure C++20 Static Libraries)};
 
-            % ARA Middleware Layer
-            \node[midbox, below=1.05cm of applayer.south, anchor=north east, xshift=-0.175cm, text width=3.4cm] (m2) {\textbf{Comm. Mgmt (\texttt{CM})}\\Giao tiếp \texttt{ara::com},\\SOME/IP \& SD (UDP)};
-            \node[midbox, left=0.35cm of m2, text width=3.4cm] (m1) {\textbf{Execution Mgmt (\texttt{EM})}\\Điều phối \texttt{MachineFG}\\(\texttt{Off} $\rightarrow$ \texttt{Startup})};
-            \node[midbox, right=0.35cm of m2, text width=3.4cm] (m3) {\textbf{State Mgmt (\texttt{SM})}\\Điều phối trạng thái\\chức năng hệ thống};
-            \node[midbox, right=0.35cm of m3, text width=3.4cm] (m4) {\textbf{Log \& Trace (\texttt{DLT})}\\Ghi nhật ký thời gian thực\\(\texttt{ara::log}, AppID: \texttt{MPCC})};
+            % ARA Middleware Layer (Total width = 4*3.705 + 3*0.35 = 15.87cm)
+            \node[midbox, below=1.05cm of applayer.south, anchor=north east, xshift=-0.175cm] (m2) {\textbf{Comm. Mgmt (\texttt{CM})}\\Giao tiếp \texttt{ara::com},\\SOME/IP \& SD (UDP)};
+            \node[midbox, left=0.35cm of m2] (m1) {\textbf{Execution Mgmt (\texttt{EM})}\\Điều phối \texttt{MachineFG}\\(\texttt{Off} $\rightarrow$ \texttt{Startup})};
+            \node[midbox, right=0.35cm of m2] (m3) {\textbf{State Mgmt (\texttt{SM})}\\Điều phối trạng thái\\chức năng hệ thống};
+            \node[midbox, right=0.35cm of m3] (m4) {\textbf{Log \& Trace (\texttt{DLT})}\\Ghi nhật ký thời gian thực\\(\texttt{ara::log}, AppID: \texttt{MPCC})};
 
             \begin{pgfonlayer}{background}
-                \node[layer, draw=teal!75!black, fill=teal!3, fit=(m1)(m4), inner sep=8pt, label={[fill=white, inner sep=2pt]below:{\scriptsize\bfseries\color{teal!75!black}Tầng Middleware Nền tảng ARA (\emph{AUTOSAR Runtime for Adaptive Applications} -- PARA Runtime)}}] (aralayer) {};
+                \node[layer, draw=teal!75!black, fill=teal!3, fit=(m1)(m4), inner sep=10pt, label={[fill=white, inner sep=2pt]below:{\scriptsize\bfseries\color{teal!75!black}Tầng Middleware Nền tảng ARA (\emph{AUTOSAR Runtime for Adaptive Applications} -- PARA Runtime)}}] (aralayer) {};
             \end{pgfonlayer}
 
             % Base Software Layer (POSIX OS)
             \node[osbox, below=0.85cm of aralayer.south, anchor=north] (os) {Tầng Phần mềm Cơ sở (\emph{Base Software}): Hệ điều hành Linux / POSIX PSE51 \& Mạng Ethernet (\texttt{RPi5\_EthConnector})};
 
             % Vertical Connections
-            \draw[<->, >=Stealth, thick, color=orange!75!black] (coregrp.south) -- (stub.north);
+            \draw[<->, >=Stealth, thick, color=orange!75!black] (coregrp.south) -- node[right=4pt, font=\tiny\bfseries, color=orange!75!black]{Lời gọi hàm C++20 thuần (\texttt{Pure C++ API})} (stub.north);
             \draw[arr] (applayer.south) -- node[right=4pt, font=\tiny\bfseries]{ARA C++ APIs (\texttt{ara::exec}, \texttt{ara::com}, \texttt{ara::log})} (aralayer.north);
         \end{tikzpicture}%
     }
@@ -75,12 +82,12 @@ Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cit
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{Tầng Ứng dụng Adaptive (\emph{User Application Layer} -- Tiến trình \texttt{MpcControllerAppType\_Process}):} Toàn bộ phần mềm điều khiển được biên dịch và liên kết thành một tệp thực thi duy nhất (\texttt{MpcControllerAppType}), chạy dưới dạng một tiến trình hệ điều hành độc lập nhằm bảo đảm tính cô lập không gian bộ nhớ (\emph{freedom from interference}) \cite{autosar_ap_exp_design}. Bên trong tiến trình này gồm hai khối chức năng phối hợp chặt chẽ:
+    \item \textbf{Tầng Ứng dụng Adaptive (\emph{User Ap\-pli\-ca\-tion Layer} -- Tiến trình \texttt{MpcController\allowbreak AppType\_\allowbreak Process}):} Toàn bộ phần mềm điều khiển được biên dịch và liên kết thành một tệp thực thi duy nhất (\texttt{MpcControllerAppType}), chạy dưới dạng một tiến trình hệ điều hành độc lập nhằm bảo đảm tính cô lập không gian bộ nhớ (\emph{freedom from interference}) \cite{autosar_ap_exp_design}. Bên trong tiến trình này gồm hai khối chức năng phối hợp chặt chẽ:
           \begin{itemize}
-              \item \emph{Khối Lõi thuật toán độc lập SDK (Pure C++20):} Đóng gói các mô-đun xử lý toán học và nhận thức thành các thư viện tĩnh thuần C++20 (\texttt{libs/common}, \texttt{libs/perception\_core}, \texttt{libs/safety\_guard}, \texttt{libs/mpc\_core}) liên kết với bộ giải tối ưu bậc hai \texttt{third\_party/osqp} \cite{stellato2020osqp}. Cách tổ chức này bám sát kịch bản phát triển độc lập cấu hình biên dịch của đặc tả R25-11 \cite{autosar_ap_methodology}: mã nguồn thuật toán hoàn toàn không chứa phụ thuộc vào thư viện \texttt{PARA SDK}, cho phép kiểm thử đơn vị độc lập và tích hợp nguyên vẹn vào ứng dụng AUTOSAR mà không cần chỉnh sửa logic bên trong.
+              \item \emph{Khối Lõi thuật toán độc lập SDK (Pure C++20):} Đóng gói các mô-đun xử lý toán học và nhận thức thành các thư viện tĩnh thuần C++20 (\texttt{libs/\allowbreak common}, \texttt{libs/\allowbreak perception\_\allowbreak core}, \texttt{libs/\allowbreak safety\_\allowbreak guard}, \texttt{libs/\allowbreak mpc\_\allowbreak core}) liên kết với bộ giải tối ưu bậc hai \texttt{third\_\allowbreak party/\allowbreak osqp} \cite{stellato2020osqp}. Cách tổ chức này bám sát kịch bản phát triển độc lập cấu hình biên dịch của đặc tả R25-11 \cite{autosar_ap_methodology}: mã nguồn thuật toán hoàn toàn không chứa phụ thuộc vào thư viện \texttt{PARA SDK}, cho phép kiểm thử đơn vị độc lập và tích hợp nguyên vẹn vào ứng dụng AUTOSAR mà không cần chỉnh sửa logic bên trong.
               \item \emph{Khối Giao tiếp và Chuyển đổi AUTOSAR (\texttt{StubMpcController} Adapter):} Đóng vai trò lớp bọc kết nối lõi thuật toán với hạ tầng AUTOSAR thông qua ba cổng dịch vụ (\texttt{RPort\_VehicleMotion}, \texttt{RPort\_Perception}, \texttt{PPort\_VehicleControl}) được ánh xạ bằng chuỗi định danh trừu tượng \texttt{InstanceSpecifier} \cite{autosar_ap_sws_cm}. Khối này thực hiện đồng bộ dữ liệu đa luồng bằng \texttt{std::mutex}, giám sát quá hạn gói tin (\emph{Pose Watchdog}), kích hoạt lá chắn vạch vàng và giới hạn độ giật (\emph{Jerk Limiter}) trước khi phát lệnh điều khiển.
           \end{itemize}
-    \item \textbf{Tầng Middleware Nền tảng ARA (\emph{AUTOSAR Runtime for Adaptive Applications}):} Cung cấp môi trường thực thi chuẩn hóa trên nền hệ điều hành Linux/POSIX PSE51, được cấu hình động thông qua các tệp \emph{Manifest JSON} của PARA Runtime \cite{autosar_ap_exp_design}:
+    \item \textbf{Tầng Middleware Nền tảng ARA (\emph{AUTOSAR Runtime for Adap\-tive Ap\-pli\-ca\-tions}):} Cung cấp môi trường thực thi chuẩn hóa trên nền hệ điều hành Linux/POSIX PSE51, được cấu hình động thông qua các tệp \emph{Manifest JSON} của PARA Runtime \cite{autosar_ap_exp_design}:
           \begin{itemize}
               \item \emph{Execution Management (\texttt{EM} -- \texttt{ara::exec}):} Điều phối vòng đời khởi chạy và thu hồi tiến trình dựa trên máy trạng thái \texttt{MachineFG} (chuyển từ \texttt{Off} sang \texttt{Startup}), kiểm soát phụ thuộc khởi động (\texttt{CM:Running}) và giám sát trạng thái báo cáo \texttt{kRunning} \cite{autosar_ap_sws_em}.
               \item \emph{Communication Management (\texttt{CM} -- \texttt{ara::com}):} Đóng vai trò kênh truyền thông tường minh duy nhất theo chuẩn POSIX PSE51, đảm nhận tuần tự hóa dữ liệu nhị phân, khám phá dịch vụ động (SOME/IP-SD) và định tuyến gói tin UDP \cite{autosar_ap_sws_cm}.
