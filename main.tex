@@ -17,7 +17,7 @@
 \usepackage{longtable}
 \usepackage{booktabs}
 
-\usetikzlibrary{calc}
+\usetikzlibrary{calc,positioning,arrows.meta,fit,backgrounds}
 \usepackage[table]{xcolor}
 \usepackage{tabularx}
 \usepackage{array}  % For customizing row height
@@ -32,14 +32,22 @@
 \usepackage{listings}
 \usepackage{tcolorbox}
 \usepackage{caption}
-\usepackage{inconsolata}
+% \usepackage{inconsolata} % Disabled: zi4 lacks T5 Vietnamese encoding and falls back to serif cmr
+\renewcommand{\ttdefault}{lmtt} % Use Latin Modern Typewriter with T5 Vietnamese support and balanced weight
 \usepackage{listings}
 \usepackage{tocloft} % for customizing TOC
 \usepackage{indentfirst} % Bắt buộc đoạn đầu tiên sau tiêu đề phải thụt đầu dòng
 \usepackage{subcaption}
 \usepackage[backend=biber]{biblatex} % Khai báo gói biblatex
-\addbibresource{references.bib} % Chỉ định file chứa tài liệu tham khảo
+\DeclareLanguageMapping{vietnamese}{english}
+\DefineBibliographyStrings{vietnamese}{
+  andothers = {và cộng sự},
+  in        = {trong},
+  pages     = {tr\adddot},
+}
+\addbibresource{references.bib} 
 \setlength{\parindent}{1.5em} % Thiết lập độ rộng thụt vào (có thể chỉnh thành 1cm, 2em...)
+\setlength{\emergencystretch}{2.5em} % Cho phép co giãn khoảng trắng nhẹ để tránh tràn lề với các định danh kỹ thuật dài
 
 % for code and result
 \lstset{
@@ -92,7 +100,13 @@
 
 %------------------------- title format settings -------------------------%
 \titleformat{\chapter}[display]
-  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+  {\normalfont\huge\bfseries\raggedright}{\chaptertitlename\ \thechapter}{20pt}{\Huge\raggedright}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\raggedright}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\raggedright}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\raggedright}{\thesubsubsection}{1em}{}
 
 % Multi-layered Blue Border Definition
 \newcommand{\coverpageborder}{
@@ -121,47 +135,49 @@
 \begin{document}
 
 %-------------------- cover --------------------%
+\hypersetup{pageanchor=false}
 \begin{titlepage}
     \centering
-    
+
     % Draw the cover page border
     \coverpageborder
-    
+
     % University and Department Info
     \textbf{\large{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}}\\[0.1cm]
     \textbf{\large{TRƯỜNG ĐẠI HỌC BÁCH KHOA}}\\[0.1cm]
     \textbf{\large{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}}\\[0.25cm]
-    
+
     % Logo Positioning
     \includegraphics[width=0.5\textwidth]{hcmut.png}\\[0.3cm]
-    
+
     % Title and Subtitle
     \textbf{\LARGE{BÁO CÁO ĐỒ ÁN CHUYÊN NGÀNH}}\\[0.2cm]
     \textbf{\Large{Xây dựng bộ điều khiển Model Predictive Control (MPC) bám quỹ đạo cho phương tiện tự hành trên nền tảng Adaptive AUTOSAR}}\\[0.6cm]
-    
+
     % Group Info
     %\textbf{\large{Lớp: A01 - Nhóm 1}}\\[0.2cm]
     \textbf{\large{GVHD: Lê Trọng Nhân}}\\[0.2cm]
     \begin{table}[h]
-    \renewcommand{\arraystretch}{1.5}  % Điều chỉnh chiều cao hàng (1.5 lần bình thường)
-    \centering
-    \begin{adjustbox}{max width=\textwidth} % Đảm bảo bảng vừa với chiều rộng trang
-    \begin{tabular}{|c|l|c|c|c|}
-        \hline
-        \textbf{STT} & \multicolumn{1}{c|}{\textbf{Họ và tên}} & \textbf{MSSV} & \textbf{Tên lớp} & \textbf{Tên ngành} \\ \hline
-        1 & Nguyễn Ngọc Quỳnh Nhi & 2212438 & A01 & Kỹ thuật máy tính \\ \hline
-        2 & Tào Nguyên Tâm Phúc & 2312716 & A01 & Kỹ thuật máy tính \\ \hline
-        3 & Lê Công Vinh & 2313912 & A01 & Kỹ thuật máy tính \\ \hline
-    \end{tabular}
-    \end{adjustbox}
-\end{table}
-    
+        \renewcommand{\arraystretch}{1.5}  % Điều chỉnh chiều cao hàng (1.5 lần bình thường)
+        \centering
+        \begin{adjustbox}{max width=\textwidth} % Đảm bảo bảng vừa với chiều rộng trang
+            \begin{tabular}{|c|l|c|c|c|}
+                \hline
+                \textbf{STT} & \multicolumn{1}{c|}{\textbf{Họ và tên}} & \textbf{MSSV} & \textbf{Tên lớp} & \textbf{Tên ngành} \\ \hline
+                1            & Nguyễn Ngọc Quỳnh Nhi                   & 2212438       & A01              & Kỹ thuật máy tính  \\ \hline
+                2            & Tào Nguyên Tâm Phúc                     & 2312716       & A01              & Kỹ thuật máy tính  \\ \hline
+                3            & Lê Công Vinh                            & 2313912       & A01              & Kỹ thuật máy tính  \\ \hline
+            \end{tabular}
+        \end{adjustbox}
+    \end{table}
+
     \vspace{1.5cm} % Adjust space between the table and the advisor section
-   
-    
+
+
     % Date
     \textbf{\large{THÀNH PHỐ HỒ CHÍ MINH, THÁNG 12 NĂM 2026}}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 
 %------------------------- re-apply fancy page style -------------------------%
@@ -189,21 +205,21 @@
 \listoffigures
 \newpage
 
+\input{contents/Chuong_1/c1_main.tex}
 
-% --- SECTION 1: INTRODUCTION ---
-% Bảng 1: Lịch sử giao dịch cá nhân
+\input{contents/Chuong_2/c2_main.tex}
 
+\input{contents/Chuong_3/c3_main.tex}
 
-\input{contents/Chuong_1/c1_introduction.tex}
+\input{contents/Chuong_4/c4_main.tex}
 
+\input{contents/Chuong_5/c5_main.tex}
 
-
-
-
-\section*{Link Github:}
-\href{https://github.com/KTX-0711/Software-Engineering-Assignment-HK252}{https://github.com/KTX-0711/Software-Engineering-Assignment-HK252}
+\input{contents/Chuong_6/c6_main.tex}
 
 \nocite{*}
-\printbibliography
+{\emergencystretch 3em
+\printbibliography[title={Tài liệu tham khảo}]
+}
 
 \end{document}
