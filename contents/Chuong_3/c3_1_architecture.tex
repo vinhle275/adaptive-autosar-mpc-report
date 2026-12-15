@@ -66,91 +66,57 @@ Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \
 Trong kiến trúc AUTOSAR Adaptive Platform R25-11, việc quản trị vòng đời phần mềm và trạng thái vận hành toàn cục của máy tính hiệu năng cao (\texttt{Machine}) được phân tách thành hai cụm chức năng có thẩm quyền bổ trợ lẫn nhau: \textbf{State Management (\texttt{SM})} đóng vai trò bộ phận ra quyết định (\emph{Decision Maker}) và \textbf{Execution Management (\texttt{EM})} đóng vai trò cơ chế thực thi cưỡng chế mức hệ điều hành (\emph{Enforcer}) \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.
 
 \subsubsection{Phân định thực thể thực thi và Ranh giới trách nhiệm giữa \texttt{EM} và POSIX OS}
-Để ánh xạ chính xác từ mô hình thiết kế sang không gian bộ nhớ thời gian chạy, chuẩn R25-11 phân biệt ba cấp độ thực thể độc lập: \textbf{Adaptive Application (AA)} là khái niệm logic đại diện cho một chức năng hệ thống; \textbf{Executable} là tệp nhị phân biên dịch từ mã nguồn C++ có duy nhất một điểm nhập \texttt{main()}; và \textbf{Modelled Process} là một thể hiện cấu hình của \texttt{Executable} được \texttt{EM} hiện thực hóa thành tiến trình hệ điều hành (\emph{OS Process}) trên nền POSIX \cite{autosar_ap_sws_em}.
 
-Trong quá trình vận hành, trách nhiệm giữa \texttt{EM} và nhân hệ điều hành POSIX được phân định rõ ràng:
+Để ánh xạ chính xác từ mô hình thiết kế sang không gian bộ nhớ thời gian chạy, đặc tả R25-11 phân biệt ba cấp độ thực thể độc lập \cite{autosar_ap_sws_em}: \textbf{Adaptive Application (AA)} là khái niệm logic đại diện cho một chức năng hệ thống; \textbf{Executable} là tệp nhị phân biên dịch từ mã nguồn C++ có duy nhất một điểm nhập \texttt{main()}; và \textbf{Modelled Process} là một thể hiện cấu hình của \texttt{Executable} được \texttt{EM} hiện thực hóa thành tiến trình hệ điều hành (\emph{OS Process}) trên nền POSIX.
+
+Trong quá trình vận hành, ranh giới trách nhiệm giữa \texttt{EM} và nhân hệ điều hành POSIX được xác lập theo ba nguyên tắc cốt lõi \cite{autosar_ap_sws_em}:
 \begin{itemize}
-    \item \textbf{Thiết lập môi trường tiền thực thi của \texttt{EM}:} \texttt{EM} không trực tiếp thực hiện điều phối lát cắt thời gian CPU hay chuyển đổi ngữ cảnh lúc chạy, mà đọc cấu hình từ \emph{Machine Manifest} và \emph{Execution Manifest} (đã được tiền xử lý thành \emph{Processed Manifests} nhằm giảm độ trễ khởi động) để thiết lập trước các tham số cho nhân hệ điều hành như chính sách lập lịch (\texttt{SCHED\_OTHER}, \texttt{SCHED\_FIFO}, \texttt{SCHED\_RR}), độ ưu tiên, gán nhân xử lý (\emph{Core Affinity}), đối số dòng lệnh và biến môi trường \cite{autosar_ap_sws_em}.
-    \item \emergencystretch 2.5em \textbf{Cưỡng chế cô lập tiến trình và mô hình đa luồng nội bộ:} Nhằm bảo đảm tính tiền định theo tiêu chuẩn an toàn chức năng ISO~26262, thuộc tính \texttt{permissionToCreateChildProcess} mặc định mang giá trị \texttt{false}, ngăn chặn tiến trình ứng dụng gọi các lời gọi hệ thống tạo tiến trình con (\texttt{fork()}, \texttt{clone()}) nằm ngoài tầm kiểm soát của \texttt{EM}. Tuy nhiên, bên trong một tiến trình duy nhất, ứng dụng hoàn toàn có thể khởi tạo nhiều luồng xử lý song song (\texttt{std::thread} hoặc \texttt{pthread}) dùng chung không gian địa chỉ ảo để tách biệt tác vụ giao tiếp I/O và tác vụ tính toán thuật toán mà vẫn tuân thủ ràng buộc tài nguyên của nền tảng \cite{autosar_ap_sws_em}.
+    \item \textbf{Thiết lập môi trường tiền thực thi của \texttt{EM}:} \texttt{EM} không trực tiếp thực hiện điều phối lát cắt thời gian CPU hay chuyển đổi ngữ cảnh lúc chạy (nhiệm vụ này thuộc về nhân POSIX OS). Thay vào đó, \texttt{EM} đọc cấu hình từ \emph{Machine Manifest} và \emph{Execution Manifest} -- đã được tiền xử lý thành dạng \emph{Processed Manifests} nhằm loại bỏ độ trễ phân tích cú pháp XML lúc khởi động -- để thiết lập trước môi trường cho nhân hệ điều hành gồm chính sách lập lịch (\texttt{SCHED\_OTHER}, \texttt{SCHED\_FIFO}, \texttt{SCHED\_RR}), độ ưu tiên thời gian thực, gán nhân xử lý (\emph{Core Affinity}), đối số dòng lệnh và biến môi trường \cite{autosar_ap_sws_em}.
+    \item \emergencystretch 2.5em \textbf{Cô lập tiến trình và mô hình đa luồng nội bộ:} Nhằm bảo đảm tính tiền định theo tiêu chuẩn an toàn chức năng ISO~26262, thuộc tính \texttt{permissionToCreateChildProcess} mặc định mang giá trị \texttt{false}, ngăn chặn tiến trình ứng dụng gọi các lời gọi hệ thống tạo tiến trình con (\texttt{fork()}, \texttt{clone()}) nằm ngoài tầm kiểm soát của \texttt{EM} \cite{autosar_ap_sws_em}. Tuy nhiên, bên trong một tiến trình duy nhất, ứng dụng hoàn toàn có thể khởi tạo nhiều luồng xử lý song song (\texttt{std::thread} hoặc \texttt{pthread}) dùng chung không gian địa chỉ ảo để tách biệt luồng giao tiếp I/O và luồng tính toán thuật toán mà vẫn nằm trọn trong giới hạn tài nguyên do \texttt{EM} giám sát.
     \item \textbf{Cơ chế xử lý lỗi phi ngoại lệ:} Toàn bộ giao diện API của \texttt{ara::exec} đều trả về kết quả thông qua kiểu chuẩn \texttt{ara::core::Result} thay vì ném ngoại lệ C++, loại bỏ độ trễ bất định của quá trình thu hồi ngăn xếp (\emph{stack unwinding}) \cite{autosar_ap_sws_em}.
 \end{itemize}
 
-\subsubsection{Đồng bộ vòng đời tiến trình và Cơ chế điểm danh \texttt{ReportExecutionState}}
-Vòng đời của mỗi tiến trình được theo dõi đồng thời qua hai máy trạng thái tách biệt giữa góc nhìn nội bộ của ứng dụng và góc nhìn quản trị của \texttt{EM} daemon, minh họa tại Hình~\ref{fig:ch3_em_sm_lifecycle} \cite{autosar_ap_sws_em}:
+\subsubsection{Quy trình khởi động nền tảng và Bàn giao điều phối trạng thái}
+
+Trạng thái vận hành của toàn cỗ máy (\emph{Machine State}) được quản lý thông qua nhóm chức năng đặc quyền mang tên cố định là \texttt{MachineFG} \cite{autosar_ap_sws_em}. Sơ đồ tuần tự trên Hình~\ref{fig:ch3_startup_sequence} mô tả chuỗi tương tác thời gian thực giữa hệ điều hành, \texttt{EM} và \texttt{SM} từ thời điểm cấp nguồn đến khi hệ thống bước vào trạng thái hoạt động đầu tiên (\texttt{StateXYZ}) \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
 
 \begin{figure}[H]
     \centering
-    \resizebox{\textwidth}{!}{%
-        \begin{tikzpicture}[
-            smbox/.style={rectangle, draw=orange!80!black, fill=orange!10, rounded corners=4pt, thick, align=center, minimum height=1.05cm, minimum width=16.96cm, inner sep=4pt, text width=16.50cm, font=\scriptsize},
-            fgbar/.style={rectangle, draw=teal!75!black, fill=teal!8, rounded corners=3pt, thick, align=center, minimum height=0.95cm, minimum width=16.40cm, inner sep=4pt, text width=16.00cm, font=\scriptsize},
-            pstate/.style={rectangle, draw=blue!70!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=1.32cm, minimum width=2.20cm, inner sep=2.5pt, text width=2.00cm, font=\scriptsize\bfseries\color{blue!75!black}},
-            estate/.style={rectangle, draw=orange!75!black, fill=white, rounded corners=3pt, thick, align=center, minimum height=1.32cm, minimum width=2.45cm, inner sep=2.5pt, text width=2.25cm, font=\scriptsize},
-            trig/.style={-{Stealth[length=2.1mm]}, thick, color=blue!75!black},
-            conf/.style={-{Stealth[length=2.1mm]}, thick, dashed, color=teal!75!black}
-            ]
-            % Tier 1: State Management
-            \node[smbox] (sm) at (0,0) {\textbf{Tầng 1 -- State Management (\texttt{SM} -- Bộ điều phối trạng thái hệ thống)}\\[2pt]Đánh giá sự kiện kích hoạt (\emph{Triggers}) $\rightarrow$ Phát danh sách hành động (\emph{Action Lists}) điều khiển trạng thái};
-
-            % Tier 2 Header & Content (strictly centered around x=0)
-            \node[below=1.80cm of sm, align=center, font=\scriptsize\bfseries\color{teal!75!black}] (emhdr) {Tầng 2 -- Execution Management (\texttt{EM} Daemon: Máy trạng thái \emph{Process State})};
-            \node[fgbar, below=0.20cm of emhdr] (fg) {\textbf{Nhóm chức năng \texttt{MachineFG} / \emph{Function Group}:}\\[3pt]\texttt{Off} $\xrightarrow{\;\text{EM tự kích hoạt}\;}$ \texttt{Startup} $\xrightarrow{\;\text{SM điều phối}\;}$ \texttt{Running / Shutdown}};
-
-            % 5 Process States centered under fg (Total width = 5*2.20 + 4*1.35 = 16.40cm)
-            \node[pstate, below=0.45cm of fg] (p3) {Running\\{\normalfont\tiny Điểm danh OK}};
-            \node[pstate, left=1.35cm of p3] (p2) {Starting\\{\normalfont\tiny Nạp mã vào RAM}};
-            \node[pstate, left=1.35cm of p2] (p1) {Idle\\{\normalfont\tiny Chưa cấp phát}};
-            \node[pstate, right=1.35cm of p3] (p4) {Terminating\\{\normalfont\tiny Chờ dọn dẹp}};
-            \node[pstate, right=1.35cm of p4] (p5) {Terminated\\{\normalfont\tiny Thu hồi xong}};
-
-            \draw[trig] (p1.east) -- node[above=1pt, font=\tiny]{Execute} (p2.west);
-            \draw[trig] (p2.east) -- node[above=1pt, font=\tiny]{Schedule} (p3.west);
-            \draw[trig] (p3.east) -- node[above=1pt, font=\tiny]{Terminate} (p4.west);
-            \draw[trig] (p4.east) -- node[above=1pt, font=\tiny]{\texttt{waitpid()}} (p5.west);
-
-            % Tier 3: Adaptive Application Execution States (aligned directly beneath p2, p3, p4)
-            \node[estate, below=2.15cm of p3] (e2) {\textbf{Running}\\{\tiny Thực thi tác vụ chính}};
-            \node[estate] (e1) at (p2 |- e2) {\textbf{Initializing}\\{\tiny Khởi tạo dữ liệu}};
-            \node[estate] (e3) at (p4 |- e2) {\textbf{Terminating}\\{\tiny Giải phóng tài nguyên}};
-
-            \draw[trig, color=orange!80!black] (e1.east) -- (e2.west);
-            \draw[trig, color=orange!80!black] (e2.east) -- (e3.west);
-
-            \node[below=0.22cm of e2, align=center, font=\scriptsize\bfseries\color{blue!75!black}] (apphdr) {Tầng 3 -- Tiến trình Ứng dụng (\emph{Adaptive Application}: Máy trạng thái \texttt{ara::exec::ExecutionState})};
-
-            % Outer Background Containers for Tier 2 and Tier 3 (symmetric inner sep, no asymmetric yshift)
-            \begin{pgfonlayer}{background}
-                \node[draw=teal!70!black, dashed, rounded corners=5pt, fill=teal!3, fit=(emhdr)(fg)(p1)(p5), inner sep=8pt] (embox) {};
-                \node[draw=blue!60!black, dashed, rounded corners=5pt, fill=blue!3, fit=(e1)(e3)(apphdr), inner sep=8pt] (appbox) {};
-            \end{pgfonlayer}
-
-            % Vertical Trigger & Confirm arrows between Tier 1 <-> Tier 2 (strictly perpendicular)
-            \draw[trig] ([xshift=-3.6cm]sm.south) -- node[left=4pt, font=\scriptsize\bfseries]{\texttt{StateClient::SetState()}} ([xshift=-3.6cm]sm.south |- embox.north);
-            \draw[conf] ([xshift=3.6cm]sm.south |- embox.north) -- node[right=4pt, font=\scriptsize\bfseries]{\texttt{ara::core::Future (:Success)}} ([xshift=3.6cm]sm.south);
-
-            % Midline inside open corridor between Tier 2 and Tier 3 containers
-            \coordinate (chmid) at ($(embox.south)!0.5!(appbox.north)$);
-
-            % Cross-tier Trigger & Confirm arrows between Tier 2 <-> Tier 3
-            \draw[trig] ([xshift=-0.35cm]p2.south) -- ([xshift=-0.35cm]e1.north) node[pos=0.5, left=3pt, font=\tiny\bfseries]{\texttt{fork/exec}};
-            \draw[conf, rounded corners=4pt] ([xshift=0.35cm]e1.north) -- ([xshift=0.35cm]e1.north |- chmid) -- ([xshift=-0.35cm]p3.south |- chmid) node[midway, fill=white, inner sep=1.5pt, font=\tiny\bfseries]{\texttt{Report(kRunning)}} -- ([xshift=-0.35cm]p3.south);
-            \draw[trig] ([xshift=-0.35cm]p4.south) -- ([xshift=-0.35cm]e3.north) node[pos=0.5, left=3pt, font=\tiny\bfseries]{\texttt{SIGTERM}};
-            \draw[conf, rounded corners=4pt] ([xshift=0.35cm]e3.north) -- ([xshift=0.35cm]e3.north |- chmid) -- (p5.south |- chmid) node[midway, fill=white, inner sep=1.5pt, font=\tiny\bfseries]{\texttt{EXIT\_SUCCESS}} -- (p5.south);
-        \end{tikzpicture}%
-    }
-    \caption{Cơ chế đồng bộ tương tác giữa \texttt{State Management}, \texttt{Execution Management} và vòng đời tiến trình \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.}
-    \label{fig:ch3_em_sm_lifecycle}
+    \includegraphics[width=0.90\textwidth]{pictures/AUTOSAR_Spec/Figure_7_7_StartupSequence.png}
+    \caption{Chuỗi khởi động hệ thống từ trạng thái \texttt{Startup} đến trạng thái vận hành đầu tiên \texttt{StateXYZ} \cite{autosar_ap_sws_em}.}
+    \label{fig:ch3_startup_sequence}
 \end{figure}
 
+Chu trình khởi động và bàn giao quyền lực diễn ra qua ba pha tuần tự \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
+\begin{enumerate}
+    \item \textbf{Pha 1 -- Tự kích hoạt \texttt{EM} và khởi chạy \texttt{State Management}:} Sau khi nhân POSIX hoàn tất khởi động, tiến trình khởi thủy của hệ điều hành kích hoạt hàm \texttt{main()} của \texttt{EM}. Theo đặc tả Execution Management \cite{autosar_ap_sws_em}, \texttt{EM} tự động phát lệnh chuyển \texttt{MachineFG} từ trạng thái mặc định \texttt{Off} sang \texttt{Startup} mà không cần bất kỳ yêu cầu nào từ bên ngoài, đồng thời nạp tiến trình \texttt{SM} (\texttt{CreateProcess(SM)}) cùng các dịch vụ nền tảng cơ sở. Sau khi khởi tạo xong dữ liệu nội bộ, \texttt{SM} gọi \texttt{ReportExecutionState(kRunning)} và nhận phản hồi đồng bộ qua kiểu \texttt{ara::core::Result<void>}.
+    \item \textbf{Pha 2 -- Xác nhận hoàn tất \texttt{Startup} và bàn giao quyền điều phối:} Vì các dịch vụ nền tảng khác thuộc pha \texttt{Startup} (như \texttt{CM}, \texttt{DLT}) có thể vẫn đang trong quá trình nạp, \texttt{SM} gọi phương thức bất đồng bộ \texttt{GetInitialMachineStateTransitionResult()} trả về đối tượng \texttt{ara::core::Future<void>}. Khi tất cả tiến trình thuộc pha \texttt{Startup} điểm danh \texttt{kRunning} thành công, \texttt{EM} hoàn tất lời hứa bất đồng bộ (\texttt{<<future invocation>>}) và chính thức bàn giao toàn bộ quyền điều khiển trạng thái hệ thống cho \texttt{SM} \cite{autosar_ap_sws_em}.
+    \item \textbf{Pha 3 -- Chuyển sang trạng thái vận hành đầu tiên (\texttt{StateXYZ}):} Kể từ thời điểm bàn giao, \texttt{EM} từ bỏ quyền tự ý thay đổi trạng thái. \texttt{SM} nắm toàn quyền điều phối và gọi lệnh \texttt{SetState(FunctionGroupState \&stateXYZ)} để yêu cầu \texttt{EM} nạp các ứng dụng thuộc trạng thái vận hành đích (ví dụ \texttt{Running} hoặc \texttt{Verify}). Để ngăn ngừa tình trạng cỗ máy bị khóa chết vĩnh viễn do mất thực thể điều phối, chuẩn AUTOSAR AP bắt buộc tiến trình \texttt{SM} phải được cấu hình chạy trong \textbf{tất cả} các trạng thái của \texttt{MachineFG} \cite{autosar_ap_sws_sm}, đồng thời nghiêm cấm chuyển \texttt{MachineFG} quay ngược về trạng thái \texttt{Off} sau khi hệ thống đã khởi động \cite{autosar_ap_sws_em}.
+\end{enumerate}
+
+\subsubsection{Cơ chế đồng bộ tương tác giữa các tầng trạng thái}
+
+Khi hệ thống vận hành, một yêu cầu chuyển chế độ từ \texttt{SM} được phân rã và đồng bộ xuyên suốt ba máy trạng thái độc lập nằm ở các tầng kiến trúc khác nhau: \textbf{Function Group State} (trạng thái vĩ mô của nhóm chức năng), \textbf{Process State} (máy trạng thái 5 nấc do \texttt{EM} daemon giám sát: \texttt{Idle}, \texttt{Starting}, \texttt{Running}, \texttt{Terminating}, \texttt{Terminated}), và \textbf{Execution State} (máy trạng thái 3 nấc bên trong mã nguồn ứng dụng qua \texttt{ara::exec::ExecutionState}: \texttt{Initializing}, \texttt{Running}, \texttt{Terminating}). Cơ chế phối hợp này được minh họa tại Hình~\ref{fig:ch3_state_interaction} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{pictures/AUTOSAR_Spec/Figure_7_12_InteractionBetweenStates.png}
+    \caption{Cơ chế tương tác và đồng bộ giữa các tầng trạng thái trong Adaptive AUTOSAR \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.}
+    \label{fig:ch3_state_interaction}
+\end{figure}
+
+Dựa trên luồng lệnh cưỡng chế từ trên xuống (\emph{Trigger}, nét liền) và luồng báo cáo xác nhận từ dưới lên (\emph{Confirm}, nét đứt) trong Hình~\ref{fig:ch3_state_interaction}, vòng đời của một tiến trình ứng dụng diễn ra qua hai chu trình chuẩn \cite{autosar_ap_sws_em}:
 \begin{itemize}
-    \item \textbf{Báo cáo trạng thái đơn thể (\texttt{ExecutionClient}):} Mỗi tiến trình chỉ được phép khởi tạo duy nhất một thể hiện của lớp \texttt{ara::exec::ExecutionClient} và chỉ báo cáo trạng thái cho chính bản thân mình. Khi quá trình khởi tạo nội bộ hoàn tất, ứng dụng gọi \texttt{ReportExecutionState(kRunning)} để xác nhận với \texttt{EM} trong giới hạn \texttt{startupTimeout}. Theo khuyến nghị tại Mục~7.3.1.1 của đặc tả, lời gọi điểm danh này phải thực hiện \textbf{trước} khi hoàn tất thủ tục khám phá dịch vụ mạng (\emph{Service Discovery}) nhằm tránh việc độ trễ mạng bất định làm nghẽn chuỗi khởi động của hệ thống \cite{autosar_ap_sws_em}.
-    \item \textbf{Chấm dứt an toàn và Ràng buộc phụ thuộc:} Khi nhận tín hiệu dừng \texttt{SIGTERM} từ \texttt{EM}, thư viện \texttt{ExecutionClient} kích hoạt hàm xử lý kết thúc trên một luồng nền riêng biệt tách khỏi ngữ cảnh ngắt tín hiệu, cho phép tiến trình đóng kết nối \texttt{ara::com}, giải phóng bộ nhớ an toàn và thoát với mã \texttt{EXIT\_SUCCESS}. Đối với các tiến trình có ràng buộc phụ thuộc thực thi (\emph{Execution Dependency}, chỉ cho phép thiết lập trong cùng một \emph{Function Group}), \texttt{EM} bắt buộc áp dụng \textbf{quy tắc đảo ngược thứ tự khi tắt}: tiến trình ứng dụng phụ thuộc phải kết thúc hoàn toàn (\texttt{Terminated}) trước khi \texttt{EM} dừng dịch vụ nền tảng mà nó phụ thuộc \cite{autosar_ap_sws_em}.
+    \item \textbf{Chu trình khởi chạy tiến trình (\texttt{FG1:State1} $\rightarrow$ \texttt{FG1:State2}):} Khi \texttt{SM} đánh giá các sự kiện đầu vào qua \texttt{ara::com} và gọi \texttt{SetState(State2)}, \texttt{EM} kích hoạt sự kiện \texttt{Execute} chuyển \emph{Process State} từ \texttt{Idle} sang \texttt{Starting}, đồng thời gọi hệ điều hành thực thi \texttt{Start()} để cấp phát tài nguyên và nạp mã máy vào RAM. Tiến trình bước vào trạng thái nội bộ \texttt{Initializing} để khởi tạo cấu trúc dữ liệu; sau khi hoàn tất, tiến trình chuyển sang \texttt{Running} và gọi \texttt{ReportExecutionState(Running)} thông qua thể hiện đơn thể (\emph{Singleton}) duy nhất của lớp \texttt{ara::exec::ExecutionClient} \cite{autosar_ap_sws_em}. Theo khuyến nghị trong tài liệu đặc tả \cite{autosar_ap_sws_em}, lời gọi điểm danh này phải thực hiện \textbf{trước} khi hoàn tất thủ tục khám phá dịch vụ mạng (\emph{Service Discovery}) để độ trễ mạng bất định không làm nghẽn tiến trình khởi động. Nhận được xác nhận, \texttt{EM} kích hoạt \texttt{Schedule} đưa tiến trình sang \texttt{Running}, xác lập trạng thái \texttt{FG1:State2} và trả về \texttt{return (success)} cho \texttt{SM}.
+    \item \textbf{Chu trình thu hồi tiến trình (\texttt{FG1:State2} $\rightarrow$ \texttt{FG1:State3}):} Khi chuyển sang \texttt{State3} không còn bao gồm tiến trình này, \texttt{EM} kích hoạt \texttt{Terminate} (\texttt{Running} $\rightarrow$ \texttt{Terminating}) và phát tín hiệu chuẩn POSIX \texttt{SIGTERM}. Thư viện \texttt{ExecutionClient} đón bắt tín hiệu này trên một luồng nền riêng biệt tách khỏi ngữ cảnh ngắt tín hiệu \cite{autosar_ap_sws_em}, giúp ứng dụng chuyển sang \texttt{Terminating}, đóng kết nối \texttt{ara::com}, giải phóng bộ nhớ an toàn và thoát với mã \texttt{EXIT\_SUCCESS}. Khi hệ điều hành xác nhận \texttt{process terminated}, \texttt{EM} thu hồi hoàn toàn tài nguyên (\texttt{Terminated}) và phản hồi \texttt{return (success)} về cho \texttt{SM}.
 \end{itemize}
 
-\subsubsection{Điều phối nhóm chức năng (\emph{Function Groups}) và Chuyển đổi trạng thái}
+\subsubsection{Quy tắc nhóm chức năng và Xử lý sự cố chuyển trạng thái}
+
+Để bảo đảm tính nhất quán và an toàn chức năng trong suốt quá trình điều phối đa tiến trình, đặc tả R25-11 áp đặt các ràng buộc cấu trúc sau \cite{autosar_ap_sws_em}:
 \begin{itemize}
-    \item \textbf{Nhóm chức năng đặc quyền \texttt{MachineFG} và Bàn giao điều phối:} Trạng thái vận hành của toàn cỗ máy được quản lý qua nhóm chức năng chuẩn \texttt{MachineFG}. Khi hệ điều hành khởi chạy \texttt{EM}, \texttt{EM} tự động chuyển \texttt{MachineFG} từ trạng thái mặc định \texttt{Off} (trạng thái cấm gán bất kỳ tiến trình nào) sang \texttt{Startup} để nạp các dịch vụ nền tảng và \texttt{SM}. Sau khi pha \texttt{Startup} hoàn tất, \texttt{EM} bàn giao toàn bộ quyền điều khiển trạng thái cho \texttt{SM}; mọi yêu cầu chuyển đổi tiếp theo đều thực hiện qua giao diện \texttt{StateClient::SetState()} -- vốn được khóa bảo mật chỉ dành riêng cho tiến trình \texttt{SM} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.
-    \item \textbf{Chu trình chuyển trạng thái 3 bước và Xử lý sự cố bất đối xứng:} Mỗi \emph{Modelled Process} chỉ được gắn kết độc quyền với một \emph{Function Group} duy nhất để triệt tiêu xung đột điều khiển. Khi nhận lệnh chuyển sang trạng thái đích, \texttt{EM} thực thi tuần tự: (1) dừng các tiến trình không còn thuộc trạng thái mới (\texttt{Terminate}); (2) khởi động lại các tiến trình có thay đổi cấu hình khởi chạy (\texttt{Restart}); và (3) nạp các tiến trình mới (\texttt{Start}). Nhằm ưu tiên đưa phương tiện về trạng thái an toàn, nếu tiến trình cũ bị treo quá hạn \texttt{terminationTimeout}, \texttt{EM} sẽ cưỡng chế bằng \texttt{SIGKILL} và vẫn tiếp tục chuyển sang trạng thái đích; ngược lại, nếu tiến trình mới thất bại hoặc quá hạn \texttt{startupTimeout}, \texttt{EM} hủy chu trình và đưa nhóm về trạng thái lỗi \texttt{Undefined} để \texttt{SM} xử lý phục hồi \cite{autosar_ap_sws_em}.
+    \item \textbf{Ràng buộc gán độc quyền và Phụ thuộc thực thi:} Theo đặc tả Execution Management \cite{autosar_ap_sws_em}, mỗi \emph{Modelled Process} chỉ được phép gắn kết với \textbf{duy nhất một} \emph{Function Group} để triệt tiêu xung đột điều khiển giữa các máy trạng thái; đồng thời trạng thái khởi thủy \texttt{Off} của mọi nhóm chức năng tuyệt đối không được gán tiến trình nào. Quan hệ phụ thuộc thực thi (\emph{Execution Dependency}) chỉ được phép thiết lập giữa các tiến trình trong cùng một \emph{Function Group} và tuân thủ \textbf{quy tắc đảo ngược thứ tự khi tắt}: tiến trình ứng dụng phụ thuộc phải kết thúc hoàn toàn trước khi \texttt{EM} dừng dịch vụ nền tảng mà nó phụ thuộc \cite{autosar_ap_sws_em}.
+    \item \textbf{Bảo mật truy cập \texttt{StateClient} và Triết lý xử lý sự cố bất đối xứng:} Giao diện \texttt{StateClient} được khóa đặc quyền chỉ dành riêng cho tiến trình thuộc cụm chức năng \texttt{STATE\_MANAGEMENT} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}, ngăn chặn các ứng dụng người dùng tự ý thay đổi trạng thái hệ thống. Khi thực hiện chuyển trạng thái theo thuật toán 3 bước (\texttt{Terminate} tiến trình thừa $\rightarrow$ \texttt{Restart} tiến trình thay đổi cấu hình khởi chạy $\rightarrow$ \texttt{Start} tiến trình mới), \texttt{EM} áp dụng triết lý ưu tiên trạng thái an toàn: nếu tiến trình cũ bị treo quá hạn \texttt{terminationTimeout}, \texttt{EM} sẽ cưỡng chế tiêu diệt bằng \texttt{SIGKILL} và vẫn tiếp tục chuyển sang trạng thái đích; ngược lại, nếu tiến trình mới gặp sự cố hoặc quá hạn \texttt{startupTimeout}, \texttt{EM} hủy bỏ chu trình và đưa nhóm chức năng về trạng thái lỗi \texttt{Undefined} để \texttt{SM} kích hoạt phương án phục hồi.
 \end{itemize}
 
 \subsection{Kiến trúc truyền thông hướng dịch vụ \texttt{ara::com}}
