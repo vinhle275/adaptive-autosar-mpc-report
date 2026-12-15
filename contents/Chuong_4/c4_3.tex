@@ -75,38 +75,47 @@ Luồng xử lý tổng hợp cùng các nhánh logic rẽ nhánh của toàn b�
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        node distance=0.85cm and 1.1cm,
+        node distance=1.0cm and 1.25cm,
         blk/.style={rectangle, draw=black!80, thick, rounded corners=4pt, align=center, minimum height=0.95cm, minimum width=3.2cm, font=\footnotesize},
-        dec/.style={diamond, draw=orange!80!black, thick, fill=orange!10, aspect=2.3, align=center, font=\scriptsize, inner sep=1pt},
-        inp/.style={rectangle, draw=teal!70!black, thick, rounded corners=4pt, fill=teal!8, align=center, minimum height=0.9cm, minimum width=2.8cm, font=\footnotesize},
-        outp/.style={rectangle, draw=blue!70!black, very thick, rounded corners=4pt, fill=blue!8, align=center, minimum height=1.2cm, minimum width=3.2cm, font=\small},
+        dec/.style={diamond, draw=orange!80!black, thick, fill=orange!10, aspect=2.2, align=center, font=\scriptsize, inner sep=1pt},
+        inp/.style={rectangle, draw=teal!70!black, thick, rounded corners=4pt, fill=teal!8, align=center, minimum height=0.95cm, minimum width=2.9cm, font=\footnotesize},
+        outp/.style={rectangle, draw=blue!70!black, very thick, rounded corners=4pt, fill=blue!8, align=center, minimum height=1.25cm, minimum width=3.3cm, font=\small},
         arrow/.style={-{Stealth[scale=1.05]}, thick}
     ]
         % Nhánh trên: Nhận diện vạch kẻ đường & Hành lang
         \node[inp] (cam) {Ảnh camera RGB\\và trạng thái xe};
-        \node[dec, right=1.0cm of cam] (d_psi) {$|\Delta\psi| \le \Delta\psi_{\max}$?};
-        \node[blk, fill=yellow!12, right=1.1cm of d_psi] (ipm) {Chiếu IPM $\rightarrow$ BEV\\HSV, lọc $W_{\text{cross}}$, $N_{\text{win}}$};
-        \node[dec, right=1.0cm of ipm] (d_conf) {Không nhiễu giao lộ\\và $c \ge c_{\min}$?};
-        \node[blk, fill=gray!12, below=1.0cm of ipm] (map_fb) {Dự phòng bản đồ số\\OpenDRIVE và bảo toàn\\biên qua giao lộ};
-        \node[blk, fill=cyan!10, right=1.1cm of d_conf] (ema) {Trừ $r_{\text{safe}}$, lọc EMA\\và giữ trễ $\tau_{\text{hold}}$};
+        \node[dec, right=1.1cm of cam] (d_psi) {$|\Delta\psi| \le \Delta\psi_{\max}$?};
+        \node[blk, fill=yellow!12, right=1.2cm of d_psi] (ipm) {Chiếu IPM $\rightarrow$ BEV\\HSV, lọc $W_{\text{cross}}$, $N_{\text{win}}$};
+        \node[dec, right=1.1cm of ipm] (d_conf) {Không nhiễu giao lộ\\và $c \ge c_{\min}$?};
+        \node[blk, fill=cyan!10, right=1.2cm of d_conf] (ema) {Trừ $r_{\text{safe}}$, lọc EMA\\và giữ trễ $\tau_{\text{hold}}$};
+
+        % Khối dự phòng bản đồ số nằm gọn trong khoảng trống giữa hai nhánh
+        \node[blk, fill=gray!12, below=1.05cm of d_conf, minimum width=3.8cm] (map_fb) {Dự phòng bản đồ số\\OpenDRIVE và bảo toàn\\biên qua giao lộ};
 
         % Nhánh dưới: Theo dõi vật cản
-        \node[inp, below=2.5cm of cam] (act) {Danh sách đối tượng\\trong không gian 3D};
-        \node[blk, fill=orange!10, right=1.0cm of act] (dual) {Cảm biến hai vùng\\$R_{\text{fwd}}/\Theta_{\text{FOV}}$ và $R_{\text{sur}}$};
-        \node[blk, fill=orange!10, right=1.0cm of dual] (vel) {Ước lượng $\hat{\mathbf{v}}_t$ sai phân\\Phân loại cắt ngang\\Chiếu OBB $9$ điểm};
-        \node[blk, fill=orange!10, right=1.0cm of vel] (mem) {Bộ nhớ theo dõi\\Cập nhật khuất tầm nhìn\\Xóa khi $s_{\text{front}} < s_{\text{ego}} - s_{\text{drop}}$};
+        \node[inp, below=3.9cm of cam] (act) {Danh sách đối tượng\\trong không gian 3D};
+        \node[blk, fill=orange!10, right=1.1cm of act] (dual) {Cảm biến hai vùng\\$R_{\text{fwd}}/\Theta_{\text{FOV}}$ và $R_{\text{sur}}$};
+        \node[blk, fill=orange!10, right=1.1cm of dual] (vel) {Ước lượng $\hat{\mathbf{v}}_t$ sai phân\\Phân loại cắt ngang\\Chiếu OBB $9$ điểm};
+        \node[blk, fill=orange!10, right=1.1cm of vel] (mem) {Bộ nhớ theo dõi\\Cập nhật khuất tầm nhìn\\Xóa khi $s_{\text{front}} < s_{\text{ego}} - s_{\text{drop}}$};
 
         % Đầu ra hợp nhất
-        \node[outp, right=1.2cm of ema, yshift=-1.6cm] (out) {Biểu diễn Frenet $(s, d)$\\Hành lang hợp lệ và\\bao vật cản OBB};
+        \node[outp, right=1.5cm of ema, yshift=-2.05cm] (out) {Biểu diễn Frenet $(s, d)$\\Hành lang hợp lệ và\\bao vật cản OBB};
 
         % Kết nối nhánh trên
         \draw[arrow] (cam) -- (d_psi);
         \draw[arrow] (d_psi) -- node[above, font=\scriptsize] {Đúng} (ipm);
-        \draw[arrow] (d_psi.south) |- node[left, pos=0.25, font=\scriptsize] {Sai} (map_fb.west);
         \draw[arrow] (ipm) -- (d_conf);
-        \draw[arrow] (d_conf.south) |- node[right, pos=0.25, font=\scriptsize] {Sai} (map_fb.east);
         \draw[arrow] (d_conf) -- node[above, font=\scriptsize] {Đúng} (ema);
-        \draw[arrow] (map_fb.south) -- ++(0,-0.35) -| ([xshift=-0.4cm]ema.south) -- (ema.south);
+
+        % Rẽ nhánh Sai về map_fb
+        \draw[arrow] (d_psi.south) -- ++(0,-0.35) -| ([xshift=-0.8cm]map_fb.north);
+        \node[font=\scriptsize, anchor=west] at ([xshift=2pt, yshift=-0.18cm]d_psi.south) {Sai};
+
+        \draw[arrow] (d_conf.south) -- (map_fb.north);
+        \node[font=\scriptsize, anchor=west] at ([xshift=2pt, yshift=-0.18cm]d_conf.south) {Sai};
+
+        % Đường từ map_fb đi trong khe trống giữa hai nhánh rồi lên ema.south
+        \draw[arrow] (map_fb.south) -- ++(0,-0.35) -| (ema.south);
 
         % Kết nối nhánh dưới
         \draw[arrow] (act) -- (dual);
@@ -114,11 +123,10 @@ Luồng xử lý tổng hợp cùng các nhánh logic rẽ nhánh của toàn b�
         \draw[arrow] (vel) -- (mem);
 
         % Hợp nhất đầu ra
-        \draw[arrow] (ema.east) -| ([xshift=-0.5cm]out.west) -- ([yshift=10pt]out.west);
-        \draw[arrow] (mem.east) -| ([xshift=-0.5cm]out.west) -- ([yshift=-10pt]out.west);
+        \draw[arrow] (ema.east) -| ([xshift=-0.7cm]out.west) -- ([yshift=12pt]out.west);
+        \draw[arrow] (mem.east) -| ([xshift=-0.7cm]out.west) -- ([yshift=-12pt]out.west);
     \end{tikzpicture}%
     }
     \caption{Sơ đồ khối chi tiết và các nhánh logic xử lý của Khối Thu thập và Tiền xử lý Dữ liệu.}
     \label{fig:perception_pipeline}
 \end{figure}
-

@@ -65,33 +65,35 @@ Cơ chế phối hợp của bốn tầng an toàn được tóm tắt trong B�
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        node distance=2.4cm and 3.2cm,
-        state/.style={rectangle, draw=black!85, very thick, rounded corners=8pt, align=center, minimum width=4.6cm, minimum height=1.65cm, font=\small},
-        trans/.style={-{Stealth[scale=1.2]}, thick, font=\footnotesize, align=center}
+        node distance=2.8cm and 3.4cm,
+        state/.style={rectangle, draw=black!85, very thick, rounded corners=8pt, align=center, minimum width=4.8cm, minimum height=1.75cm, font=\small},
+        trans/.style={-{Stealth[scale=1.2]}, thick, font=\footnotesize, align=center},
+        lbl/.style={font=\footnotesize, align=center, fill=white, inner sep=1.5pt, rounded corners=2pt}
     ]
         \node[state, fill=green!10] (m1) {Chế độ Bình thường\\Bám quỹ đạo và né vật cản\\Điều khiển MPC và Khiên vạch vàng};
-        \node[state, fill=yellow!18, right=3.8cm of m1] (rb) {Chế độ Dừng Phong tỏa đường\\Giảm tốc êm trước rào chắn\\Giữ phanh tĩnh chống trôi};
-        \node[state, fill=red!12, below=2.5cm of m1] (m2) {Chế độ Phanh Khẩn cấp SAT\\Vật cản động vào vùng nguy hiểm\\Ngắt ga, phanh tối đa, lái về $0$};
-        \node[state, fill=purple!12, below=2.5cm of rb] (wd) {Trạng thái An toàn Watchdog\\Mất tín hiệu từ tiến trình lõi\\Ngắt ga, phanh tối đa, giữ góc lái cuối};
+        \node[state, fill=yellow!18, right=4.4cm of m1] (rb) {Chế độ Dừng Phong tỏa đường\\Giảm tốc êm trước rào chắn\\Giữ phanh tĩnh chống trôi};
+        \node[state, fill=red!12, below=3.6cm of m1] (m2) {Chế độ Phanh Khẩn cấp SAT\\Vật cản động vào vùng nguy hiểm\\Ngắt ga, phanh tối đa, lái về $0$};
+        \node[state, fill=purple!12, below=3.6cm of rb] (wd) {Trạng thái An toàn Watchdog\\Mất tín hiệu từ tiến trình lõi\\Ngắt ga, phanh tối đa, giữ góc lái cuối};
 
         % Giữa Bình thường và Phong tỏa
-        \draw[trans] ([yshift=8pt]m1.east) -- node[above] {Phát hiện phong tỏa\\hoặc vật cản cắt ngang} ([yshift=8pt]rb.west);
-        \draw[trans] ([yshift=-8pt]rb.west) -- node[below] {Hành lang thông thoáng\\và mở khóa dừng} ([yshift=-8pt]m1.east);
+        \draw[trans] ([yshift=10pt]m1.east) -- node[above, yshift=2pt] {Phát hiện phong tỏa\\hoặc vật cản cắt ngang} ([yshift=10pt]rb.west);
+        \draw[trans] ([yshift=-10pt]rb.west) -- node[below, yshift=-2pt] {Hành lang thông thoáng\\và mở khóa dừng} ([yshift=-10pt]m1.east);
 
         % Giữa Bình thường và SAT
-        \draw[trans] ([xshift=-14pt]m1.south) -- node[left] {Vật cản động vào\\vùng nguy hiểm SAT} ([xshift=-14pt]m2.north);
-        \draw[trans] ([xshift=14pt]m2.north) -- node[right] {Vùng nguy hiểm trống\\liên tục đủ thời gian giữ} ([xshift=14pt]m1.south);
+        \draw[trans] ([xshift=-18pt]m1.south) -- node[left, xshift=-2pt] {Vật cản động vào\\vùng nguy hiểm SAT} ([xshift=-18pt]m2.north);
+        \draw[trans] ([xshift=18pt]m2.north) -- node[right, xshift=2pt] {Vùng nguy hiểm trống\\liên tục đủ thời gian giữ} ([xshift=18pt]m1.south);
 
         % Từ Phong tỏa sang SAT
-        \draw[trans] (rb.south west) -- node[above, sloped] {Giao cắt SAT} (m2.north east);
+        \draw[trans] ([xshift=-15pt]rb.south west) -- node[lbl, sloped, above, pos=0.22] {Giao cắt SAT} ([xshift=15pt]m2.north east);
 
         % Các nhánh chuyển sang Watchdog khi mất tín hiệu
-        \draw[trans, dashed, color=purple!80!black] (m1.south east) -- node[above, sloped] {Mất tín hiệu quá ngưỡng} (wd.north west);
-        \draw[trans, dashed, color=purple!80!black] (rb.south) -- node[right] {Mất tín hiệu quá ngưỡng} (wd.north);
-        \draw[trans, dashed, color=purple!80!black] (m2.east) -- node[below] {Mất tín hiệu quá ngưỡng} (wd.west);
+        \draw[trans, dashed, color=purple!80!black] ([xshift=15pt]m1.south east) -- node[lbl, sloped, below, text=purple!80!black, pos=0.72] {Mất tín hiệu quá ngưỡng} ([xshift=-15pt]wd.north west);
+        \draw[trans, dashed, color=purple!80!black] (rb.south) -- node[right, xshift=3pt] {Mất tín hiệu quá ngưỡng} (wd.north);
+        \draw[trans, dashed, color=purple!80!black] (m2.east) -- node[below, yshift=-2pt] {Mất tín hiệu quá ngưỡng} (wd.west);
 
         % Mũi tên hồi phục từ Watchdog về Bình thường
-        \draw[trans, color=green!50!black] (wd.east) -- ++(1.4,0) |- node[right, pos=0.25, align=left] {Tín hiệu ổn định lại\\và xe đã dừng an toàn} ([xshift=0.0cm]rb.east |- m1.north east) -- ++(0,0.8) -| (m1.north);
+        \draw[trans, color=green!50!black] (wd.east) -- ++(1.2,0) |- ([yshift=1.1cm]rb.north east) -| (m1.north);
+        \node[font=\footnotesize, align=left, color=green!50!black, anchor=west] at ([xshift=1.35cm, yshift=1.8cm]wd.east) {Tín hiệu ổn định lại\\và xe đã dừng an toàn};
     \end{tikzpicture}%
     }
     \caption{Máy trạng thái chuyển đổi chế độ của Hệ thống An toàn bốn tầng.}
