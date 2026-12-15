@@ -1,0 +1,24 @@
+% Tự động sinh từ generate_report_plots.py
+\begin{table}[H]
+\centering
+\caption{Thống kê thời gian thực của bộ điều khiển QP-MPC trên PopcornSAR PARA (20 Hz, chu kỳ 50 ms)}
+\label{tab:rt_10tc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Kịch bản} & \textbf{Mẫu QP} & \textbf{Mean/p99 \texttt{solve\_ms}} & \textbf{Mean/p99 \texttt{compute\_ms}} & \textbf{Mean \texttt{qp\_iter}} & \textbf{p99 $|\text{jitter}|$ [ms]} & \textbf{p99 \texttt{cmd\_age} [ms]} & \textbf{Deadline miss} \\
+\midrule
+\texttt{TC01} & 668 & 0.326 / 0.752 & 0.509 / 0.937 & 26.8 & 0.193 & 37.98 & 0/714 (0.00\%) \\
+\texttt{TC02} & 151 & 0.310 / 0.702 & 0.493 / 0.888 & 27.6 & 0.202 & 25.88 & 0/793 (0.00\%) \\
+\texttt{TC03} & 584 & 0.359 / 0.739 & 0.551 / 0.958 & 33.9 & 0.199 & 27.07 & 0/630 (0.00\%) \\
+\texttt{TC04} & 714 & 0.292 / 0.515 & 0.473 / 0.745 & 28.3 & 0.199 & 29.20 & 0/714 (0.00\%) \\
+\texttt{TC05} & 710 & 0.373 / 0.986 & 0.590 / 1.204 & 30.3 & 0.205 & 10.32 & 0/755 (0.00\%) \\
+\texttt{TC06} & 715 & 0.279 / 0.497 & 0.463 / 0.719 & 27.9 & 0.199 & 26.28 & 0/715 (0.00\%) \\
+\texttt{TC07} & 630 & 0.295 / 0.742 & 0.478 / 0.926 & 27.3 & 0.190 & 28.44 & 0/727 (0.00\%) \\
+\texttt{TC08} & 909 & 0.333 / 0.868 & 0.534 / 1.101 & 31.7 & 0.203 & 11.27 & 0/954 (0.00\%) \\
+\texttt{TC09} & 1564 & 0.435 / 1.557 & 0.635 / 1.747 & 43.4 & 0.204 & 14.94 & 0/1717 (0.00\%) \\
+\texttt{TC10} & 1690 & 0.324 / 0.604 & 0.517 / 0.872 & 27.6 & 0.207 & 8.37 & 0/1849 (0.00\%) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -117,6 +117,9 @@
 \setlength{\cftsubsubsecindent}{5em} % Indentation for subsubsections
 \setlength{\cftsubsubsecnumwidth}{4em} % Width of the subsubsection number
 
+%------------------------- macros -------------------------%
+\input{contents/Chuong_5/generated_metrics_macros.tex}
+
 %------------------------- body -------------------------%
 \begin{document}
 
@@ -194,16 +197,22 @@
 % Bảng 1: Lịch sử giao dịch cá nhân
 
 
-\input{contents/Chuong_1/c1_introduction.tex}
+% \input{contents/Chuong_1/c1_introduction.tex}
+\input{contents/Chuong_5/c5_implementation.tex}
+\input{contents/Chuong_6/c6_conclusion.tex}
 
 
 
 
 
 \section*{Link Github:}
-\href{https://github.com/KTX-0711/Software-Engineering-Assignment-HK252}{https://github.com/KTX-0711/Software-Engineering-Assignment-HK252}
+\href{https://github.com/vinhle275/Carla-Autonomous-MPC}{https://github.com/vinhle275/Carla-Autonomous-MPC}
 
 \nocite{*}
 \printbibliography
+
+\appendix
+\renewcommand{\appendixname}{Phụ lục}
+\input{contents/Phu_luc/appendix_testcases.tex}
 
 \end{document}

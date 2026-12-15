@@ -1,0 +1,229 @@
+% Tự động sinh từ generate_report_plots.py — KHÔNG sửa tay
+\chapter{Hồ sơ kiểm thử chi tiết 12 kịch bản}
+\label{app:testcases}
+
+Phụ lục này tổng hợp 12 phiếu đặc tả kiểm thử độc lập gồm 10 kịch bản giao thông vòng kín (\texttt{TC01}--\texttt{TC10}), bài thử tiêm lỗi watchdog 200 ms (\texttt{FT-01}) và bài thử chuyển kịch bản liên tục không khởi động lại PARA (\texttt{ST-01}). Toàn bộ số liệu đầu ra, sai số bám quỹ đạo, độ êm, thời gian trễ cập nhật lệnh SOME/IP và thống kê thời gian thực được trích xuất tự động qua tập lệnh \texttt{generate\_report\_plots.py}.
+
+\section{Kịch bản \texttt{TC01}: \texttt{01-non-blocking-straight}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Xác minh khả năng bám đường thẳng và lách S-curve qua chuỗi vật cản so le khi khoảng hở dọc ròng đạt chuẩn ($\ge 17.3\text{ m}$). \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 118.4 m (233 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 3 tĩnh: \texttt{S1}(28.5, +0.04); \texttt{S2}(53.5, +3.69) ($\Delta s=25.0\text{ m}$); \texttt{S3}(78.5, +0.03) ($\Delta s=25.0\text{ m}$); 0 động. \\
+Kết quả kỳ vọng & Khoảng hở dọc ròng \texttt{S1}--\texttt{S2} bằng $25.0 - 4.80 = 20.2\text{ m} \ge 17.3\text{ m}$, bộ điều khiển lách S-curve sang phải ($d_{\text{target}} \approx +2.54\text{ m}$) vượt \texttt{S1}, hồi tim tránh \texttt{S2}, vượt \texttt{S3} và dừng êm tại đích ($|j_{\text{cmd}}| \le 4.55\text{ m/s}^3$, deadline miss $0.00\%$). \\
+Kết quả thực tế & Hoàn thành toàn tuyến 118.4 m và dừng tại đích ($v_{\text{end}} = 0.00\text{ m/s}$ sau 35.5 s); vận hành êm trong Mode 1, không phát sinh kích hoạt phanh khẩn Mode 2; \texttt{Max $|e_d| = 2.521$ m}. \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 33.36 / 37.98 / 38.27 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (no-obs) = 0.009 m; \texttt{Max $|e_d|$} = 2.521 m; \texttt{RMSE $|e_\psi|$} = 5.62$^\circ$; $v_{\max}$ = 6.93 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.51 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 13.58 / 114.49 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 668/714 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.326 / 0.752 / 0.80 ms (trung bình 26.8 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.509 / 0.937 / 1.15 ms; \texttt{p99 $|\text{jitter}|$} = 0.193 ms; deadline miss = 0/714 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC02}: \texttt{02-blocking-straight}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Kiểm chứng ngưỡng chặn staggered roadblock khi hai vật cản so le có khoảng hở dọc ròng nhỏ hơn $17.3\text{ m}$. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 118.4 m (233 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 2 tĩnh: \texttt{S1}(28.6, +0.04); \texttt{S2}(48.6, +3.73) ($\Delta s=20.0\text{ m}$); 0 động. \\
+Kết quả kỳ vọng & Khoảng hở dọc ròng \texttt{S1}--\texttt{S2} chỉ đạt $20.0 - 4.80 = 15.2\text{ m} < 17.3\text{ m}$, hệ thống kích hoạt cờ roadblock và phanh dừng an toàn trước \texttt{S1} với vận tốc cuối $0.00\text{ m/s}$. \\
+Kết quả thực tế & Kích hoạt trạng thái roadblock (642 chu kỳ) và dừng an toàn trước vật cản với vận tốc cuối $v_{\text{end}} = 0.00\text{ m/s}$ sau 39.5 s (\texttt{Max $|e_d| = 2.931$ m}). \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 24.38 / 25.88 / 25.99 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (toàn tuyến, không có đoạn \texttt{obs\_count = 0}) = 2.644 m; \texttt{Max $|e_d|$} = 2.931 m; \texttt{RMSE $|e_\psi|$} = 6.62$^\circ$; $v_{\max}$ = 4.26 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.52 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 2.46 / 114.31 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 151/793 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.310 / 0.702 / 0.80 ms (trung bình 27.6 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.493 / 0.888 / 1.29 ms; \texttt{p99 $|\text{jitter}|$} = 0.202 ms; deadline miss = 0/793 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC03}: \texttt{03-non-blocking-lateral}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Xác minh bộ lọc vùng ảnh hưởng ($|d| \le 1.35\text{ m}$): bỏ qua các vật cản nằm ngoài hành lang chạy xe và chỉ né vật cản thực sự chặn làn. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 126.3 m (249 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 4 tĩnh: \texttt{S1}(37.2, +3.72); \texttt{S2}(37.3, -3.43) ($\Delta s=0.1\text{ m}$); \texttt{S3}(62.5, +2.69) ($\Delta s=25.2\text{ m}$); \texttt{S4}(107.4, +1.12) ($\Delta s=44.9\text{ m}$); 0 động. \\
+Kết quả kỳ vọng & Các vật cản ngoài vùng ảnh hưởng được giữ ổn định trên tim đường ($d \approx 0\text{ m}$), chỉ chuyển làn phải vượt vật cản chặn làn cuối tuyến rồi dừng êm tại đích. \\
+Kết quả thực tế & Hoàn thành toàn tuyến 126.3 m và dừng tại đích ($v_{\text{end}} = 0.00\text{ m/s}$ sau 31.3 s); vận hành êm trong Mode 1, không phát sinh kích hoạt phanh khẩn Mode 2; \texttt{Max $|e_d| = 3.559$ m}. \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 26.05 / 27.07 / 27.20 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (toàn tuyến, không có đoạn \texttt{obs\_count = 0}) = 1.726 m; \texttt{Max $|e_d|$} = 3.559 m; \texttt{RMSE $|e_\psi|$} = 7.83$^\circ$; $v_{\max}$ = 7.19 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.51 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 6.04 / 114.58 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 584/630 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.359 / 0.739 / 1.76 ms (trung bình 33.9 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.551 / 0.958 / 3.76 ms; \texttt{p99 $|\text{jitter}|$} = 0.199 ms; deadline miss = 0/630 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC04}: \texttt{04-blocking-lateral}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Kiểm chứng phát hiện roadblock khi một vật cản đơn đặt giữa hành lang bít đồng thời cả khe hở bên trái và bên phải. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 79.4 m (157 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 1 tĩnh: \texttt{S1}(45.6, +1.51); 0 động. \\
+Kết quả kỳ vọng & Vùng cấm $[d - 1.35, d + 1.35]$ vượt giới hạn vạch vàng trái và không đủ khe trống bên phải, hệ thống kích hoạt roadblock và dừng an toàn trước vật cản. \\
+Kết quả thực tế & Kích hoạt trạng thái roadblock (576 chu kỳ) và dừng an toàn trước vật cản với vận tốc cuối $v_{\text{end}} = 0.00\text{ m/s}$ sau 35.5 s (\texttt{Max $|e_d| = 0.000$ m}). \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 28.00 / 29.20 / 29.39 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (no-obs) = 0.000 m; \texttt{Max $|e_d|$} = 0.000 m; \texttt{RMSE $|e_\psi|$} = 0.00$^\circ$; $v_{\max}$ = 7.20 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.52 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 6.52 / 145.45 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 714/714 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.292 / 0.515 / 1.97 ms (trung bình 28.3 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.473 / 0.745 / 2.13 ms; \texttt{p99 $|\text{jitter}|$} = 0.199 ms; deadline miss = 0/714 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC05}: \texttt{05-obstacles-clutter-straight}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Kiểm tra khả năng giữ làn tránh né liên tục qua cụm nhiều vật cản tĩnh nối tiếp nhau trên đường thẳng. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 126.4 m (249 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 4 tĩnh: \texttt{S1}(40.6, -0.02); \texttt{S2}(80.6, -0.18) ($\Delta s=40.0\text{ m}$); \texttt{S3}(95.6, -0.11) ($\Delta s=15.0\text{ m}$); \texttt{S4}(105.6, -0.16) ($\Delta s=10.0\text{ m}$); 0 động. \\
+Kết quả kỳ vọng & Xe vượt \texttt{S1}, giữ ổn định quỹ đạo né bên phải qua liên tiếp cụm \texttt{S2}--\texttt{S4} (khoảng cách $10$--$15\text{ m}$) mà không dao động vào tim đường, rồi về đích an toàn. \\
+Kết quả thực tế & Hoàn thành toàn tuyến 126.4 m và dừng tại đích ($v_{\text{end}} = 0.00\text{ m/s}$ sau 37.6 s); vận hành êm trong Mode 1, không phát sinh kích hoạt phanh khẩn Mode 2; \texttt{Max $|e_d| = 2.484$ m}. \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 8.61 / 10.32 / 10.56 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (no-obs) = 0.000 m; \texttt{Max $|e_d|$} = 2.484 m; \texttt{RMSE $|e_\psi|$} = 4.96$^\circ$; $v_{\max}$ = 7.14 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.51 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 6.36 / 114.68 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 710/755 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.373 / 0.986 / 1.42 ms (trung bình 30.3 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.590 / 1.204 / 1.75 ms; \texttt{p99 $|\text{jitter}|$} = 0.205 ms; deadline miss = 0/755 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC06}: \texttt{06-blocking-lateral}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Xác minh dừng roadblock trước hai vật cản tĩnh đứng song song tại cùng hoành độ dọc ($\Delta s = 0.0\text{ m}$) bịt kín toàn bộ mặt đường. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 78.8 m (156 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 2 tĩnh: \texttt{S1}(51.0, -0.26); \texttt{S2}(51.0, +3.47) ($\Delta s=0.0\text{ m}$); 0 động. \\
+Kết quả kỳ vọng & Cả hai làn bị khóa tại cùng mặt cắt $s$, hệ thống kích hoạt roadblock từ sớm và dừng hoàn toàn trước hàng rào vật cản ($v_{\text{end}} = 0.00\text{ m/s}$). \\
+Kết quả thực tế & Kích hoạt trạng thái roadblock (562 chu kỳ) và dừng an toàn trước vật cản với vận tốc cuối $v_{\text{end}} = 0.00\text{ m/s}$ sau 35.6 s (\texttt{Max $|e_d| = 0.000$ m}). \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 23.92 / 26.28 / 26.41 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (no-obs) = 0.000 m; \texttt{Max $|e_d|$} = 0.000 m; \texttt{RMSE $|e_\psi|$} = 0.00$^\circ$; $v_{\max}$ = 7.20 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.52 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 6.02 / 155.67 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 715/715 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.279 / 0.497 / 2.35 ms (trung bình 27.9 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.463 / 0.719 / 2.51 ms; \texttt{p99 $|\text{jitter}|$} = 0.199 ms; deadline miss = 0/715 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC07}: \texttt{07-movingObs-crossing}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Đánh giá phản ứng phanh khẩn Mode 2 trước vật cản di động cắt ngang quỹ đạo qua kiểm tra va chạm SAT. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 128.4 m (253 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 0 tĩnh; 1 động (\texttt{M1}: $(-14.6, +3.85) \rightarrow (78.7, +4.24)$, 6.0--9.0 m/s). \\
+Kết quả kỳ vọng & Khi xe động xâm phạm vùng nguy hiểm SAT phía trước, bộ điều khiển chuyển Mode 2 bỏ qua slew-rate limiter để phanh khẩn tối đa ($-4.1\text{ m/s}^2$) tránh va chạm, sau đó tiếp tục đi thẳng về đích. \\
+Kết quả thực tế & Hoàn thành toàn tuyến 128.4 m và dừng tại đích ($v_{\text{end}} = 0.00\text{ m/s}$ sau 36.2 s); kích hoạt phanh khẩn Mode 2 (50 chu kỳ); \texttt{Max $|e_d| = 0.021$ m}. \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 26.93 / 28.44 / 28.51 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (no-obs) = 0.000 m; \texttt{Max $|e_d|$} = 0.021 m; \texttt{RMSE $|e_\psi|$} = 0.06$^\circ$; $v_{\max}$ = 7.20 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 111.10 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 15.83 / 140.91 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 630/727 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.295 / 0.742 / 1.13 ms (trung bình 27.3 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.478 / 0.926 / 1.38 ms; \texttt{p99 $|\text{jitter}|$} = 0.190 ms; deadline miss = 0/727 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC08}: \texttt{08-movingObs-on-trajectory}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Đánh giá chiến lược xử lý vật cản di động chạy chậm cùng chiều ngay trên tim quỹ đạo tham chiếu. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 189.7 m (353 điểm, $ds = 0.5\text{ m}$); hành lang $[-0.45, +3.90]\text{ m}$; 0 tĩnh; 1 động (\texttt{M1}: $(24.7, +0.43) \rightarrow (206.5, -1.10)$, 3.0--9.0 m/s). \\
+Kết quả kỳ vọng & Hệ thống ước lượng hành trình vật cản động phía trước, chuyển hướng sang làn bên phải vượt qua an toàn rồi nhập lại quỹ đạo tham chiếu về đích. \\
+Kết quả thực tế & Hoàn thành toàn tuyến 189.7 m và dừng tại đích ($v_{\text{end}} = 0.00\text{ m/s}$ sau 47.5 s); vận hành êm trong Mode 1, không phát sinh kích hoạt phanh khẩn Mode 2; \texttt{Max $|e_d| = 3.498$ m}. \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 6.72 / 11.27 / 11.50 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (toàn tuyến, không có đoạn \texttt{obs\_count = 0}) = 1.959 m; \texttt{Max $|e_d|$} = 3.498 m; \texttt{RMSE $|e_\psi|$} = 3.58$^\circ$; $v_{\max}$ = 7.16 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.51 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 6.57 / 114.46 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 909/954 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.333 / 0.868 / 2.73 ms (trung bình 31.7 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.534 / 1.101 / 3.01 ms; \texttt{p99 $|\text{jitter}|$} = 0.203 ms; deadline miss = 0/954 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC09}: \texttt{09-summary\_tc}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Kiểm thử tổng hợp trên tuyến đường cong dài có đồng thời chuỗi vật cản tĩnh qua hai đoạn cua và vật cản động chạy ngược chiều. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 302.8 m (570 điểm, $ds = 0.5\text{ m}$); hành lang biến thiên theo OpenDRIVE; 7 tĩnh: \texttt{S1}(91.3, +0.82); \texttt{S2}(126.5, -0.40) ($\Delta s=35.2\text{ m}$); \texttt{S3}(165.9, +0.07) ($\Delta s=39.4\text{ m}$); \texttt{S4}(171.3, -0.30) ($\Delta s=5.4\text{ m}$); \texttt{S5}(177.8, -0.01) ($\Delta s=6.5\text{ m}$); \texttt{S6}(209.3, +0.11) ($\Delta s=31.4\text{ m}$); \texttt{S7}(225.6, -0.05) ($\Delta s=16.4\text{ m}$); 1 động (\texttt{M1}: $(284.7, -3.16) \rightarrow (51.3, -6.97)$, 3.0--10.0 m/s). \\
+Kết quả kỳ vọng & Bám sát tâm đường qua các đoạn cong OpenDRIVE, né an toàn toàn bộ 7 vật cản tĩnh, xử lý đúng vật cản động ngược chiều và dừng êm ở cuối tuyến. \\
+Kết quả thực tế & Hoàn thành toàn tuyến 302.8 m và dừng tại đích ($v_{\text{end}} = 0.00\text{ m/s}$ sau 85.7 s); vận hành êm trong Mode 1, không phát sinh kích hoạt phanh khẩn Mode 2; \texttt{Max $|e_d| = 3.228$ m}. \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 8.46 / 14.94 / 15.11 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (no-obs) = 0.003 m; \texttt{Max $|e_d|$} = 3.228 m; \texttt{RMSE $|e_\psi|$} = 4.25$^\circ$; $v_{\max}$ = 7.24 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.52 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 11.69 / 140.11 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 1564/1717 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.435 / 1.557 / 3.03 ms (trung bình 43.4 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.635 / 1.747 / 3.20 ms; \texttt{p99 $|\text{jitter}|$} = 0.204 ms; deadline miss = 0/1717 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản \texttt{TC10}: \texttt{10-autosar-demo}}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Kiểm chứng tuyến demo Adaptive AUTOSAR dài nhất kết hợp nhiều khúc cua, vật cản tĩnh trong/ngoài hành lang và xe động tốc độ cao. \\
+\midrule
+Thông số đầu vào & Quỹ đạo dài 370.8 m (697 điểm, $ds = 0.5\text{ m}$); hành lang biến thiên theo OpenDRIVE; 8 tĩnh: \texttt{S1}(53.1, +0.34); \texttt{S2}(200.9, -4.35) ($\Delta s=147.8\text{ m}$); \texttt{S3}(221.3, +0.66) ($\Delta s=20.4\text{ m}$); \texttt{S4}(256.8, -0.49) ($\Delta s=35.4\text{ m}$); \texttt{S5}(263.1, +0.23) ($\Delta s=6.4\text{ m}$); \texttt{S6}(269.5, +0.28) ($\Delta s=6.4\text{ m}$); \texttt{S7}(345.0, -8.40) ($\Delta s=75.5\text{ m}$); \texttt{S8}(345.6, +0.19) ($\Delta s=0.6\text{ m}$); 1 động (\texttt{M1}: $(355.5, -7.73) \rightarrow (178.4, +10.35)$, 9.0 m/s). \\
+Kết quả kỳ vọng & Bỏ qua vật cản ngoài hành lang, né phải các vật cản chặn làn trong hành lang OpenDRIVE, tránh xe động và dừng êm tại đích cuối tuyến với sai số bám thấp. \\
+Kết quả thực tế & Hoàn thành toàn tuyến 370.8 m và dừng tại đích ($v_{\text{end}} = 0.00\text{ m/s}$ sau 92.3 s); vận hành êm trong Mode 1, không phát sinh kích hoạt phanh khẩn Mode 2; \texttt{Max $|e_d| = 2.993$ m}. \\
+Thời gian phản hồi SOME/IP & Khởi hành $t_{\text{move}} = 2.60\text{ s}$; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} mean/p99/max = 5.49 / 8.37 / 8.72 ms. \\
+Log bám quỹ đạo \& độ êm & \texttt{RMSE $|e_d|$} (no-obs) = 0.078 m; \texttt{Max $|e_d|$} = 2.993 m; \texttt{RMSE $|e_\psi|$} = 4.47$^\circ$; $v_{\max}$ = 7.20 m/s; \texttt{Max $|j_{\text{cmd}}|$} = 4.52 m/s$^3$; P95/Max $|j_{\text{phys}}|$ = 10.16 / 114.46 m/s$^3$. \\
+Log thời gian thực (20 Hz) & 1690/1849 chu kỳ giải QP; \texttt{solve\_ms} mean/p99/max = 0.324 / 0.604 / 1.62 ms (trung bình 27.6 vòng lặp); \texttt{compute\_ms} mean/p99/max = 0.517 / 0.872 / 1.73 ms; \texttt{p99 $|\text{jitter}|$} = 0.207 ms; deadline miss = 0/1849 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Đạt đầy đủ mục tiêu điều khiển, giới hạn an toàn và hạn mức thời gian thực 20 Hz. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản tiêm lỗi \texttt{FT-01}: Watchdog 200 ms (\texttt{TC01})}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Xác minh cơ chế phát hiện mất gói dịch vụ \texttt{4097} quá 200 ms và chuyển sang trạng thái phanh an toàn. \\
+\midrule
+Thông số đầu vào & Chạy kịch bản \texttt{TC01}; tại $t = 19.25\text{ s}$ ($v = 6.37\text{ m/s} = 22.9\text{ km/h}$, góc lái $+11.29^\circ$), ngắt đột ngột tiến trình \texttt{MpcControllerAppType} bằng \texttt{pkill -9}. \\
+Kết quả kỳ vọng & Cầu nối ngắt ga (\texttt{throttle = 0.0}), kéo phanh tối đa (\texttt{brake = 1.0}), giữ nguyên góc lái hợp lệ cuối cùng và dừng hẳn xe. \\
+Kết quả thực tế & Giao diện Cockpit báo lỗi mất kết nối ECU; xe giảm tốc nhanh từ $t = 19.25\text{ s}$ và dừng hoàn toàn tại $t = 19.65\text{ s}$ (thời gian hãm dừng 0.40 s) với góc lái khóa giữ ở $+11.29^\circ$. \\
+Log trích xuất & Tổng 1091 mẫu telemetry (\texttt{para\_telemetry\_watchdog\_test.csv}); vận tốc tại thời điểm dừng $v = 0.004\text{ m/s}$. \\
+Kết luận & \textbf{Đạt} -- Đáp ứng đúng yêu cầu fail-safe khi mất kết nối ECU vượt quá 200 ms. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kịch bản chịu tải \texttt{ST-01}: Chuyển tuyến liên tục không khởi động lại PARA}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm}X}
+\toprule
+Mục tiêu kiểm chứng & Đánh giá khả năng nạp lại quỹ đạo mới và xóa trạng thái bộ giải khi chuyển đổi liên tiếp giữa các kịch bản trên cùng một phiên \texttt{para\_mpc\_ce}. \\
+\midrule
+Thông số đầu vào & Giữ nguyên tiến trình \texttt{EM/CM/MpcControllerAppType}, chạy tuần tự 4 lượt \texttt{TC01} $\rightarrow$ \texttt{TC09} $\rightarrow$ \texttt{TC10} $\rightarrow$ \texttt{TC09} qua \texttt{--auto-exit}. \\
+Kết quả kỳ vọng & Bộ điều khiển tự reset quỹ đạo danh định và mở khóa cờ đích ngay khi xe mới xuất hiện, sai số ngang 3 s đầu $\le 0.05\text{ m}$, dừng sát đích và deadline miss $0.00\%$. \\
+Kết quả thực tế & Lượt 1 (TC01): $|e_d|_{3\text{s}} = 0.0003\text{ m}$, $d_{\text{end}} = 0.6\text{ m}$, $v_{\text{end}} = 0.00\text{ m/s}$; Lượt 2 (TC09a): $|e_d|_{3\text{s}} = 0.0002\text{ m}$, $d_{\text{end}} = 0.6\text{ m}$, $v_{\text{end}} = 0.00\text{ m/s}$; Lượt 3 (TC10): $|e_d|_{3\text{s}} = 0.0000\text{ m}$, $d_{\text{end}} = 0.6\text{ m}$, $v_{\text{end}} = 0.00\text{ m/s}$; Lượt 4 (TC09b): $|e_d|_{3\text{s}} = 0.0001\text{ m}$, $d_{\text{end}} = 0.6\text{ m}$, $v_{\text{end}} = 0.00\text{ m/s}$. \\
+Log thời gian thực (20 Hz) & Tổng 6370 chu kỳ (5545 mẫu QP); \texttt{solve\_ms} mean/p99 = 0.424 / 1.630 ms; \texttt{compute\_ms} mean/p99 = 0.610 / 1.835 ms; \texttt{p99 $|\text{jitter}|$} = 0.201 ms; deadline miss = 0/6370 (0.00\%). \\
+Kết luận & \textbf{Đạt} -- Chuyển đổi liên tục 4 lượt kịch bản khác bản đồ/hình học mà không giữ trạng thái cũ hay trễ deadline. \\
+\bottomrule
+\end{tabularx}
+\end{table}
