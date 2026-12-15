@@ -1,0 +1,89 @@
+\section{Xây dựng mô hình động học phương tiện}
+
+\subsection{Cơ sở lựa chọn mô hình cho bài toán né vật cản}
+Trong kiến trúc MPC phục vụ né vật cản thời gian thực, bộ điều khiển phải giải một bài toán tối ưu hóa có ràng buộc trên cửa sổ dự đoán gồm $N$ bước tại mỗi chu kỳ trích mẫu $T_s$. Việc sử dụng các mô hình động lực học đầy đủ với lực tương tác lốp phi tuyến làm tăng đáng kể độ phức tạp tính toán và số lượng tham số cần nhận dạng, dễ gây trễ thời gian thực khi giải bài toán tối ưu.
+
+Do đó, đồ án lựa chọn mô hình xe đạp động học làm mô hình dự đoán nội tại. Mô hình này bỏ qua các thành phần lực quán tính ngang và biến dạng đàn hồi lốp, quy đổi cấu trúc bốn bánh về hệ hai bánh tương đương như minh họa trong Hình~\ref{fig:kinematic_bicycle}. Ở dải tốc độ vận hành thông thường và các quỹ đạo chuyển làn né vật cản êm dịu, mô hình đảm bảo sự cân bằng hợp lý giữa độ chính xác hình học và tốc độ tính toán.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{pictures/Chuong_3/kinematic_bicycle_model.png}
+    \caption{Sơ đồ hình học mô hình xe đạp động học.}
+    \label{fig:kinematic_bicycle}
+\end{figure}
+
+\subsection{Quy ước hệ tọa độ, không gian trạng thái và ràng buộc điều khiển}
+Hệ tọa độ mặt phẳng toàn cục sử dụng trong đồ án tuân theo quy ước hệ tọa độ tay trái: trục $+X$ hướng về phía trước theo phương chuẩn tham chiếu, trục $+Y$ hướng sang bên phải, góc hướng $\theta$ của thân xe tăng thuận chiều kim đồng hồ và góc đánh lái $\delta > 0$ ứng với rẽ phải, ngược lại $\delta < 0$ ứng với rẽ trái. Quy ước này đảm bảo tính nhất quán đại số trực tiếp giữa các phương trình động học của phương tiện và định nghĩa véc-tơ pháp tuyến hướng phải $\mathbf{n} = [-\sin\theta_{\text{ref}},\, \cos\theta_{\text{ref}}]^T$ trong hệ tọa độ Frenet trình bày ở mục sau.
+
+Chuyển động của xe chủ thể trên mặt phẳng tọa độ toàn cục được mô tả thông qua véc-tơ trạng thái $X_k \in \mathbb{R}^4$:
+\begin{equation}
+    X_k = \begin{bmatrix} x_k \\ y_k \\ \theta_k \\ v_k \end{bmatrix}
+    \label{eq:mpc_state_vector}
+\end{equation}
+trong đó $(x_k, y_k)$ là tọa độ vị trí tham chiếu của xe, $\theta_k$ là góc hướng của thân xe so với trục $+X$, và $v_k$ là vận tốc dài theo phương di chuyển.
+
+Tác động điều khiển lên phương tiện được biểu diễn bởi véc-tơ đầu vào $u_k \in \mathbb{R}^2$, gồm góc lái bánh trước $\delta_k$ và gia tốc dọc $a_k$:
+\begin{equation}
+    u_k = \begin{bmatrix} \delta_k \\ a_k \end{bmatrix}
+    \label{eq:mpc_control_vector}
+\end{equation}
+
+Để đảm bảo quỹ đạo né vật cản sinh ra khả thi về mặt vật lý và an toàn cho cơ cấu chấp hành, các biến trạng thái và tín hiệu điều khiển trong bài toán tối ưu phải thỏa mãn các ràng buộc biên:
+\begin{itemize}
+    \item Ràng buộc góc đánh lái $\delta_k \in [-\delta_{\max}, \delta_{\max}]$: giới hạn bởi góc xoay cơ khí cực đại của hệ thống lái, với $\delta_k < 0$ khi rẽ trái và $\delta_k > 0$ khi rẽ phải.
+    \item Ràng buộc gia tốc dọc $a_k \in [-a'_{\max}, a_{\max}]$: phản ánh giới hạn vật lý của hệ thống truyền động và phanh, trong đó $-a'_{\max}$ là gia tốc giảm tốc cực đại khi phanh và $a_{\max}$ là gia tốc tăng tốc cực đại khi đạp ga.
+    \item Ràng buộc vận tốc dọc $v_k \in [v_{\min}, v_{\max}]$ và giới hạn tốc độ biến thiên điều khiển $\Delta\delta_k, \Delta a_k$ nhằm đảm bảo tính êm dịu và chống giật cho chuyển động của phương tiện.
+\end{itemize}
+
+\subsection{Mô hình dự đoán rời rạc và phương trình tuyến tính hóa}
+Xét xe có chiều dài cơ sở $L$ và khoảng cách từ trục bánh sau đến tâm khối là $l_r$. Tại tâm khối, từ quan hệ hình học với bán kính quay vòng tức thời $R = \frac{L}{\tan(\delta)\cos(\beta)}$, góc trượt ngang $\beta$ được xác định bởi:
+\begin{equation}
+    \beta = \tan^{-1}\left(\frac{l_r}{L} \cdot \tan(\delta)\right)
+    \label{eq:mpc_slip_angle}
+\end{equation}
+Phương trình động học thời gian liên tục $\dot{X} = f(X, u)$ tại tâm khối của xe có dạng:
+\begin{equation}
+    \dot{X} = \begin{bmatrix} \dot{x} \\ \dot{y} \\ \dot{\theta} \\ \dot{v} \end{bmatrix} = \begin{bmatrix} v \cdot \cos(\theta + \beta) \\ v \cdot \sin(\theta + \beta) \\ \dfrac{v \cdot \tan(\delta) \cdot \cos(\beta)}{L} \\ a \end{bmatrix}
+    \label{eq:mpc_continuous}
+\end{equation}
+
+Khi chọn điểm quy chiếu vị trí $(x_k, y_k)$ trực tiếp tại tâm trục bánh sau, tương ứng $l_r = 0$ hay $\beta \equiv 0$, véc-tơ vận tốc của điểm quy chiếu luôn hướng dọc theo trục dọc thân xe do bánh sau không có góc lái. Khi đó, các thành phần lượng giác rút gọn một cách chính xác về mặt hình học thành $\cos(\theta)$ và $\sin(\theta)$ với $\cos\beta = 1$ mà không cần đến phép xấp xỉ góc trượt nhỏ. Rời rạc hóa hệ phương trình theo phương pháp Euler thuận với bước tích phân nội bộ $\Delta t$, ta thu được phương trình chuyển trạng thái rời rạc $X_{k+1} = f_d(X_k, u_k)$ tại bước dự đoán $k \in \{0, 1, \dots, N-1\}$:
+\begin{equation}
+    \begin{cases}
+        x_{k+1} = x_k + v_k \cdot \cos(\theta_k) \cdot \Delta t \\
+        y_{k+1} = y_k + v_k \cdot \sin(\theta_k) \cdot \Delta t \\
+        \theta_{k+1} = \theta_k + \dfrac{v_k \cdot \tan(\delta_k)}{L} \cdot \Delta t \\
+        v_{k+1} = v_k + a_k \cdot \Delta t
+    \end{cases}
+    \label{eq:mpc_discrete}
+\end{equation}
+
+Áp dụng công thức tuyến tính hóa~\eqref{eq:sl_mpc_jacobians} cho mô hình rời rạc~\eqref{eq:mpc_discrete} quanh điểm danh định $(\bar{X}_k, \bar{u}_k)$ với $\bar{X}_k = [\bar{x}_k, \bar{y}_k, \bar{\theta}_k, \bar{v}_k]^T$ và $\bar{u}_k = [\bar{\delta}_k, \bar{a}_k]^T$, các ma trận Jacobian $A_k$ và $B_k$ được xác định tường minh như sau:
+\begin{equation}
+    A_k = \begin{bmatrix}
+        1 & 0 & -\bar{v}_k \sin(\bar{\theta}_k)\Delta t & \cos(\bar{\theta}_k)\Delta t \\
+        0 & 1 & \bar{v}_k \cos(\bar{\theta}_k)\Delta t & \sin(\bar{\theta}_k)\Delta t \\
+        0 & 0 & 1 & \dfrac{\tan(\bar{\delta}_k)}{L}\Delta t \\
+        0 & 0 & 0 & 1
+    \end{bmatrix},
+    \qquad
+    B_k = \begin{bmatrix}
+        0 & 0 \\
+        0 & 0 \\
+        \dfrac{\bar{v}_k}{L\cos^2(\bar{\delta}_k)}\Delta t & 0 \\
+        0 & \Delta t
+    \end{bmatrix}
+    \label{eq:vehicle_jacobians}
+\end{equation}
+
+Hệ phương trình tuyến tính hóa từ~\eqref{eq:mpc_discrete} và~\eqref{eq:vehicle_jacobians} đóng vai trò ràng buộc động học để tìm véc-tơ cột xếp chồng của chuỗi tín hiệu điều khiển tối ưu:
+\begin{equation}
+    U^* = \begin{bmatrix} \delta_0^* & a_0^* & \delta_1^* & a_1^* & \dots & \delta_{N-1}^* & a_{N-1}^* \end{bmatrix}^T \in \mathbb{R}^{2N}
+    \label{eq:mpc_optimal_sequence}
+\end{equation}
+Chuỗi điều khiển $U^*$ sau đó được thực thi theo nguyên lý cửa sổ trượt đã trình bày ở Mục~1.1.
+
+
+% ==============================================================================
+% SECTION 3: HỆ TỌA ĐỘ FRENET VÀ CƠ SỞ HÌNH HỌC XỬ LÝ MÔI TRƯỜNG
+% ==============================================================================

@@ -1,0 +1,100 @@
+\section{Thiết kế Hệ thống An toàn}
+
+Trong vận hành thực tế, bộ điều khiển MPC có thể gặp các tình huống vượt ngoài khả năng phản ứng của bài toán tối ưu như vật cản lao tới đột ngột ở cự ly gần, xe trôi sát vạch phân làn, lực phanh làm mất độ bám khi ôm cua hoặc tiến trình tính toán bị treo. Vì vậy, hệ thống an toàn được thiết kế theo cấu trúc phòng vệ bốn tầng độc lập, bao phủ từ tầng quyết định điều khiển đến tầng giao tiếp chấp hành.
+
+\subsection{Tầng một: Phanh khẩn cấp theo vùng nguy hiểm phía trước}
+Hệ thống thiết lập một vùng hộp chữ nhật giám sát ngay phía trước cản trước xe, luôn xoay theo hướng chuyển động của thân xe. Ở mỗi chu kỳ, bộ giám sát dùng Định lý trục phân tách (SAT) để kiểm tra giao cắt hai chiều giữa vùng nguy hiểm $A$ và hộp bao OBB của các vật cản di động $B$ trên bốn trục pháp tuyến $\mathbf{n}_k$ ($k \in \{1, 2, 3, 4\}$) song song với các cạnh của hai hộp. Hai hộp tách rời nhau khi tồn tại ít nhất một trục mà hình chiếu của chúng không chồng lấn:
+\begin{equation}
+    \exists\, k \in \{1, 2, 3, 4\} : \quad
+    \max_{\mathbf{c} \in \mathcal{C}_A} (\mathbf{c}^T \mathbf{n}_k) < \min_{\mathbf{c} \in \mathcal{C}_B} (\mathbf{c}^T \mathbf{n}_k)
+    \;\lor\;
+    \max_{\mathbf{c} \in \mathcal{C}_B} (\mathbf{c}^T \mathbf{n}_k) < \min_{\mathbf{c} \in \mathcal{C}_A} (\mathbf{c}^T \mathbf{n}_k)
+    \label{eq:sat_separation_cond}
+\end{equation}
+trong đó $\mathcal{C}_A$ và $\mathcal{C}_B$ là tập bốn đỉnh góc của hai hộp. Nếu điều kiện~\eqref{eq:sat_separation_cond} không thỏa mãn trên cả bốn trục, hai hộp được xác định là giao cắt nhau. Để tránh phanh nhầm với các xe đỗ tĩnh bên lề đã nằm trong lộ trình né của MPC, tầng này chỉ kích hoạt đối với những đối tượng đang di chuyển hoặc từng ghi nhận chuyển động.
+
+Bộ giám sát chuyển đổi giữa hai chế độ theo cơ chế giữ trễ an toàn:
+\begin{itemize}
+    \item Ở chế độ bình thường, bộ điều khiển MPC trực tiếp lái xe. Ngay khi phát hiện vật cản di động xâm phạm vùng nguy hiểm, hệ thống lập tức chuyển sang chế độ phanh khẩn cấp.
+    \item Ở chế độ phanh khẩn cấp, hệ thống ngắt toàn bộ ga, đạp phanh cực đại, xóa bộ nhớ quỹ đạo của MPC và đưa góc lái về $0$. Việc trả lái thẳng nhằm dồn toàn bộ độ bám của lốp cho lực phanh dọc trục bánh xe và tránh đánh lái mù sang làn bên cạnh khi chưa có quỹ đạo né hợp lệ. Hệ thống chỉ quay lại chế độ bình thường sau khi vùng nguy hiểm hoàn toàn thông thoáng liên tục trong một khoảng thời gian giữ an toàn, giúp xe không bị đóng nhả phanh giật cục quanh mép vùng giám sát.
+\end{itemize}
+
+\subsection{Tầng hai: Khiên bảo vệ vạch vàng nét liền}
+Khi xe vận hành ở chế độ bình thường dọc theo vạch vàng nét liền phân chia chiều xe chạy, một lớp bảo vệ độc lập sẽ theo dõi khoảng cách ngang $d_{\text{yellow}}$ từ thân xe tới vạch vàng và vận tốc lệch ngang hướng về phía vạch.
+
+Khi khoảng cách lọt vào vùng cảnh báo $[d_{\text{crit}}, d_{\text{warn}}]$ kèm xu hướng tiến về phía vạch vàng, hệ thống tính một ngưỡng chặn dưới góc lái tăng tuyến tính theo độ sâu áp sát để đẩy nhẹ xe về làn phải:
+\begin{equation}
+    \delta_{\min}(d_{\text{yellow}}) = \text{clip}\!\left(\delta_{\text{base}} + k_{\text{steer}}\,(d_{\text{warn}} - d_{\text{yellow}}),\; \delta_{\text{base}},\; \delta_{\text{cap}}\right)
+    \label{eq:yellow_shield_interp}
+\end{equation}
+trong đó $\delta_{\text{base}}$ và $\delta_{\text{cap}}$ lần lượt là mức đẩy lái tối thiểu và tối đa, còn $k_{\text{steer}}$ là hệ số tỷ lệ đẩy lái. Nếu xe vẫn tiếp tục tiến sâu qua ngưỡng tới hạn $d_{\text{crit}}$ với tốc độ lệch ngang lớn hoặc đang trong trạng thái phong tỏa đường, khiên bảo vệ lập tức ngắt ga, kích hoạt phanh khẩn cấp toàn phần và giữ góc lái đẩy nhẹ sang phải để ngăn xe lấn sang làn ngược chiều.
+
+\subsection{Tầng ba: Bộ chuyển đổi lệnh chấp hành bảo vệ động học lốp}
+Bộ điều khiển MPC chỉ xuất ra góc lái bánh trước và gia tốc dọc mong muốn. Để chuyển đổi hai đại lượng này thành tín hiệu bàn đạp ga, bàn đạp phanh và vô lăng chuẩn hóa sao cho xe chạy êm và không mất độ bám, bộ ánh xạ áp dụng bốn quy tắc vật lý sau:
+\begin{itemize}
+    \item Chống trượt bánh khi khởi hành: Ở dải tốc độ rất thấp lúc mới lăn bánh, gia tốc tiến bị giới hạn để bánh xe dẫn động không bị quay trượt trên mặt đường.
+    \item Chống khóa bánh khi ôm cua: Khi góc lái lớn trong lúc vào cua, nếu xe chỉ cần giảm tốc nhẹ, hệ thống ngắt ga cho xe trôi tự nhiên thay vì đạp phanh. Nếu cần giảm tốc mạnh hơn trong cua, lực phanh vẫn bị giới hạn ở mức vừa phải để bánh trước giữ được độ bám ngang dẫn hướng.
+    \item Đệm phanh êm ở tốc độ thấp: Khi xe di chuyển chậm với yêu cầu hãm nhẹ, lực phanh được giữ trong vùng dịu để xe dừng lại mượt mà, tránh khựng giật.
+    \item Giữ phanh tĩnh chống trôi: Khi xe đã dừng hẳn trước vật cản phong tỏa đường, hệ thống duy trì một mức phanh giữ cố định và giữ thẳng lái để xe không bị trôi dốc.
+\end{itemize}
+
+\subsection{Tầng bốn: Giám sát Watchdog và kiểm tra giới hạn tín hiệu}
+Tầng bảo vệ cuối cùng nằm tại tiến trình giao tiếp phương tiện phân tách độc lập, được thiết kế theo nguyên lý an toàn chức năng hướng tới tiêu chuẩn ISO 26262 (ASIL-D). Bộ giám sát Watchdog liên tục đo khoảng thời gian kể từ gói lệnh hợp lệ cuối cùng nhận được từ tiến trình lõi điều khiển. Nếu quá thời gian chờ cho phép mà không có gói lệnh mới, tiến trình giao tiếp xác định bộ điều khiển trung tâm đã bị treo hoặc quá tải, từ đó lập tức ngắt ga và kích hoạt phanh khẩn cấp toàn phần.
+
+Điểm khác biệt quan trọng giữa Tầng 4 và Tầng 1 nằm ở cách xử lý góc lái. Trong khi Tầng 1 chủ động đưa lái về $0$ để phanh thẳng trước vật cản trực diện, Tầng 4 lại **giữ nguyên góc lái hợp lệ cuối cùng**. Lý do là sự cố treo phần mềm có thể xảy ra bất ngờ đúng lúc xe đang ôm cua; nếu trả vô lăng đột ngột về $0$, xe sẽ chịu xung lực ngang bất thường dẫn đến văng đuôi và mất kiểm soát hướng. Trước khi gửi xuống xe, toàn bộ tín hiệu ga, phanh và lái đều được kiểm tra và kẹp trong miền giá trị hợp lệ của cơ cấu chấp hành.
+
+Cơ chế phối hợp của bốn tầng an toàn được tóm tắt trong Bảng~\ref{tab:safety_layers} và sơ đồ chuyển đổi trạng thái ở Hình~\ref{fig:safety_fsm}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tổng hợp kiến trúc phòng vệ của Hệ thống An toàn bốn tầng.}
+    \label{tab:safety_layers}
+    \begin{tabularx}{\textwidth}{lllX}
+        \toprule
+        Tầng bảo vệ & Điều kiện kích hoạt & Hành động can thiệp & Mục tiêu kỹ thuật \\
+        \midrule
+        Tầng 1 (Vùng SAT) & Vật cản di động giao cắt hộp nguy hiểm phía trước & Ngắt ga, phanh tối đa và đưa góc lái về $0$ & Tối đa hóa lực phanh dọc và tránh đánh lái mù sang làn bên \\
+        Tầng 2 (Vạch vàng) & Xe áp sát vạch vàng liền và có vận tốc lệch trái & Chặn dưới góc lái đẩy phải hoặc phanh gấp nếu quá sát & Ngăn xe lấn qua vạch liền sang làn ngược chiều \\
+        Tầng 3 (Chấp hành) & Khởi hành chậm, vào cua tốc độ cao hoặc dừng hẳn & Hạn chế ga đầu, giới hạn phanh trong cua và giữ phanh tĩnh & Chống trượt bánh, chống khóa bánh khi cua và chống trôi xe \\
+        Tầng 4 (Watchdog) & Mất gói lệnh từ tiến trình lõi quá thời gian chờ & Ngắt ga, phanh tối đa và giữ nguyên góc lái cuối cùng & Đưa xe dừng an toàn khi phần mềm lỗi mà không văng đuôi \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=2.4cm and 3.2cm,
+        state/.style={rectangle, draw=black!85, very thick, rounded corners=8pt, align=center, minimum width=4.6cm, minimum height=1.65cm, font=\small},
+        trans/.style={-{Stealth[scale=1.2]}, thick, font=\footnotesize, align=center}
+    ]
+        \node[state, fill=green!10] (m1) {Chế độ Bình thường\\Bám quỹ đạo và né vật cản\\Điều khiển MPC và Khiên vạch vàng};
+        \node[state, fill=yellow!18, right=3.8cm of m1] (rb) {Chế độ Dừng Phong tỏa đường\\Giảm tốc êm trước rào chắn\\Giữ phanh tĩnh chống trôi};
+        \node[state, fill=red!12, below=2.5cm of m1] (m2) {Chế độ Phanh Khẩn cấp SAT\\Vật cản động vào vùng nguy hiểm\\Ngắt ga, phanh tối đa, lái về $0$};
+        \node[state, fill=purple!12, below=2.5cm of rb] (wd) {Trạng thái An toàn Watchdog\\Mất tín hiệu từ tiến trình lõi\\Ngắt ga, phanh tối đa, giữ góc lái cuối};
+
+        % Giữa Bình thường và Phong tỏa
+        \draw[trans] ([yshift=8pt]m1.east) -- node[above] {Phát hiện phong tỏa\\hoặc vật cản cắt ngang} ([yshift=8pt]rb.west);
+        \draw[trans] ([yshift=-8pt]rb.west) -- node[below] {Hành lang thông thoáng\\và mở khóa dừng} ([yshift=-8pt]m1.east);
+
+        % Giữa Bình thường và SAT
+        \draw[trans] ([xshift=-14pt]m1.south) -- node[left] {Vật cản động vào\\vùng nguy hiểm SAT} ([xshift=-14pt]m2.north);
+        \draw[trans] ([xshift=14pt]m2.north) -- node[right] {Vùng nguy hiểm trống\\liên tục đủ thời gian giữ} ([xshift=14pt]m1.south);
+
+        % Từ Phong tỏa sang SAT
+        \draw[trans] (rb.south west) -- node[above, sloped] {Giao cắt SAT} (m2.north east);
+
+        % Các nhánh chuyển sang Watchdog khi mất tín hiệu
+        \draw[trans, dashed, color=purple!80!black] (m1.south east) -- node[above, sloped] {Mất tín hiệu quá ngưỡng} (wd.north west);
+        \draw[trans, dashed, color=purple!80!black] (rb.south) -- node[right] {Mất tín hiệu quá ngưỡng} (wd.north);
+        \draw[trans, dashed, color=purple!80!black] (m2.east) -- node[below] {Mất tín hiệu quá ngưỡng} (wd.west);
+
+        % Mũi tên hồi phục từ Watchdog về Bình thường
+        \draw[trans, color=green!50!black] (wd.east) -- ++(1.4,0) |- node[right, pos=0.25, align=left] {Tín hiệu ổn định lại\\và xe đã dừng an toàn} ([xshift=0.0cm]rb.east |- m1.north east) -- ++(0,0.8) -| (m1.north);
+    \end{tikzpicture}%
+    }
+    \caption{Máy trạng thái chuyển đổi chế độ của Hệ thống An toàn bốn tầng.}
+    \label{fig:safety_fsm}
+\end{figure}
+

@@ -1,0 +1,89 @@
+\section{Hệ tọa độ Frenet và Cơ sở hình học biểu diễn môi trường}
+
+\subsection{Phép chiếu tọa độ Frenet}
+Trong bài toán bám đường cong và né tránh vật cản, việc thiết lập ràng buộc biên làn đường trực tiếp trong hệ tọa độ Descartes $(x, y)$ gặp khó khăn do biên đường biến thiên phi tuyến theo độ cong. Chuyển sang hệ tọa độ Frenet $(s, d)$ gắn với đường cong tham chiếu cho phép tách độc lập chuyển động dọc theo tim đường $s$ và chuyển động lệch ngang vuông góc với tim đường $d$.
+
+Tại điểm chiếu tham chiếu $\mathbf{p}_{\text{ref}} = [x_{\text{ref}}, y_{\text{ref}}]^T$ có góc tiếp tuyến $\theta_{\text{ref}}$ và độ dài cung cơ sở $s_{\text{base}}$, cơ sở trực chuẩn cục bộ gồm véc-tơ tiếp tuyến $\mathbf{t}$ và véc-tơ pháp tuyến $\mathbf{n}$ hướng sang phải theo quy ước hệ tọa độ tay trái được xác định bởi:
+\begin{equation}
+    \mathbf{t} = \begin{bmatrix} \cos(\theta_{\text{ref}}) \\ \sin(\theta_{\text{ref}}) \end{bmatrix}, \qquad
+    \mathbf{n} = \begin{bmatrix} -\sin(\theta_{\text{ref}}) \\ \cos(\theta_{\text{ref}}) \end{bmatrix}
+    \label{eq:frenet_basis}
+\end{equation}
+Tọa độ Frenet $(s, d)$ của một điểm $\mathbf{p} = [x, y]^T$ bất kỳ trong lân cận điểm tham chiếu được xấp xỉ tuyến tính bởi:
+\begin{equation}
+    s = s_{\text{base}} + \mathbf{t}^T (\mathbf{p} - \mathbf{p}_{\text{ref}}), \qquad
+    d = \mathbf{n}^T (\mathbf{p} - \mathbf{p}_{\text{ref}})
+    \label{eq:frenet_projection}
+\end{equation}
+Với cách định nghĩa này, $d > 0$ biểu diễn độ lệch về phía bên phải tim đường, $d < 0$ biểu diễn độ lệch về phía bên trái, và hành lang di chuyển hợp lệ của xe được biểu diễn gọn dưới dạng bất đẳng thức khoảng $d_{\text{road,min}}(s) \le d(s) \le d_{\text{road,max}}(s)$.
+
+\subsection{Nguyên lý biến đổi phối cảnh nghịch}
+Để chiếu thông tin vạch kẻ đường từ ảnh camera hai chiều $(u, v)$ xuống mặt phẳng mặt đường làm cơ sở xác định biên hành lang trong không gian $(s, d)$, lý thuyết biến đổi phối cảnh nghịch IPM được sử dụng dựa trên mô hình camera lỗ kim và giả thiết mặt đường phẳng cục bộ tại $Z = 0$.
+
+Xét hệ trục tọa độ camera với trục $X_c$ hướng tới dọc theo quang trục, trục $Y_c$ hướng sang phải và trục $Z_c$ hướng xuống. Camera được lắp đặt ở độ cao $z_c$ so với mặt đường, cách điểm quy chiếu thân xe một đoạn $x_c$ theo phương dọc, chúc xuống một góc pitch $\theta_p > 0$, có tiêu cự quy đổi theo điểm ảnh $f$ và quang tâm $(c_u, c_v)$. Một tia nhìn xuất phát từ điểm ảnh $(u, v)$ được biểu diễn trong hệ camera bởi véc-tơ $\mathbf{r}_c = [1,\, (u - c_u)/f,\, (v - c_v)/f]^T$. Tác động ma trận quay góc pitch $R_y(\theta_p)$ để đưa tia nhìn từ hệ camera về hệ quy chiếu mặt đường với $X_g$ hướng tới, $Y_g$ hướng phải và $Z_g$ hướng xuống:
+\begin{equation}
+    \mathbf{r}_g = \begin{bmatrix} r_x \\ r_y \\ r_z \end{bmatrix} = R_y(\theta_p)\,\mathbf{r}_c =
+    \begin{bmatrix}
+        \cos\theta_p & 0 & -\sin\theta_p \\
+        0 & 1 & 0 \\
+        \sin\theta_p & 0 & \cos\theta_p
+    \end{bmatrix}
+    \begin{bmatrix}
+        1 \\ (u - c_u)/f \\ (v - c_v)/f
+    \end{bmatrix}
+    \label{eq:ipm_rotation}
+\end{equation}
+Giao điểm của tia nhìn với mặt phẳng mặt đường, ứng với điều kiện thành phần hướng xuống $r_z > 0$, xác định hệ số tỷ lệ $\lambda = z_c / r_z$. Từ đó khôi phục trực tiếp tọa độ mặt phẳng thực $(X_{\text{ground}}, Y_{\text{ground}})$ phục vụ tạo ảnh quan sát từ trên cao:
+\begin{equation}
+    X_{\text{ground}} = x_c + \lambda\, r_x, \qquad Y_{\text{ground}} = \lambda\, r_y
+    \label{eq:ipm_ground}
+\end{equation}
+
+\subsection{Hàm bao mượt S-Curve và Siêu phẳng phân tách}
+Trong bài toán né vật cản trên không gian quy hoạch toàn phương lồi, miền không gian trống bị chia tách bởi vật cản là một miền không lồi. Để dẫn hướng bộ điều khiển đi vào khe trống hợp lệ và bảo toàn tính lồi của bài toán tối ưu, hai cơ chế toán học được kết hợp:
+\begin{enumerate}
+    \item Định hình quỹ đạo chuyển làn mượt S-Curve: Sử dụng hàm bao Raised-Cosine $w(s) \in [0, 1]$ trên các đoạn tiếp cận $[s_{\text{app}}, s_{\text{hold,start}}]$, giữ làn $[s_{\text{hold,start}}, s_{\text{hold,end}}]$ và trả lái $[s_{\text{hold,end}}, s_{\text{ret}}]$:
+    \begin{equation}
+        w(s) = \begin{cases}
+            0, & s < s_{\text{app}} \text{ hoặc } s > s_{\text{ret}} \\
+            \dfrac{1}{2}\left(1 - \cos\!\left(\pi\,\dfrac{s - s_{\text{app}}}{s_{\text{hold,start}} - s_{\text{app}}}\right)\right), & s_{\text{app}} \le s < s_{\text{hold,start}} \\
+            1, & s_{\text{hold,start}} \le s \le s_{\text{hold,end}} \\
+            \dfrac{1}{2}\left(1 + \cos\!\left(\pi\,\dfrac{s - s_{\text{hold,end}}}{s_{\text{ret}} - s_{\text{hold,end}}}\right)\right), & s_{\text{hold,end}} < s \le s_{\text{ret}}
+        \end{cases}
+        \label{eq:scurve_envelope}
+    \end{equation}
+    Hàm $w(s)$ khả vi liên tục cấp $C^1$ tại các điểm nối, giúp tạo độ dịch chuyển ngang $d_{\text{shift}}(s) = w(s)\,d_{\text{target}}$ trơn mượt mà không gây xung kích góc lái.
+
+    \item Ràng buộc siêu phẳng phân tách: Sau khi xác định hướng vượt $s_{\text{pass}} \in \{+1, -1\}$, vùng cấm của vật cản được chuyển thành một bất đẳng thức tuyến tính định nghĩa nửa không gian lồi an toàn theo tọa độ ngang Frenet:
+    \begin{equation}
+        s_{\text{pass}} \cdot d_k \ge s_{\text{pass}} \cdot d_{\text{obs,bound}} + r_{\text{safe}}
+        \label{eq:separating_hyperplane}
+    \end{equation}
+    trong đó $d_{\text{obs,bound}}$ là biên bao ngang của vật cản và $r_{\text{safe}}$ là bán kính đệm an toàn bao gồm nửa bề rộng thân xe.
+\end{enumerate}
+
+\subsection{Định lý trục phân tách}
+Để kiểm tra va chạm hình học chính xác giữa hai đối tượng biểu diễn bởi hộp giới hạn có hướng OBB trong không gian hai chiều, đồ án sử dụng Định lý trục phân tách SAT~\cite{gottschalk1996obb}.
+
+Phát biểu định lý: Hai tập đa giác lồi $A$ và $B$ trong $\mathbb{R}^2$ không giao nhau khi và chỉ khi tồn tại ít nhất một trục $\mathbf{a} \in \mathbb{R}^2$ sao cho hình chiếu trực giao của $A$ và $B$ lên trục $\mathbf{a}$ là hai đoạn thẳng tách rời nhau.
+
+Đối với hai hình chữ nhật có hướng $A$ với góc hướng $\theta_A$ và $B$ với góc hướng $\theta_B$, nhờ tính đối xứng song song của các cạnh, chỉ cần kiểm tra tối đa $4$ trục pháp tuyến đơn vị ứng với hai cặp cạnh trực giao của $A$ và $B$:
+\begin{equation}
+    \mathcal{U} = \left\{
+        \begin{bmatrix} \cos\theta_A \\ \sin\theta_A \end{bmatrix},\;
+        \begin{bmatrix} -\sin\theta_A \\ \cos\theta_A \end{bmatrix},\;
+        \begin{bmatrix} \cos\theta_B \\ \sin\theta_B \end{bmatrix},\;
+        \begin{bmatrix} -\sin\theta_B \\ \cos\theta_B \end{bmatrix}
+    \right\}
+    \label{eq:sat_axes}
+\end{equation}
+Trên mỗi trục $\mathbf{u} \in \mathcal{U}$, khoảng chiếu của đa giác được tính từ các đỉnh $\{\mathbf{c}_i\}$ bởi $[p_{\min}, p_{\max}] = [\min_i (\mathbf{c}_i^T \mathbf{u}),\, \max_i (\mathbf{c}_i^T \mathbf{u})]$. Hai hộp giao cắt khi và chỉ khi các khoảng chiếu chồng lấn nhau trên tất cả $4$ trục:
+\begin{equation}
+    \left(p_{A,\max}(\mathbf{u}) \ge p_{B,\min}(\mathbf{u})\right) \land \left(p_{B,\max}(\mathbf{u}) \ge p_{A,\min}(\mathbf{u})\right), \qquad \forall \mathbf{u} \in \mathcal{U}
+    \label{eq:sat_overlap}
+\end{equation}
+
+
+% ==============================================================================
+% SECTION 4: BÀI TOÁN QUY HOẠCH TOÀN PHƯƠNG VÀ BỘ GIẢI OSQP
+% ==============================================================================
