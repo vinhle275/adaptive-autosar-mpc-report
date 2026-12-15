@@ -1,0 +1,146 @@
+\section{Thiết kế Kiến trúc Nội bộ Ứng dụng và Đồng bộ Đa luồng}
+
+Sau bước trích xuất và sinh mã tự động trên PopcornSAR PAIO (Mục~4.2.4), bộ mã nguồn khung của tiến trình \texttt{MpcController\allowbreak AppType\_\allowbreak Process} bao gồm điểm nhập \texttt{main.cpp}, lớp giao diện \texttt{mpccontroller\allowbreak apptype.h/.cpp} và cấu hình biên dịch \texttt{CMakeLists.txt} (Hình~\ref{fig:ch4_paio_codegen}). Để hoàn thiện bộ khung này thành hệ thống điều khiển thời gian thực khép kín mà vẫn giữ vững bốn hợp đồng đường biên (Bảng~\ref{tab:ch4_boundary_contracts}), kiến trúc phần mềm C++20 bên trong ứng dụng được xây dựng xoay quanh lớp chuyển đổi \textbf{\texttt{StubMpcController}}, kết nối các giao diện bất đồng bộ của \texttt{PARA SDK} với khối thư viện thuật toán thuần C++20 theo nguyên lý tách biệt trách nhiệm.
+
+\subsection{Cấu trúc tích hợp lớp chuyển đổi \texttt{StubMpcController} và Khối lõi thuật toán}
+
+Tuân thủ mô hình hợp tác phát triển độc lập cấu hình biên dịch của đặc tả R25-11 \cite{autosar_ap_methodology}, toàn bộ mã nguồn bên trong tiến trình \texttt{MpcController\allowbreak AppType\_\allowbreak Process} được phân tách rạch ròi giữa \emph{lớp thích ứng nền tảng AUTOSAR} và \emph{khối thư viện lõi độc lập SDK} (Bảng~\ref{tab:ch4_internal_modules}):
+
+\begin{table}[H]
+    \centering
+    \caption{Phân công trách nhiệm các mô-đun phần mềm bên trong tiến trình \texttt{MpcControllerAppType\_Process}.}
+    \label{tab:ch4_internal_modules}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{blue!8}
+        \textbf{Thành phần / Mô-đun} & \textbf{Phụ thuộc SDK} & \textbf{Vai trò kiến trúc \& Hợp đồng dữ liệu đường biên} \\
+        \hline
+        \texttt{main.cpp} \& \texttt{ExecutionClient} & Có (\texttt{ara::exec}, \texttt{ara::log}) & Khởi tạo môi trường ARA và bộ ghi nhật ký DLT (\texttt{MPCC}); báo cáo \texttt{kRunning}; đón bắt tín hiệu \texttt{SIGTERM} để điều phối thu hồi tiến trình. \\
+        \hline
+        \texttt{StubMpcController} (Adapter C++20) & Có (\texttt{ara::com}) & Quản lý khám phá dịch vụ (\texttt{StartFindService}), đăng ký callback \texttt{Proxy}/\texttt{Skeleton} theo \texttt{InstanceSpecifier}, đồng bộ bản chụp qua \texttt{std::mutex}, kiểm tra \emph{Pose Watchdog} và \emph{Jerk Limiter}. \\
+        \hline
+        \texttt{libs/\allowbreak common} & Không (Thuần C++20) & Định nghĩa các cấu trúc dữ liệu nội bộ độc lập AUTOSAR (trạng thái xe, quỹ đạo, vật cản, ranh giới làn đường và lệnh điều khiển). \\
+        \hline
+        \texttt{libs/\allowbreak perception\_\allowbreak core} & Không (Thuần C++20) & Chuyển đổi tọa độ \textbf{Frenet $(s, d)$} (\texttt{frenet\_\allowbreak utils.hpp}), lọc mượt biên vạch vàng liền nét (\texttt{YellowLineDetector}) và dựng hộp bao định hướng OBB (\texttt{ObstacleDetector}). \\
+        \hline
+        \texttt{libs/\allowbreak mpc\_\allowbreak core} \& \texttt{third\_party/\allowbreak osqp} & Không (Thuần C++20) & Lập kế hoạch né cục bộ S-Curve, tuyến tính hóa mô hình xe đạp trên tầm dự báo $N = 10$ ($\Delta t_{\text{mpc}} = 0.10\text{ s}$) và giải QP ma trận thưa bằng \texttt{OSQP + QDLDL} \cite{stellato2020osqp}. \\
+        \hline
+        \texttt{libs/\allowbreak safety\_\allowbreak guard} & Không (Thuần C++20) & Kiểm tra vùng nguy hiểm khẩn cấp theo định lý trục tách SAT (\texttt{EmergencySafetyManager}) và áp đặt lá chắn vạch vàng liền nét trước khi xuất lệnh. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{itemize}\emergencystretch 2.5em
+    \item \textbf{Ánh xạ cổng dịch vụ thông qua \texttt{InstanceSpecifier}:} Tại pha khởi tạo, \texttt{StubMpcController} ánh xạ ba cổng trừu tượng đã định nghĩa trên PAIO (\texttt{RPort\_\allowbreak VehicleMotion}, \texttt{RPort\_\allowbreak Perception} và \texttt{PPort\_\allowbreak VehicleControl}) thông qua API chuẩn \texttt{ara::core::InstanceSpecifier} \cite{autosar_ap_sws_cm}. Cơ chế này tách rời phần định danh logic khỏi địa chỉ IP/cổng UDP trong tệp \emph{Manifest JSON}, đồng thời phát quảng bá dịch vụ \texttt{OfferService()} cho cổng \texttt{PPort\_\allowbreak VehicleControl} và kích hoạt tìm kiếm bất đồng bộ \texttt{StartFindService()} đối với hai cổng tiêu thụ đầu vào.
+    \item \textbf{Chuyển đổi kiểu dữ liệu tại đường biên (\emph{Data Marshaling}):} Toàn bộ bốn thư viện lõi (\texttt{libs/\allowbreak common}, \texttt{libs/\allowbreak perception\_\allowbreak core}, \texttt{libs/\allowbreak mpc\_\allowbreak core}, \texttt{libs/\allowbreak safety\_\allowbreak guard}) không chứa bất kỳ tệp tiêu đề nào của \texttt{ara::*}. \texttt{StubMpcController} đảm nhận chuyển đổi hai chiều từ các mẫu dữ liệu nhận qua \texttt{Proxy} (\texttt{TrajectoryPoint}, \texttt{TrajectoryList}, \texttt{ObstacleActorList}, \texttt{RoadCorridorState}) sang cấu trúc thuần C++20 cho khối thuật toán, sau đó đóng gói ngược cặp lệnh $(\delta^*, a^*)$ vào kiểu \texttt{VehicleControlCmd} để phát qua \texttt{Skeleton}.
+\end{itemize}
+
+\subsection{Cơ chế đồng bộ đa luồng và Chu trình vòng lặp \texorpdfstring{$20\text{ Hz}$}{20 Hz}}
+
+Theo đặc tả Execution Management \cite{autosar_ap_sws_em}, thuộc tính mặc định \texttt{permissionTo\allowbreak Create\allowbreak Child\allowbreak Process = false} ngăn tiến trình ứng dụng tạo tiến trình con ngoài tầm kiểm soát của \texttt{EM}; thay vào đó, \texttt{MpcController\allowbreak AppType\_\allowbreak Process} tổ chức xử lý đồng thời bằng các luồng dùng chung không gian bộ nhớ (gán cố định trên nhân \texttt{Core 2}) nhằm tách biệt hoàn toàn giao tiếp mạng I/O khỏi tính toán tối ưu thời gian thực:
+
+\begin{enumerate}\emergencystretch 2.5em
+    \item \textbf{Các luồng nhận sự kiện bất đồng bộ của \texttt{ara::com} (\emph{Producer Threads}):} Sau khi quá trình khám phá dịch vụ SOME/IP-SD tìm thấy cầu nối \texttt{carla\_someip\_bridge.py}, \texttt{StubMpcController} đăng ký nhận bốn sự kiện đầu vào và gắn hàm xử lý thông qua \texttt{SetReceiveHandler()} \cite{autosar_ap_sws_cm}. Mỗi khi gói tin UDP SOME/IP mới cập bến tại cổng \texttt{31000} hoặc \texttt{31001}, luồng nền của \texttt{PARA CM} kích hoạt callback gọi \texttt{GetNewSamples()} để rút toàn bộ mẫu mới nhất và cập nhật vào vùng đệm trạng thái chia sẻ (\texttt{latest\_state\_}, \texttt{latest\_traj\_}, \texttt{latest\_obstacles\_}, \texttt{latest\_corridor\_}) kèm dấu thời gian dưới sự bảo vệ của khóa tương hỗ \texttt{std::mutex}.
+    \item \textbf{Luồng vòng lặp điều khiển định kỳ $20\text{ Hz}$ (\emph{Consumer Thread}, $\Delta t = 50\text{ ms}$):} Vận hành theo chu kỳ cố định $50\text{ ms}$ bằng đồng hồ đơn điệu \texttt{std::chrono::steady\_clock}. Tại đầu mỗi nhịp xử lý, luồng điều khiển chỉ chiếm giữ \texttt{std::mutex} thông qua \texttt{std::lock\_guard} trong một vùng găng cực ngắn ($< 10\,\mu\text{s}$) để sao chép nhanh toàn bộ dữ liệu đầu vào thành một \textbf{bản chụp nhất quán (\emph{Snapshot})}, sau đó giải phóng khóa ngay lập tức trước khi đưa vào tính toán. Kỹ thuật \emph{lock-minimal snapshot} này giúp luồng nhận mạng \texttt{ara::com} không bị nghẽn chờ trong suốt thời gian giải bài toán tối ưu ($t_{\text{solve}} \approx 0.6\text{--}2.8\text{ ms}$), đồng thời bảo đảm khối thuật toán luôn xử lý trên một bộ dữ liệu đồng bộ thời điểm, tránh hiện tượng đọc xé dữ liệu giữa vị trí xe, quỹ đạo và vật cản.
+\end{enumerate}
+
+Hình~\ref{fig:ch4_stub_sync_sequence} mô tả trình tự tương tác xuyên suốt giữa \texttt{EM Daemon}, luồng điều khiển chính (\texttt{main.cpp} \& \texttt{StubMpcController}), luồng gọi lại của \texttt{ara::com}, vùng đệm đồng bộ \texttt{std::mutex} và khối lõi thuật toán thuần C++20 từ lúc khởi chạy đến khi thu hồi tiến trình:
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+            actor/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=4pt, thick, align=center, minimum height=0.95cm, text width=2.85cm, font=\scriptsize\bfseries\color{blue!75!black}, inner xsep=3pt, inner ysep=4pt},
+            msg/.style={-{Stealth[length=2.1mm]}, thick, color=blue!70!black},
+            cb/.style={-{Stealth[length=2.1mm]}, thick, color=teal!75!black},
+            sig/.style={-{Stealth[length=2.1mm]}, thick, dashed, color=orange!80!black},
+            ret/.style={-{Stealth[length=2.1mm]}, thick, dotted, color=gray!70!black},
+            lbl/.style={above, yshift=1.5pt, align=center, font=\tiny, fill=white, inner sep=1.2pt},
+            phase/.style={rectangle, draw=gray!50, fill=gray!8, rounded corners=2pt, font=\tiny\bfseries\color{gray!40!black}, inner sep=2.5pt}
+            ]
+            % Actors (5 lifelines)
+            \node[actor] (em) {\texttt{EM Daemon}\\(\texttt{ara::exec})};
+            \node[actor, right=0.55cm of em] (ctrl) {Luồng Điều khiển\\(\texttt{20 Hz}, \texttt{Stub})};
+            \node[actor, right=0.55cm of ctrl] (com) {Luồng Callback\\(\texttt{ara::com Proxy})};
+            \node[actor, right=0.55cm of com] (buf) {Vùng đệm Chia sẻ\\(\texttt{std::mutex})};
+            \node[actor, right=0.55cm of buf] (core) {Lõi Thuật toán\\(Thuần C++20)};
+
+            % Lifelines
+            \foreach \n in {em, ctrl, com, buf, core} {
+                \draw[thick, gray!55] (\n.south) -- ++(0,-11.0);
+            }
+
+            % Phase 1: Startup
+            \node[phase, anchor=west] at ([xshift=-0.2cm, yshift=-0.45cm]em.south) {Pha 1: Khởi chạy \& Điểm danh trước Service Discovery};
+            \draw[msg] ([yshift=-1.05cm]em.south) -- node[lbl]{\texttt{Start()} (\texttt{MachineFG:Startup})} ([yshift=-1.05cm]ctrl.south);
+            \draw[msg] ([yshift=-1.75cm]ctrl.south) -- node[lbl]{\texttt{ReportExecutionState(kRunning)}} ([yshift=-1.75cm]em.south);
+            \draw[cb] ([yshift=-2.35cm]ctrl.south) -- node[lbl]{\texttt{OfferService()} \& \texttt{StartFindService()}} ([yshift=-2.35cm]com.south);
+
+            % Phase 2: Async Reception
+            \node[phase, anchor=west] at ([xshift=-0.2cm, yshift=-3.05cm]em.south) {Pha 2: Luồng bất đồng bộ cập nhật mẫu SOME/IP};
+            \draw[cb] ([yshift=-3.65cm]com.south) -- node[lbl]{\texttt{GetNewSamples()} $\rightarrow$ Ghi đệm (\texttt{lock mutex})} ([yshift=-3.65cm]buf.south);
+
+            % Phase 3: Periodic 20 Hz Control Loop
+            \node[phase, anchor=west] at ([xshift=-0.2cm, yshift=-4.35cm]em.south) {Pha 3: Vòng lặp định kỳ 20 Hz ($\Delta t = 50\text{ ms}$)};
+            \draw[msg] ([yshift=-5.0cm]ctrl.south) -- node[lbl, pos=0.65]{Sao chép \emph{Snapshot} (\texttt{mutex} $< 10\,\mu\text{s}$)} ([yshift=-5.0cm]buf.south);
+            \draw[ret] ([yshift=-5.65cm]buf.south) -- node[lbl, pos=0.35]{Bản chụp \texttt{Pose, Traj, Obs, Corridor}} ([yshift=-5.65cm]ctrl.south);
+            \draw[msg] ([yshift=-6.4cm]ctrl.south) -- node[lbl, pos=0.72]{Kiểm tra \emph{Pose Watchdog} ($200\text{ ms}$) $\rightarrow$ Gọi Frenet, S-Curve, \texttt{OSQP}, SAT} ([yshift=-6.4cm]core.south);
+            \draw[ret] ([yshift=-7.15cm]core.south) -- node[lbl, pos=0.28]{Lệnh an toàn $(\delta^*, a^*)$ ($0.6\text{--}2.8\text{ ms}$)} ([yshift=-7.15cm]ctrl.south);
+            \draw[cb] ([yshift=-7.85cm]ctrl.south) -- node[lbl]{\emph{Jerk Limiter} $\rightarrow$ \texttt{Send(controlCommandEvent)}} ([yshift=-7.85cm]com.south);
+
+            % Phase 4: Graceful Shutdown
+            \node[phase, anchor=west] at ([xshift=-0.2cm, yshift=-8.55cm]em.south) {Pha 4: Thu hồi tiến trình an toàn};
+            \draw[sig] ([yshift=-9.15cm]em.south) -- node[lbl]{\texttt{SIGTERM} (Chuyển \texttt{Terminating})} ([yshift=-9.15cm]ctrl.south);
+            \draw[sig] ([yshift=-9.85cm]ctrl.south) -- node[lbl]{\texttt{StopOfferService()}, \texttt{StopFindService()}} ([yshift=-9.85cm]com.south);
+            \draw[ret] ([yshift=-10.55cm]ctrl.south) -- node[lbl]{\texttt{Deinitialize()} $\rightarrow$ Thoát \texttt{EXIT\_SUCCESS} ($< 1\text{ s}$)} ([yshift=-10.55cm]em.south);
+        \end{tikzpicture}%
+    }
+    \caption[Biểu đồ tuần tự đồng bộ đa luồng trong StubMpcController.]{Biểu đồ tuần tự đồng bộ đa luồng và quản lý vòng đời trong \texttt{Stub\allowbreak MpcController}.}
+    \label{fig:ch4_stub_sync_sequence}
+\end{figure}
+
+Đoạn mã cấu trúc dưới đây minh họa cách tổ chức vòng đời \texttt{ara::exec}, ánh xạ \texttt{InstanceSpecifier} và vòng lặp đồng bộ $20\text{ Hz}$ bên trong tiến trình điều khiển:
+
+\begin{lstlisting}[language=C++, caption={Cấu trúc vòng đời \texttt{ara::exec}, ánh xạ \texttt{InstanceSpecifier} và vòng lặp đồng bộ $20\text{ Hz}$ trong \texttt{StubMpcController}.}]
+// 1. Khoi tao ARA Runtime va diem danh trang thai Running voi EM
+ara::core::Initialize();
+auto& logger = ara::log::CreateLogger("MPCC", "MPC Controller Process");
+ara::exec::ExecutionClient exec_client;
+exec_client.ReportExecutionState(ara::exec::ExecutionState::kRunning);
+
+// 2. Anh xa cong dich vu qua InstanceSpecifier (doc lap dia chi IP/UDP)
+ara::core::InstanceSpecifier motion_spec("MpcControllerAppType/AA/RPort_VehicleMotion");
+ara::core::InstanceSpecifier percep_spec("MpcControllerAppType/AA/RPort_Perception");
+ara::core::InstanceSpecifier ctrl_spec("MpcControllerAppType/AA/PPort_VehicleControl");
+
+// 3. Quang ba dich vu dieu khien va tim kiem bat dong bo cac dich vu dau vao
+auto ctrl_skeleton = std::make_unique<VehicleControlServiceSkeleton>(ctrl_spec);
+ctrl_skeleton->OfferService();
+
+auto motion_handle = VehicleStateServiceProxy::StartFindService(
+    [&](auto handles, auto) { /* Subscribe Event 1 & 2, cap nhat bo dem voi std::mutex */ },
+    motion_spec);
+auto percep_handle = PerceptionServiceProxy::StartFindService(
+    [&](auto handles, auto) { /* Subscribe Obstacle & Corridor, cap nhat voi std::mutex */ },
+    percep_spec);
+
+// 4. Vong lap dieu khien thoi gian thuc co dinh 20 Hz (Delta_t = 50 ms)
+while (g_running.load()) {
+    auto cycle_start = std::chrono::steady_clock::now();
+    ControlSnapshot snap = CopyThreadSafeSnapshot(); // Giu std::mutex < 10 us
+    VehicleControlCmd cmd = ComputeConstrainedMpcStep(snap); // Watchdog + QP-MPC + SAT
+    ctrl_skeleton->controlCommandEvent.Send(cmd);
+    std::this_thread::sleep_until(cycle_start + std::chrono::milliseconds(50));
+}
+\end{lstlisting}
+
+\subsection{Cơ chế giám sát an toàn đường biên và Thu hồi tiến trình}
+
+Để giảm thiểu rủi ro mất kiểm soát khi xảy ra trễ mạng, gián đoạn dữ liệu mô phỏng hoặc khi nền tảng thu hồi tiến trình, \texttt{StubMpcController} tích hợp ba lớp bảo vệ trực tiếp tại đường biên ứng dụng:
+
+\begin{itemize}\emergencystretch 2.5em
+    \item \textbf{Tuân thủ thứ tự khởi động theo đặc tả \texttt{ara::exec}:} Lời gọi \texttt{ReportExecution\allowbreak State(kRunning)} qua thực thể đơn thể \texttt{ExecutionClient} được thực hiện ngay sau khi khởi tạo dữ liệu cục bộ và \textbf{trước} khi hoàn tất quá trình khám phá dịch vụ mạng \texttt{StartFindService()} \cite{autosar_ap_sws_em}. Cách bố trí này giúp tiến trình hoàn tất điểm danh với \texttt{EM} đúng hạn (\texttt{ENTER TIMEOUT = 1 s}) ngay cả khi cầu nối \texttt{carla\_someip\_bridge.py} trên máy trạm mô phỏng khởi động sau ECU.
+    \item \textbf{Giám sát quá hạn trạng thái (\emph{Pose Watchdog} $200\text{ ms}$) và Chuỗi bảo vệ đầu ra:} Ở mỗi chu kỳ $50\text{ ms}$, \texttt{StubMpcController} đối chiếu dấu thời gian của gói tin \texttt{VehicleStateEvent} mới nhất; nếu mất tín hiệu liên tiếp quá $200\text{ ms}$ (tương ứng $4$ chu kỳ điều khiển), bộ điều khiển kích hoạt cơ chế dừng an toàn thay vì duy trì lệnh lái cũ trên dữ liệu lỗi thời (đối xứng với \emph{Control Watchdog} $200\text{ ms}$ bên trong \texttt{SmoothActuator} ở phía cầu nối CARLA \cite{dosovitskiy2017carla}). Ở trạng thái vận hành bình thường, lệnh tối ưu từ \texttt{OSQP} tiếp tục đi qua kiểm tra va chạm khẩn cấp SAT (\texttt{EmergencySafetyManager}), lá chắn vạch vàng liền nét và bộ giới hạn độ giật (\emph{Jerk Limiter}) nhằm ngăn dao động góc lái hoặc gia tốc đột ngột trước khi phát ra cổng \texttt{PPort\_\allowbreak VehicleControl}.
+    \item \textbf{Thu hồi tiến trình an toàn khi nhận tín hiệu \texttt{SIGTERM}:} Khi \texttt{EM} phát tín hiệu \texttt{SIGTERM} để chuyển trạng thái nhóm chức năng \cite{autosar_ap_sws_em}, luồng nền của \texttt{ExecutionClient} đón bắt tín hiệu ngoài ngữ cảnh ngắt và gán cờ dừng nguyên tử cho vòng lặp $20\text{ Hz}$. Ứng dụng lập tức kết thúc chu kỳ hiện tại, thu hồi quảng bá và đăng ký các sự kiện \texttt{ara::com} (\texttt{StopOfferService()}, \texttt{StopFindService()}), giải phóng bộ nhớ làm việc của \texttt{OSQP}, gọi \texttt{ara::core::Deinitialize()} và thoát với mã \texttt{EXIT\_SUCCESS} trong giới hạn \texttt{EXIT TIMEOUT = 1 s}.
+\end{itemize}
