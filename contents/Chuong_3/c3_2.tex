@@ -29,11 +29,11 @@ Bảng~\ref{tab:ch3_spem_terms} hệ thống hóa 6 thuật ngữ kỹ thuật c
         \hline
         \texttt{Bottom-up approach} & Luồng tích hợp từ thành phần ứng dụng đã phát triển sẵn lên hệ thống chung: \texttt{SWC binary} $\rightarrow$ \texttt{Software Cluster} $\rightarrow$ \texttt{System}.                                                                        \\
         \hline
-        \texttt{Function Group}     & Định nghĩa một máy trạng thái (\emph{state-machine}) điều phối tập hợp các \texttt{Processes} có liên kết vận hành; mỗi tiến trình chỉ định trạng thái tham gia của mình.                                                                     \\
+        \texttt{Function Group}     & Thực thể mô hình hóa máy trạng thái điều phối vòng đời tập hợp \texttt{Processes} có liên kết vận hành; ở bước cấu hình, mỗi tiến trình chỉ định trạng thái tham gia tương ứng.                                                                        \\
         \hline
-        \texttt{Instance Specifier} & Biểu diễn chuỗi ký tự rút gọn (\emph{stringified}) của một tham chiếu \texttt{InstanceRef} (\texttt{atpuriDef}), giúp mã nguồn C++ (\texttt{ara::core::InstanceSpecifier}) định danh cổng giao tiếp mà không lộ cấu trúc cây đường dẫn ARXML. \\
+        \texttt{Instance Specifier} & Biểu diễn chuỗi ký tự rút gọn (\emph{stringified}) trích xuất từ tham chiếu \texttt{InstanceRef} (\texttt{atpuriDef}) trong mô hình ARXML, giúp mã nguồn C++ tách biệt khỏi cây đường dẫn thiết kế và cấu hình triển khai mạng.          \\
         \hline
-        \texttt{Diagnostic Manager} & Thực thể đại diện cho toàn bộ chức năng giao tiếp chẩn đoán phương tiện và xử lý sự kiện lỗi (\texttt{DM}).                                                                                                                                   \\
+        \texttt{Software Cluster}   & Đơn vị đóng gói và triển khai cơ sở trên Adaptive Platform, gom nhóm các \texttt{Executables}, cấu hình \emph{Manifest} và tài nguyên liên quan trước khi ánh xạ xuống \texttt{Machine}.                                                       \\
         \hline
     \end{tabularx}
 \end{table}
@@ -55,7 +55,7 @@ Khác với Classic AUTOSAR, ranh giới giữa thiết kế logic độc lập 
             \node[item] (d1) at (0,0) {Thiết kế cấu trúc nội bộ SWC, thuật toán điều khiển độc lập phần cứng.};
             \node[item, below=0.38cm of d1] (d2) {Ví dụ \texttt{ServiceInterface}: định nghĩa hợp đồng logic và quy định cấu trúc gói tin mạng.};
             \node[item, below=0.38cm of d2] (d3) {Địa chỉ IP, cổng giao vận UDP/TCP, ánh xạ phần cứng trên \texttt{Machine}.};
-            \node[item, below=0.38cm of d3] (d4) {\textbf{(4a)} Sao chép dữ liệu thiết kế (ví dụ \texttt{Checkpoint ID} cho giám sát sức khỏe PHM).\\\textbf{(4b)} Trích xuất cấu trúc thành \texttt{Instance Specifier} cho cổng giao tiếp C++.};
+            \node[item, below=0.38cm of d3] (d4) {\textbf{(4a)} Sao chép dữ liệu thiết kế (ví dụ \texttt{Application ID} cho hệ thống ghi nhật ký DLT).\\\textbf{(4b)} Trích xuất cấu trúc thành \texttt{Instance Specifier} cho cổng giao tiếp C++.};
             \node[item, below=0.38cm of d4] (d5) {\texttt{Process} trong Execution Manifest (Deployment) đối ứng trực tiếp với \texttt{Process Design} trong \texttt{AA Internal Behavior} (Design).};
 
             \node[col, left=0.9cm of d1] (h1) {1. Chỉ thuộc Design};
@@ -93,7 +93,7 @@ Từ cấu trúc phân tách này, chuẩn R25-11 bảo đảm thuộc tính \te
 \begin{enumerate}
     \item \textbf{Tầng 1 -- \emph{Function Architecture}:} Mô tả mạng lưới các chức năng cấp phương tiện và các khối chức năng con (\emph{Function Blocks}) hoàn toàn độc lập với công nghệ AUTOSAR và phần cứng.
     \item \textbf{Tầng 2 -- \emph{Abstract Platform Specification}:} Ánh xạ các khối chức năng thành các thành phần trừu tượng (\texttt{abstract SWC}) giao tiếp qua các cổng trừu tượng phân loại theo ngữ nghĩa dữ liệu gồm \emph{Commands} (tương ứng lời gọi Method), \emph{Indications} (tương ứng sự kiện Event) và \emph{Attributes} (tương ứng thuộc tính Field). Tầng này có thể được rút gọn linh hoạt khi hợp đồng dữ liệu đầu vào/ra của hệ thống đã xác định rõ.
-    \item \textbf{Tầng 3 -- \emph{Vehicle Software Architecture}:} Phân bổ từng thành phần phần mềm về đúng nền tảng thực thi gồm \textbf{\texttt{adaptive SWC}} (giao tiếp hướng dịch vụ SOME/IP/DDS), \textbf{\texttt{classic SWC}} (giao tiếp hướng tín hiệu CAN/PDU, kết nối với AP qua bộ chuyển đổi \emph{Signal/Service Translation}) hoặc thực thể ngoại vi \textbf{\texttt{non-AUTOSAR SWC}} (giao tiếp qua biên truyền thông ngoài \emph{external communication}). Để nhiều nhóm kỹ sư phát triển song song, kiến trúc toàn xe được trích xuất thành các góc nhìn độc lập như \emph{AP View}, \emph{AP/CP Mixed View} và \emph{CP VFB View}.
+    \item \textbf{Tầng 3 -- \emph{Vehicle Software Architecture}:} Phân bổ từng thành phần phần mềm về đúng miền thực thi trên kiến trúc cụ thể (Hình~\ref{fig:ch3_three_tier_funnel}), bao gồm \textbf{\texttt{adaptive SWC}} (giao tiếp hướng dịch vụ SOME/IP/DDS), thực thể ngoại vi \textbf{\texttt{non-AUTOSAR SWC}} (giao tiếp qua biên truyền thông ngoài \emph{external communication}), cùng các \texttt{classic SWC} hướng tín hiệu truyền thống trên các kiến trúc xe hỗn hợp. Để nhiều nhóm kỹ sư phát triển song song, kiến trúc toàn xe hỗ trợ trích xuất góc nhìn độc lập theo miền nền tảng như \emph{AP View}.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -188,7 +188,7 @@ Xuyên suốt các công đoạn thiết kế hạ tầng mạng, giao diện d�
 Trên Adaptive Platform, việc đóng gói các thành phần ứng dụng vào đơn vị triển khai cơ sở gọi là \textbf{\texttt{Software\allowbreak Cluster}} là \textbf{bắt buộc} trước khi ánh xạ lên máy đích (\texttt{Machine}) \cite{autosar_ap_methodology}. Để gắn kết các thực thể dịch vụ mạng (\texttt{Provided/\allowbreak Required\allowbreak Service\allowbreak Instance}) tới đúng cổng giao tiếp bên trong tiến trình hệ điều hành, mô hình cụm phần mềm sử dụng khung vỏ trừu tượng \emph{SW Black-Box} (\emph{Black box of contained SW}) thông qua quy trình ánh xạ hai nhịp (Hình~\ref{fig:ch3_blackbox_mapping}):
 \begin{enumerate}
     \item \textbf{Nhịp 1 (\emph{Mapping 1}):} Liên kết các thực thể dịch vụ mạng đã cấu hình thông số giao vận vào các cổng ủy quyền (\emph{delegation ports}) trên đường biên của \emph{SW Black-Box}.
-    \item \textbf{Nhịp 2 (\emph{Mapping 2}):} Ánh xạ các cổng ủy quyền này vào cổng thực tế (\texttt{Port Prototype}) bên trong từng \texttt{Executable}, đồng thời gắn kết trực tiếp với bản đại diện tiến trình \texttt{Process Design} tương ứng.
+    \item \textbf{Nhịp 2 (\emph{Mapping 2}):} Ánh xạ các cổng ủy quyền này vào cổng thực tế (\texttt{Port Proto\allowbreak type}) bên trong từng \texttt{Executable}, đồng thời gắn kết trực tiếp với bản đại diện tiến trình \texttt{Process Design} tương ứng.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -198,27 +198,27 @@ Trên Adaptive Platform, việc đóng gói các thành phần ứng dụng vào
     \label{fig:ch3_blackbox_mapping}
 \end{figure}
 
-Ở bước tích hợp cuối cùng (\emph{Software Cluster Integration}), công cụ tích hợp thực hiện đồng thời bốn tác vụ cốt lõi \cite{autosar_ap_methodology}: (1) sinh mã tuần tự hóa và mã keo \emph{Proxy/Skeleton} để biên dịch thành tệp nhị phân thực thi; (2) tạo \emph{Execution Manifest} gắn kết độc quyền mỗi tiến trình với một \texttt{Function Group} và ánh xạ lên \texttt{Machine} đích; (3) xuất cấu hình cho các cụm chức năng nền tảng (lưu ý riêng hệ điều hành POSIX không có tệp \emph{Execution Manifest} riêng do chính OS là môi trường gốc khởi chạy \texttt{EM}); và (4) hoàn thiện \emph{Service Instance Manifest}. Đối với các hệ thống hỗ trợ cập nhật từ xa (OTA), \texttt{SoftwareCluster} được bọc thêm lớp vỏ hậu cần \texttt{Adaptive Software Package} để triển khai qua phân hệ \texttt{UCM}.
+Ở bước tích hợp cuối cùng (\emph{Software Cluster Integration}), chuỗi công cụ biến đổi các mô tả thiết kế đã ánh xạ qua \emph{SW Black-Box} thành bốn nhóm sản phẩm thực thi phụ thuộc lẫn nhau \cite{autosar_ap_methodology}: (1) sinh mã nguồn \emph{Proxy/Skeleton} từ \emph{Application Design} để liên kết với logic ứng dụng thành tệp thực thi; (2) tạo \emph{Execution Manifest} từ \emph{Process Design} và cấu hình \texttt{Function Group} đã định nghĩa ở Mục~3.1.3; (3) trích xuất cấu hình nền tảng theo \emph{Machine Design} (lưu ý bản thân POSIX OS không có \emph{Execution Manifest} riêng do là môi trường gốc khởi chạy \texttt{EM}); và (4) kết xuất \emph{Service Instance Manifest} từ ánh xạ dịch vụ mạng.
 
-Kết thúc giai đoạn tích hợp, toàn bộ mô hình thiết kế được chuyển hóa thành 4 phân vùng mô tả và cấu hình thực thi độc lập như tổng hợp tại Bảng~\ref{tab:ch3_manifest_partitions} \cite{autosar_ap_exp_design, autosar_ap_methodology}:
+Chuỗi chuyển đổi và quan hệ phụ thuộc giữa bốn phân vùng mô tả của quy trình tích hợp được hệ thống hóa tại Bảng~\ref{tab:ch3_manifest_partitions} \cite{autosar_ap_exp_design, autosar_ap_methodology}:
 
 \begin{table}[H]
     \centering
-    \caption{Phân vùng các mô tả thiết kế và tệp cấu hình \emph{Manifest} trong AUTOSAR AP R25-11 \cite{autosar_ap_exp_design, autosar_ap_methodology}.}
+    \caption{Quan hệ tạo lập và vai trò của các phân vùng tài liệu trong AUTOSAR AP R25-11 \cite{autosar_ap_exp_design, autosar_ap_methodology}.}
     \label{tab:ch3_manifest_partitions}
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
         \rowcolor{gray!15}
-        \textbf{Phân vùng tài liệu}        & \textbf{Giai đoạn sử dụng}                   & \textbf{Vai trò và nội dung cấu hình cốt lõi}                                                                                                                                                                                          \\
+        \textbf{Phân vùng tài liệu}        & \textbf{Nguồn tạo lập \& Giai đoạn}           & \textbf{Sản phẩm đầu ra \& Vai trò tích hợp}                                                                                                                               \\
         \hline
-        \textbf{Application Design}        & Thời điểm thiết kế (\emph{Design-time})      & Đặc tả kiểu dữ liệu C++, \emph{Service Interfaces}, các thành phần phần mềm ứng dụng (SWC), cổng \texttt{RPort}/\texttt{PPort} và bản đại diện \emph{Process Design} độc lập phần cứng.                                                \\
+        \textbf{Application Design}        & Khởi tạo ở pha \emph{Design-time}             & Đặc tả kiểu dữ liệu C++, \emph{Service Interfaces}, các SWC, cổng \texttt{RPort}/\texttt{PPort} và bản đại diện \emph{Process Design} làm đầu vào sinh mã.                 \\
         \hline
-        \textbf{Execution Manifest}        & Tích hợp \& Chạy (\emph{Deployment/\allowbreak Runtime}) & Quy định cách thức \texttt{EM} khởi chạy và giám sát tiến trình ứng dụng: gắn kết độc quyền với một \emph{Function Group}, phụ thuộc khởi động, nhóm tài nguyên và chính sách lập lịch POSIX.                                          \\
+        \textbf{Execution Manifest}        & Sinh từ \emph{Process Design} (\emph{Deploy}) & Ràng buộc thực thi cho từng tiến trình trên \texttt{EM}: gắn kết \emph{Function Group}, phụ thuộc khởi động và chính sách lập lịch POSIX.                                  \\
         \hline
-        \textbf{Service Instance Manifest} & Tích hợp \& Chạy (\emph{Deployment/\allowbreak Runtime}) & Cấu hình ánh xạ thực thể dịch vụ xuống ngăn xếp giao thức mạng thật (SOME/IP): \texttt{Service ID}, \texttt{Instance ID}, phiên bản, cổng giao vận UDP/TCP và tiêu chí Service Discovery.                                              \\
+        \textbf{Service Instance Manifest} & Ánh xạ từ \emph{Service Interface} (\emph{Deploy}) & Cụ thể hóa thực thể dịch vụ xuống tầng giao vận SOME/IP (\texttt{Service ID}, \texttt{Instance ID}, phiên bản, cổng UDP/TCP và tham số SD).                              \\
         \hline
-        \textbf{Machine Manifest}          & Thiết lập nền tảng (\emph{Machine Setup})    & Đặc tả cấu hình của \texttt{Machine} đích mà không phụ thuộc ứng dụng: địa chỉ IP tĩnh/DHCP, cổng Multicast SD, danh sách \emph{Function Groups}, tài nguyên CPU/RAM và các module nền tảng (\texttt{COM}, \texttt{SM}, \texttt{DLT}). \\
+        \textbf{Machine Manifest}          & Cấu hình ở bước \emph{Machine Setup}          & Thiết lập hạ tầng của \texttt{Machine} độc lập ứng dụng: điểm cuối IPv4, cổng Multicast SD, danh sách \emph{Function Groups} và thông số các module nền tảng (\texttt{EM}, \texttt{CM}, \texttt{SM}, \texttt{DLT}). \\
         \hline
     \end{tabularx}
 \end{table}
