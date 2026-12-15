@@ -131,6 +131,9 @@
 \setlength{\cftsubsubsecindent}{5em} % Indentation for subsubsections
 \setlength{\cftsubsubsecnumwidth}{4em} % Width of the subsubsection number
 
+%------------------------- macros -------------------------%
+\input{contents/Chuong_5/generated_metrics_macros.tex}
+
 %------------------------- body -------------------------%
 \begin{document}
 
@@ -217,9 +220,16 @@
 
 \input{contents/Chuong_6/c6_main.tex}
 
+\section*{Link Github:}
+\href{https://github.com/vinhle275/Carla-Autonomous-MPC}{https://github.com/vinhle275/Carla-Autonomous-MPC}
+
 \nocite{*}
 {\emergencystretch 3em
 \printbibliography[title={Tài liệu tham khảo}]
 }
+
+% \appendix
+% \renewcommand{\appendixname}{Phụ lục}
+% \input{contents/Phu_luc/appendix_testcases.tex}
 
 \end{document}

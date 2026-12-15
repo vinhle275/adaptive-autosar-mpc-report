@@ -1,1 +1,149 @@
-\section{Kịch bản kiểm thử và Xác minh hệ thống}
+\section{Thiết kế kịch bản kiểm thử và xác minh chức năng hệ thống}
+
+\subsection{Bộ 12 kịch bản kiểm thử và thông số đầu vào}
+
+Hệ thống được xác minh theo ba tầng kiểm thử độc lập với tổng cộng 12 kịch bản. Tầng thứ nhất gồm 10 kịch bản giao thông vòng kín (\texttt{TC01}--\texttt{TC10}) trên bản đồ CARLA Simulator, bao quát các tình huống bám đường thẳng, né vật cản lệch làn, dừng trước chướng ngại vật bít hành lang (roadblock), vật cản di động cắt ngang và chạy cùng chiều. Tầng thứ hai là bài thử tiêm lỗi mất kết nối ECU (\texttt{FT-01}: watchdog 200 ms), còn tầng thứ ba là bài thử chịu tải chuyển kịch bản liên tục không khởi động lại PARA (\texttt{ST-01}: chạy nối tiếp bốn lượt \texttt{TC01} $\rightarrow$ \texttt{TC09} $\rightarrow$ \texttt{TC10} $\rightarrow$ \texttt{TC09}). Danh sách và mục tiêu của 10 kịch bản giao thông được tổng hợp tại Bảng~\ref{tab:testcases_desc} (tọa độ Frenet chi tiết của từng vật cản được ghi chú trực tiếp trên các hình quỹ đạo và liệt kê đầy đủ tại Phụ lục~\ref{app:testcases}).
+
+\begin{table}[H]
+\centering
+\caption{Danh sách 10 kịch bản giao thông kiểm thử vòng kín CARLA -- PARA SOME/IP}
+\label{tab:testcases_desc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llcl}
+\toprule
+\textbf{Mã} & \textbf{Tên kịch bản} & \textbf{Vật cản (T/Đ)} & \textbf{Mục tiêu xác minh} \\
+\midrule
+\texttt{TC01} & \texttt{non-blocking-straight} & 3 / 0 & Bám đường thẳng và né vật cản so le đủ khoảng hở \\
+\texttt{TC02} & \texttt{blocking-straight} & 2 / 0 & Phát hiện staggered roadblock ($\Delta s = 20.0\text{ m}$) và dừng an toàn \\
+\texttt{TC03} & \texttt{non-blocking-lateral} & 4 / 0 & Bỏ qua vật cản ngoài hành lang và né vật cản lệch ngang \\
+\texttt{TC04} & \texttt{blocking-lateral} & 1 / 0 & Dừng roadblock khi một vật cản bít hai khe hở ngang \\
+\texttt{TC05} & \texttt{obstacles-clutter-straight} & 4 / 0 & Lách qua chuỗi bốn vật cản tĩnh nối tiếp trên đường thẳng \\
+\texttt{TC06} & \texttt{blocking-lateral} & 2 / 0 & Dừng roadblock trước hai vật cản đứng song song ($\Delta s = 0.0\text{ m}$) \\
+\texttt{TC07} & \texttt{movingObs-crossing} & 0 / 1 & Phanh khẩn tránh vật cản di động cắt ngang (5.0 m/s) \\
+\texttt{TC08} & \texttt{movingObs-on-trajectory} & 0 / 1 & Vượt hoặc tránh vật cản chạy chậm trên quỹ đạo (3.0 m/s) \\
+\texttt{TC09} & \texttt{summary\_tc} & 7 / 1 & Kịch bản đường dài kết hợp 7 vật cản tĩnh và 1 động (3.0 m/s) \\
+\texttt{TC10} & \texttt{autosar-demo} & 8 / 1 & Tuyến tổng hợp dài 370.8 m có 8 tĩnh và 1 động (9.0 m/s) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% Trong quá trình kiểm thử, 10 kịch bản giao thông được chạy tự động tuần tự và cô lập nhật ký cho từng ca; các kịch bản hoàn tất tuyến đường tự động kết thúc sau 2 s giữ phanh tại đích, còn các kịch bản roadblock duy trì trạng thái dừng ổn định đến hết cửa sổ 120 s.
+
+\subsection{Ma trận xác minh tổng hợp}
+
+Bảng~\ref{tab:verification_matrix} đối chiếu trực tiếp điều kiện đầu vào, kết quả kỳ vọng (Expected Result) suy từ mô hình hình học và kết quả thực tế (Actual Output) gồm hành vi, thời gian phản hồi và trạng thái nghiệm thu cho toàn bộ 12 kịch bản. Hồ sơ log chi tiết của từng ca được lưu đầy đủ tại Phụ lục~\ref{app:testcases}.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận xác minh tổng hợp 12 kịch bản kiểm thử}
+\label{tab:verification_matrix}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{adjustbox}{max width=\textwidth}
+\footnotesize
+\begin{tabular}{l >{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}p{6.2cm} c}
+\toprule
+\textbf{Mã} & \textbf{Kết quả kỳ vọng (Expected)} & \textbf{Kết quả thực tế (Actual Output)} & \textbf{Đánh giá} \\
+\midrule
+\texttt{TC01} & Khoảng hở $20.2\text{ m} \ge 17.3\text{ m}$ $\Rightarrow$ lách S-curve phải ($d \approx +2.54\text{ m}$) rồi về đích & Vượt \texttt{S1}--\texttt{S3}, về đích an toàn (\texttt{Max $|e_d| = \TcOneMaxLat\text{ m}$}) & \textbf{Đạt} \\
+\texttt{TC02} & Khoảng hở $15.2\text{ m} < 17.3\text{ m}$ $\Rightarrow$ staggered roadblock, dừng trước \texttt{S1} & Kích hoạt roadblock, dừng hẳn trước \texttt{S1} ($v_{\max} = \TcTwoVmax\text{ m/s}$) & \textbf{Đạt} \\
+\texttt{TC03} & Bỏ qua \texttt{S1}--\texttt{S3}, chỉ né phải qua \texttt{S4} và về đích & Đi thẳng qua \texttt{S1}--\texttt{S3}, né phải \texttt{S4} (\texttt{Max $|e_d| = \TcThreeMaxLat\text{ m}$}) & \textbf{Đạt} \\
+\texttt{TC04} & Hai khe ngang đều $< 1.35\text{ m}$ $\Rightarrow$ dừng roadblock trước \texttt{S1} & Dừng roadblock trước \texttt{S1} (\texttt{Max $|e_d| = \TcFourMaxLat\text{ m}$}) & \textbf{Đạt} \\
+\texttt{TC05} & Giữ làn né phải liên tục qua cụm \texttt{S2}--\texttt{S4}, về đích & Giữ làn né phải êm qua cụm \texttt{S2}--\texttt{S4} (\texttt{Max $|e_d| = \TcFiveMaxLat\text{ m}$}) & \textbf{Đạt} \\
+\texttt{TC06} & Khóa kín hai làn ($\Delta s = 0\text{ m}$) $\Rightarrow$ dừng roadblock trước hàng rào & Dừng an toàn trước hàng rào (\texttt{Max $|e_d| = \TcSixMaxLat\text{ m}$}) & \textbf{Đạt} \\
+\texttt{TC07} & Phanh khẩn Mode 2 trong 1 chu kỳ (50 ms) khi SAT báo va chạm & Kích hoạt Mode 2 (50 chu kỳ, $|j_{\text{cmd}}| = \TcSevenMaxJcmd\text{ m/s}^3$), về đích & \textbf{Đạt} \\
+\texttt{TC08} & Chuyển làn phải vượt \texttt{M1} trong Mode 1 rồi nhập lại quỹ đạo & Vượt êm trong Mode 1 (\texttt{Max $|e_d| = \TcEightMaxLat\text{ m}$}), về đích & \textbf{Đạt} \\
+\texttt{TC09} & Bám tâm qua hai khúc cua, né 7 tĩnh và tránh \texttt{M1} ngược chiều & Về đích êm (\texttt{RMSE $|e_d| = \TcNineRmseLat\text{ m}$}, \texttt{Max $|e_d| = \TcNineMaxLat\text{ m}$}) & \textbf{Đạt} \\
+\texttt{TC10} & Bỏ qua \texttt{S2}, \texttt{S7}; né \texttt{S1}, \texttt{S3}--\texttt{S6}, \texttt{S8}; dừng êm ở đích & Về đích êm (\texttt{RMSE $|e_d| = \TcTenRmseLat\text{ m}$}, $|j_{\text{cmd}}| \le \TcTenMaxJcmd\text{ m/s}^3$) & \textbf{Đạt} \\
+\texttt{FT-01} & Watchdog 200 ms ngắt ga, phanh cực đại và khóa góc lái $\WdSteerDeg^\circ$ & Cockpit báo lỗi ECU; giữ góc lái $\WdSteerDeg^\circ$, dừng hẳn sau \WdStopDur{} s & \textbf{Đạt} \\
+\texttt{ST-01} & Tự reset quỹ đạo/cờ đích qua 4 lượt, $|e_d|_{3\text{s}} \le 0.05\text{ m}$, 0 miss & Hoàn thành 4/4 lượt ($|e_d|_{3\text{s}} \le \StOneMaxLatThreeS\text{ m}$, \StOneDeadlineMiss{}/\StOneTotalCycles{} miss) & \textbf{Đạt} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Phân tích trực quan hành vi điều khiển theo nhóm kịch bản}
+
+Kết quả trực quan được phân tích theo năm nhóm hành vi đại diện (toàn bộ chi tiết log từng kịch bản nằm ở Phụ lục~\ref{app:testcases}). Trước khi đi vào đồ thị quỹ đạo từng nhóm, Hình~\ref{fig:cockpit_states} minh họa bốn trạng thái vận hành cốt lõi quan sát trực tiếp trên giao diện Cockpit thời gian thực.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{pictures/fig_5_0a_cockpit_normal.jpg}
+\caption{Bám đường và né vật cản ($25.6\text{ km/h}$)}
+\label{fig:cockpit_normal}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{pictures/fig_5_0b_cockpit_emerg.jpg}
+\caption{Phanh khẩn / dừng an toàn xe cắt ngang}
+\label{fig:cockpit_emerg}
+\end{subfigure}
+\\[4pt]
+\begin{subfigure}[b]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{pictures/fig_5_0c_cockpit_goal.jpg}
+\caption{Giảm tốc êm khi tiếp cận đích ($5.0\text{ km/h}$, $99\%$)}
+\label{fig:cockpit_goal}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{pictures/fig_5_0d_cockpit_watchdog.jpg}
+\caption{Watchdog fail-safe mất kết nối ECU (\texttt{FT-01})}
+\label{fig:cockpit_watchdog}
+\end{subfigure}
+\caption{Giao diện Cockpit Multi-Camera và thanh trạng thái SOME/IP tại bốn chế độ vận hành}
+\label{fig:cockpit_states}
+\end{figure}
+
+\subsubsection{Nhóm 1: Kiểm chứng ngưỡng lách so le S-curve (\texttt{TC01} và \texttt{TC02})}
+
+Cặp kịch bản \texttt{TC01} và \texttt{TC02} trên tuyến thẳng dài 118.4 m kiểm chứng trực tiếp ngưỡng khoảng hở dọc tối thiểu $s_{\text{req}} = 17.3\text{ m}$ (Hình~\ref{fig:group1_tc01_02}). Ở \texttt{TC01}, hai vật cản \texttt{S1} ($s = 28.5\text{ m}$) và \texttt{S2} ($s = 53.5\text{ m}$) có khoảng cách tâm $\Delta s = 25.0\text{ m}$, cho khoảng hở ròng $20.2\text{ m} \ge 17.3\text{ m}$. Xe mở lái S-curve sang phải đạt \texttt{Max $|e_d| = \TcOneMaxLat\text{ m}$} (sát mục tiêu lý thuyết $+2.54\text{ m}$), hồi về tim đường tránh \texttt{S2}, vượt \texttt{S3} rồi dừng tại đích với sai số đoạn thoáng $\TcOneRmseLat\text{ m}$. Ngược lại, khi khoảng cách tâm ở \texttt{TC02} thu hẹp còn $\Delta s = 20.0\text{ m}$ (khoảng hở ròng $15.2\text{ m} < 17.3\text{ m}$), bộ điều khiển kích hoạt đúng cờ staggered roadblock và phanh dừng an toàn trước \texttt{S1} với $v_{\text{end}} = 0.00\text{ m/s}$ và $v_{\max} = \TcTwoVmax\text{ m/s}$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{pictures/fig_5_1a_group1_tc01_02.png}
+\caption{Quỹ đạo thực tế và vị trí vật cản của Nhóm 1 (\texttt{TC01}--\texttt{TC02})}
+\label{fig:group1_tc01_02}
+\end{figure}
+
+\subsubsection{Nhóm 2: Lọc vật cản ngoài hành lang, né cụm tĩnh và dừng roadblock (\texttt{TC03}--\texttt{TC06})}
+
+Nhóm kịch bản từ \texttt{TC03} đến \texttt{TC06} kiểm chứng bộ lọc vùng ảnh hưởng $|d| \le 1.35\text{ m}$ và khả năng phát hiện bít kín hành lang $[-0.45, +3.90]\text{ m}$ (Hình~\ref{fig:group2_tc03_06}). Tại \texttt{TC03}, ba vật cản \texttt{S1}--\texttt{S3} nằm ngoài vùng ảnh hưởng nên xe bám thẳng tim đường tới khi gặp \texttt{S4} ($d = +1.12\text{ m}$) mới chuyển làn phải vượt qua (\texttt{Max $|e_d| = \TcThreeMaxLat\text{ m}$}). Tại \texttt{TC05}, qua cụm bốn vật cản liên tiếp trên tim đường (\texttt{S2}--\texttt{S4} cách nhau $10$--$15\text{ m}$), thuật toán giữ nguyên làn né bên phải (\texttt{Max $|e_d| = \TcFiveMaxLat\text{ m}$}) thay vì đánh lái chèn lại vào giữa hai xe, rồi mới nhập về tim quỹ đạo về đích. Trong hai kịch bản chặn đường còn lại, \texttt{TC04} đặt một vật cản đơn \texttt{S1} tại $d = +1.51\text{ m}$ làm hẹp cả hai khe hở dưới mức $1.35\text{ m}$, còn \texttt{TC06} đặt hai xe đứng song song khóa cả hai làn tại $s = 51.0\text{ m}$; xe đều dừng an toàn ở cả hai kịch bản với $v_{\text{end}} = 0.00\text{ m/s}$ và độ giật lệnh $|j_{\text{cmd}}| \le 4.52\text{ m/s}^3$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{pictures/fig_5_1b_group2_tc03_06.png}
+\caption{Quỹ đạo thực tế và vị trí vật cản của Nhóm 2 (\texttt{TC03}--\texttt{TC06})}
+\label{fig:group2_tc03_06}
+\end{figure}
+
+\subsubsection{Nhóm 3: Xử lý vật cản di động (\texttt{TC07} và \texttt{TC08})}
+
+Hai kịch bản vật cản động minh họa sự chuyển chế độ giữa Mode 2 và Mode 1 (Hình~\ref{fig:group3_tc07_08}). Tại \texttt{TC07}, xe cắt ngang \texttt{M1} đi vào vùng nguy hiểm SAT phía trước buộc bộ điều khiển chuyển sang Mode 2 trong 50 chu kỳ, bỏ qua slew-rate limiter để áp ngay gia tốc phanh cực đại $-4.1\text{ m/s}^2$ (tạo xung \texttt{Max $|j_{\text{cmd}}| = \TcSevenMaxJcmd\text{ m/s}^3$}), nhường đường cho \texttt{M1} đi qua rồi tăng tốc về đích với \texttt{Max $|e_d| = \TcSevenMaxLat\text{ m}$}. Tại \texttt{TC08}, đối tượng \texttt{M1} (3.0 m/s) di chuyển chậm ngay trên quỹ đạo phía trước; bộ điều khiển mở lái sớm sang làn phải (\texttt{Max $|e_d| = \TcEightMaxLat\text{ m}$}) để vượt qua hoàn toàn trong Mode 1 (\texttt{Max $|j_{\text{cmd}}| = \TcEightMaxJcmd\text{ m/s}^3$}) mà không cần kích hoạt phanh khẩn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{pictures/fig_5_1c_group3_tc07_08.png}
+\caption{Quỹ đạo và hành trình vật cản di động của Nhóm 3 (\texttt{TC07}--\texttt{TC08})}
+\label{fig:group3_tc07_08}
+\end{figure}
+
+\subsubsection{Nhóm 4: Kịch bản tổng hợp đường dài OpenDRIVE (\texttt{TC09} và \texttt{TC10})}
+
+Hai tuyến đường cong dài đánh giá độ ổn định trên mặt đường có hành lang biến thiên theo bản đồ OpenDRIVE (Hình~\ref{fig:group4_tc09_10}). Trên tuyến \texttt{TC09} (302.8 m), xe bám tâm đường qua hai khúc cua, né lần lượt 7 vật cản tĩnh (\texttt{RMSE $|e_d| = \TcNineRmseLat\text{ m}$}, \texttt{Max $|e_d| = \TcNineMaxLat\text{ m}$}) và đi qua vùng lân cận xe động ngược chiều \texttt{M1} an toàn. Trên tuyến dài nhất \texttt{TC10} (370.8 m), xe bám quỹ đạo tại các đoạn thoáng với \texttt{RMSE $|e_d| = \TcTenRmseLat\text{ m}$}, bỏ qua hai vật cản nằm ngoài hành lang (\texttt{S2}, \texttt{S7}), né phải tuần tự \texttt{S1}, \texttt{S3}--\texttt{S6}, \texttt{S8} và tránh xe động \texttt{M1} (9.0 m/s) để hãm dừng êm ở đích (\texttt{Max $|j_{\text{cmd}}| = \TcTenMaxJcmd\text{ m/s}^3$}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{pictures/fig_5_1d_group4_tc09_10.png}
+\caption{So sánh quỹ đạo tham chiếu và thực tế của Nhóm 4 (\texttt{TC09}--\texttt{TC10})}
+\label{fig:group4_tc09_10}
+\end{figure}
+
+\subsubsection{Nhóm 5: Tiêm lỗi mất kết nối ECU (\texttt{FT-01}) và chịu tải chuyển tuyến (\texttt{ST-01})}
+
+Hình~\ref{fig:cockpit_states}d ghi lại giao diện Cockpit ngay sau khi tiến trình \texttt{MpcControllerAppType} bị ngắt đột ngột tại $t = \WdTriggerTime\text{ s}$ trong bài thử \texttt{FT-01} ($v = \WdSpeedKmh\text{ km/h}$, góc lái $\WdSteerDeg^\circ$). Sau đúng ngưỡng timeout 200 ms không nhận bản tin từ dịch vụ \texttt{4097}, cầu nối kích hoạt cờ cảnh báo \texttt{WATCHDOG FAIL-SAFE: MẤT KẾT NỐI ECU}, ngắt ga, phanh cực đại và giữ nguyên góc lái $\WdSteerDeg^\circ$ để xe dừng hoàn toàn sau \WdStopDur{} s. Đối với bài thử \texttt{ST-01}, khi chuyển tiếp liên tục bốn kịch bản khác nhau mà không khởi động lại container \texttt{para\_mpc\_ce}, hệ thống đều tự động đồng bộ quỹ đạo mới ngay từ những giây đầu với sai số ngang cực đại trong 3 s đầu chỉ \StOneMaxLatThreeS{} m và không ghi nhận bất kỳ chu kỳ trễ hạn nào.
