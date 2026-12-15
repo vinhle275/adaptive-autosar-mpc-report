@@ -1,0 +1,247 @@
+\section{Kiến trúc nền tảng AUTOSAR Adaptive Platform (R25-11)}
+
+Sự phát triển của các hệ thống hỗ trợ lái nâng cao (ADAS) và xe tự hành đặt ra yêu cầu xử lý đồng thời lượng dữ liệu lớn từ nhiều cảm biến, thực thi các thuật toán tối ưu hóa theo thời gian thực và hỗ trợ cập nhật phần mềm linh hoạt qua mạng. Kiến trúc truyền thống \emph{Classic AUTOSAR} -- vốn dựa trên liên kết tĩnh mã nguồn ngôn ngữ C, giao tiếp hướng tín hiệu (CAN/LIN) và hệ điều hành thời gian thực OSEK -- không còn đáp ứng được các tác vụ tính toán hiệu năng cao. Để giải quyết bài toán này, tổ chức AUTOSAR đã ban hành chuẩn \textbf{AUTOSAR Adaptive Platform} (phiên bản R25-11), xây dựng trên nền tảng hệ điều hành chuẩn \texttt{POSIX} và ngôn ngữ lập trình \texttt{C++} hiện đại \cite{autosar_ap_exp_arch, autosar_ap_exp_design}.
+
+\subsection{Góc nhìn Logic (\emph{Logical View}) và Môi trường thực thi ARA}
+
+Khác với Classic Platform (nơi toàn bộ phần mềm được biên dịch thành một ảnh nhị phân duy nhất trên vi điều khiển), các ứng dụng trên Adaptive Platform (\emph{Adaptive Applications} -- AA) thực thi dưới dạng các tiến trình hệ điều hành (\emph{OS Processes}) độc lập, có thể khởi chạy, phân bổ tài nguyên và dừng động trong suốt vòng đời vận hành của phương tiện \cite{autosar_ap_exp_arch}. Bảng~\ref{tab:ch3_classic_vs_adaptive} đối chiếu các đặc trưng kỹ thuật cốt lõi giữa hai nền tảng:
+
+\begin{table}[H]
+    \centering
+    \caption{So sánh kiến trúc giữa AUTOSAR Classic Platform và Adaptive Platform \cite{autosar_ap_exp_arch, autosar_ap_exp_design}.}
+    \label{tab:ch3_classic_vs_adaptive}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \rowcolor{gray!15}
+        \textbf{Tiêu chí kỹ thuật}    & \textbf{AUTOSAR Classic Platform}                                   & \textbf{AUTOSAR Adaptive Platform}                                                                                 \\
+        \hline
+        \textbf{Phần cứng mục tiêu}   & Vi điều khiển nhúng tài nguyên hạn chế (MCU, kiến trúc Cortex-R/M). & Bộ xử lý hiệu năng cao (HPC, SoC đa nhân Cortex-A, x86\_64).                                                       \\
+        \hline
+        \textbf{Hệ điều hành}         & OSEK / AUTOSAR OS (lập lịch tĩnh, không bảo vệ bộ nhớ ảo đầy đủ).   & Hệ điều hành chuẩn POSIX PSE51 (ví dụ Linux), hỗ trợ đa tiến trình và không gian địa chỉ ảo độc lập.               \\
+        \hline
+        \textbf{Ngôn ngữ lập trình}   & Ngôn ngữ C (chuẩn C90/C99).                                         & Ngôn ngữ C++ hiện đại (C++14/17/20) kèm thư viện chuẩn STL.                                                        \\
+        \hline
+        \textbf{Mô hình truyền thông} & Hướng tín hiệu (\emph{Signal-based}): CAN, LIN, FlexRay.            & Hướng dịch vụ (\emph{Service-Oriented}): SOME/IP, DDS, zero-copy IPC.                                              \\
+        \hline
+        \textbf{Cấu hình \& Cập nhật} & Liên kết tĩnh lúc biên dịch; cập nhật toàn bộ firmware ECU.         & Cấu hình động lúc khởi chạy qua tệp \emph{Manifest}; cập nhật từng cụm phần mềm (\emph{Software Cluster}) qua OTA. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \textbf{ARA} (\emph{AUTOSAR Runtime for Adaptive Applications}), đóng vai trò lớp trung gian (\emph{Middleware}) cung cấp các giao diện lập trình chuẩn hóa cho ứng dụng người dùng. Bản thân các ứng dụng không được phép truy cập trực tiếp xuống phần cứng hay các giao diện socket thô của hệ điều hành mà bắt buộc phải thông qua ARA. Như minh họa tại Hình~\ref{fig:ch3_ara_architecture}, kiến trúc ARA được tổ chức thành 4 nhóm cụm chức năng (\emph{Functional Clusters} -- FC) chính \cite{autosar_ap_exp_design}:
+
+\begin{itemize}
+    \item \emergencystretch 2.5em \textbf{Nhóm nền tảng (\emph{Adaptive Platform Foundation FCs}):} Cung cấp các chức năng cơ bản nhất của nền tảng thông qua thư viện API C++, bao gồm: \emph{Communication Management} (\texttt{ara::com}), \emph{Execution Management} (\texttt{ara::exec}), \emph{Diagnostic Management} (\texttt{ara::diag}), \emph{Intrusion Detection System Manager} (\texttt{ara::idsm}), \emph{Network Management} (\texttt{ara::nm}), \emph{Persistency} (\texttt{ara::per}), \emph{Time Synchronization} (\texttt{ara::tsync}), \emph{Cryptography} (\texttt{ara::crypto}), \emph{Raw Data Stream} (\texttt{ara::rds}), \emph{Platform Health Management} (\texttt{ara::phm}), \emph{Diagnostic Log and Trace} (\texttt{ara::log}), \emph{Safe Hardware Acceleration} (\texttt{ara::shwa}), \emph{Firewall} (\texttt{ara::fw}) và \emph{Core} (\texttt{ara::core}).
+    \item \textbf{Nhóm dịch vụ nền tảng (\emph{Adaptive Platform Service FCs}):} Cung cấp các dịch vụ tiêu chuẩn cấp nền tảng cho toàn bộ nút tính toán, tiêu biểu gồm Quản lý trạng thái (\emph{State Management} -- \texttt{ara::sm}) và Quản lý cập nhật và cấu hình (\emph{Update and Configuration Management} -- \texttt{ara::ucm}).
+    \item \textbf{Nhóm ứng dụng và giao diện chuẩn hóa (\emph{Standardized App/Interface FCs}):} Cung cấp các giao diện hoặc ứng dụng chuẩn hóa chuyên biệt theo miền chức năng, điển hình là giao diện cảm biến (\emph{Sensor Interfaces} -- \texttt{ara::adi::sensoritf}) tuân thủ chuẩn ISO~23150 phục vụ hợp nhất dữ liệu lái tự động.
+    \item \textbf{Nhóm dịch vụ toàn xe (\emph{Vehicle Service FCs}):} Cung cấp các dịch vụ hoạt động ở quy mô toàn phương tiện như Cập nhật toàn xe (\texttt{ara::vucm}), Cổng giao tiếp API ô tô (\emph{Automotive API Gateway} -- \texttt{ara::aag} hỗ trợ chuẩn VISS) và Lưu trữ từ xa (\texttt{ara::rper}). Ngoài ra, bất kỳ ứng dụng người dùng (AA) nào cũng có thể đóng vai trò cung cấp dịch vụ (\emph{Service Provider}) cho các AA khác thông qua ARA.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{pictures/Chapter3-AP/Figure4.1-AP-architecture-logical-view.png}
+    \caption{Góc nhìn logic kiến trúc AUTOSAR Adaptive Platform R25-11 (\emph{AP architecture logical view}) \cite{autosar_ap_exp_design}.}
+    \label{fig:ch3_ara_architecture}
+\end{figure}
+
+Để bảo đảm tính khả chuyển (\emph{portability}) của mã nguồn ứng dụng giữa các hệ điều hành nhúng khác nhau (như Linux, QNX) và duy trì tính độc lập không can thiệp lẫn nhau (\emph{freedom from interference}), chuẩn R25-11 áp đặt hai quy tắc lập trình cốt lõi \cite{autosar_ap_exp_design}:
+\begin{itemize}
+    \item \textbf{Ràng buộc giao diện hệ điều hành \texttt{POSIX PSE51}:} Các ứng dụng người dùng (AA) chỉ được phép sử dụng tập con giao diện \texttt{PSE51} (hồ sơ POSIX đơn tiến trình) kết hợp với thư viện chuẩn \texttt{C++ STL}. Vì \texttt{PSE51} không bao gồm các hàm giao tiếp liên tiến trình (IPC) trực tiếp, phân hệ \texttt{ara::com} trở thành \textbf{kênh giao tiếp tường minh duy nhất} giữa các AA, bảo đảm tính trong suốt về vị trí triển khai (cùng một máy qua IPC hay khác máy qua mạng Ethernet) \cite{autosar_ap_exp_design}.
+    \item \textbf{Thiết kế giao diện không ngoại lệ (\emph{Exception-less API}):} Nhằm đáp ứng các tiêu chuẩn an toàn chức năng (ISO~26262 / ASIL) và kiểm soát thời gian thực xác định, các giao diện API của ARA không sử dụng cơ chế ném ngoại lệ \texttt{try/catch} của C++ mà trả về đối tượng bọc kết quả hoặc mã lỗi thông qua kiểu chuẩn \texttt{ara::core::Result} \cite{autosar_ap_exp_design}.
+\end{itemize}
+
+\subsection{Góc nhìn Vật lý (\emph{Physical View}) và Trừu tượng hóa Phần cứng}
+
+Ở góc nhìn vật lý, kiến trúc Adaptive Platform ánh xạ các thực thể logic xuống hệ điều hành đa tiến trình và phần cứng thực tế theo ba nguyên tắc sau \cite{autosar_ap_exp_design}:
+
+\begin{itemize}
+    \item \textbf{Cô lập đa tiến trình (\emph{Multi-process Isolation}):} Mỗi ứng dụng sau khi biên dịch thành tệp thực thi (\emph{Executable}) sẽ được hệ điều hành cấp phát thành một hoặc nhiều tiến trình (\emph{OS Processes}) độc lập, sở hữu không gian địa chỉ ảo và không gian tên riêng biệt. Nhờ vậy, sự cố bộ nhớ ở một ứng dụng không thể làm sập các tiến trình khác hoặc làm gián đoạn lõi nền tảng.
+    \item \textbf{Hai mô hình hiện thực hóa Functional Cluster:} Các cụm chức năng thuộc nhóm \emph{Foundation} thường được triển khai theo mô hình \textbf{dựa trên thư viện (\emph{Library-based})}, liên kết trực tiếp vào không gian tiến trình ứng dụng để đạt độ trễ gọi hàm thấp nhất. Ngược lại, các cụm chức năng thuộc nhóm \emph{Platform Services} (như State Management, UCM) thường vận hành dưới dạng các tiến trình nền độc lập theo mô hình \textbf{dựa trên dịch vụ (\emph{Service-based})} và giao tiếp qua Proxy của \texttt{ara::com}.
+    \item \textbf{Trừu tượng hóa phần cứng qua khái niệm \emph{Machine}:} Phần cứng đích được mô hình hóa thành thực thể logic gọi là \textbf{\texttt{Machine}}, có thể là vi xử lý vật lý (như kiến trúc ARM64), máy ảo (VM) hoặc vùng chứa ảo hóa mức hệ điều hành (Docker Container). Trên mỗi \texttt{Machine} vận hành duy nhất một thực thể (\emph{instance}) của nền tảng Adaptive AUTOSAR \cite{autosar_ap_exp_design}.
+\end{itemize}
+
+\subsection{Quản lý thực thi (\texttt{ara::exec}) và Điều phối trạng thái (\texttt{ara::sm})}
+
+Trong kiến trúc AUTOSAR Adaptive Platform R25-11, việc quản trị vòng đời phần mềm và trạng thái vận hành toàn cục của máy tính hiệu năng cao (\texttt{Machine}) được phân tách thành hai cụm chức năng có thẩm quyền bổ trợ lẫn nhau: \textbf{State Management (\texttt{SM})} đóng vai trò bộ phận ra quyết định (\emph{Decision Maker}) và \textbf{Execution Management (\texttt{EM})} đóng vai trò cơ chế thực thi cưỡng chế mức hệ điều hành (\emph{Enforcer}) \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.
+
+\subsubsection{Phân định thực thể thực thi và Ranh giới trách nhiệm giữa \texttt{EM} và POSIX OS}
+
+Để ánh xạ chính xác từ mô hình thiết kế sang không gian bộ nhớ thời gian chạy, đặc tả R25-11 phân biệt ba cấp độ thực thể độc lập \cite{autosar_ap_sws_em}: \textbf{Adaptive Application (AA)} là khái niệm logic đại diện cho một chức năng hệ thống; \textbf{Executable} là tệp nhị phân biên dịch từ mã nguồn C++ có duy nhất một điểm nhập \texttt{main()}; và \textbf{Modelled Process} là một thể hiện cấu hình của \texttt{Executable} được \texttt{EM} hiện thực hóa thành tiến trình hệ điều hành (\emph{OS Process}) trên nền POSIX.
+
+Trong quá trình vận hành, ranh giới trách nhiệm giữa \texttt{EM} và nhân hệ điều hành POSIX được xác lập theo ba nguyên tắc cốt lõi \cite{autosar_ap_sws_em}:
+\begin{itemize}
+    \item \textbf{Thiết lập môi trường tiền thực thi của \texttt{EM}:} \texttt{EM} không trực tiếp thực hiện điều phối lát cắt thời gian CPU hay chuyển đổi ngữ cảnh lúc chạy (nhiệm vụ này thuộc về nhân POSIX OS). Thay vào đó, \texttt{EM} đọc cấu hình từ \emph{Machine Manifest} và \emph{Execution Manifest} -- đã được tiền xử lý thành dạng \emph{Processed Manifests} nhằm loại bỏ độ trễ phân tích cú pháp XML lúc khởi động -- để thiết lập trước môi trường cho nhân hệ điều hành gồm chính sách lập lịch (\texttt{SCHED\_OTHER}, \texttt{SCHED\_FIFO}, \texttt{SCHED\_RR}), độ ưu tiên thời gian thực, gán nhân xử lý (\emph{Core Affinity}), đối số dòng lệnh và biến môi trường \cite{autosar_ap_sws_em}.
+    \item \emergencystretch 2.5em \textbf{Cô lập tiến trình và mô hình đa luồng nội bộ:} Nhằm bảo đảm tính tiền định theo tiêu chuẩn an toàn chức năng ISO~26262, thuộc tính \texttt{permissionToCreateChildProcess} mặc định mang giá trị \texttt{false}, ngăn chặn tiến trình ứng dụng gọi các lời gọi hệ thống tạo tiến trình con (\texttt{fork()}, \texttt{clone()}) nằm ngoài tầm kiểm soát của \texttt{EM} \cite{autosar_ap_sws_em}. Tuy nhiên, bên trong một tiến trình duy nhất, ứng dụng hoàn toàn có thể khởi tạo nhiều luồng xử lý song song (\texttt{std::thread} hoặc \texttt{pthread}) dùng chung không gian địa chỉ ảo để tách biệt luồng giao tiếp I/O và luồng tính toán thuật toán mà vẫn nằm trọn trong giới hạn tài nguyên do \texttt{EM} giám sát.
+    \item \textbf{Cơ chế xử lý lỗi phi ngoại lệ:} Toàn bộ giao diện API của \texttt{ara::exec} đều trả về kết quả thông qua kiểu chuẩn \texttt{ara::core::Result} thay vì ném ngoại lệ C++, loại bỏ độ trễ bất định của quá trình thu hồi ngăn xếp (\emph{stack unwinding}) \cite{autosar_ap_sws_em}.
+\end{itemize}
+
+\subsubsection{Quy trình khởi động nền tảng và Bàn giao điều phối trạng thái}
+
+Trạng thái vận hành của toàn cỗ máy (\emph{Machine State}) được quản lý thông qua nhóm chức năng đặc quyền mang tên cố định là \texttt{MachineFG} \cite{autosar_ap_sws_em}. Sơ đồ tuần tự trên Hình~\ref{fig:ch3_startup_sequence} mô tả chuỗi tương tác thời gian thực giữa hệ điều hành, \texttt{EM} và \texttt{SM} từ thời điểm cấp nguồn đến khi hệ thống bước vào trạng thái hoạt động đầu tiên (\texttt{StateXYZ}) \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{pictures/AUTOSAR_Spec/Figure_7_7_StartupSequence.png}
+    \caption{Chuỗi khởi động hệ thống từ trạng thái \texttt{Startup} đến trạng thái vận hành đầu tiên \texttt{StateXYZ} \cite{autosar_ap_sws_em}.}
+    \label{fig:ch3_startup_sequence}
+\end{figure}
+
+Chu trình khởi động và bàn giao quyền lực diễn ra qua ba pha tuần tự \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
+\begin{enumerate}
+    \item \textbf{Pha 1 -- Tự kích hoạt \texttt{EM} và khởi chạy \texttt{State Management}:} Sau khi nhân POSIX hoàn tất khởi động, tiến trình khởi thủy của hệ điều hành kích hoạt hàm \texttt{main()} của \texttt{EM}. Theo đặc tả Execution Management \cite{autosar_ap_sws_em}, \texttt{EM} tự động phát lệnh chuyển \texttt{MachineFG} từ trạng thái mặc định \texttt{Off} sang \texttt{Startup} mà không cần bất kỳ yêu cầu nào từ bên ngoài, đồng thời nạp tiến trình \texttt{SM} (\texttt{CreateProcess(SM)}) cùng các dịch vụ nền tảng cơ sở. Sau khi khởi tạo xong dữ liệu nội bộ, \texttt{SM} gọi \texttt{ReportExecutionState(kRunning)} và nhận phản hồi đồng bộ qua kiểu \texttt{ara::core::Result<void>}.
+    \item \textbf{Pha 2 -- Xác nhận hoàn tất \texttt{Startup} và bàn giao quyền điều phối:} Vì các dịch vụ nền tảng khác thuộc pha \texttt{Startup} (như \texttt{CM}, \texttt{DLT}) có thể vẫn đang trong quá trình nạp, \texttt{SM} gọi phương thức bất đồng bộ \texttt{GetInitialMachineStateTransitionResult()} trả về đối tượng \texttt{ara::core::Future<void>}. Khi tất cả tiến trình thuộc pha \texttt{Startup} điểm danh \texttt{kRunning} thành công, \texttt{EM} hoàn tất lời hứa bất đồng bộ (\texttt{<<future invocation>>}) và chính thức bàn giao toàn bộ quyền điều khiển trạng thái hệ thống cho \texttt{SM} \cite{autosar_ap_sws_em}.
+    \item \textbf{Pha 3 -- Chuyển sang trạng thái vận hành đầu tiên (\texttt{StateXYZ}):} Kể từ thời điểm bàn giao, \texttt{EM} từ bỏ quyền tự ý thay đổi trạng thái. \texttt{SM} nắm toàn quyền điều phối và gọi lệnh \texttt{SetState(FunctionGroupState \&stateXYZ)} để yêu cầu \texttt{EM} nạp các ứng dụng thuộc trạng thái vận hành đích (ví dụ \texttt{Running} hoặc \texttt{Verify}). Để ngăn ngừa tình trạng cỗ máy bị khóa chết vĩnh viễn do mất thực thể điều phối, chuẩn AUTOSAR AP bắt buộc tiến trình \texttt{SM} phải được cấu hình chạy trong \textbf{tất cả} các trạng thái của \texttt{MachineFG} \cite{autosar_ap_sws_sm}, đồng thời nghiêm cấm chuyển \texttt{MachineFG} quay ngược về trạng thái \texttt{Off} sau khi hệ thống đã khởi động \cite{autosar_ap_sws_em}.
+\end{enumerate}
+
+\subsubsection{Cơ chế đồng bộ tương tác giữa các tầng trạng thái}
+
+Khi hệ thống vận hành, một yêu cầu chuyển chế độ từ \texttt{SM} được phân rã và đồng bộ xuyên suốt ba máy trạng thái độc lập nằm ở các tầng kiến trúc khác nhau: \textbf{Function Group State} (trạng thái vĩ mô của nhóm chức năng), \textbf{Process State} (máy trạng thái 5 nấc do \texttt{EM} daemon giám sát: \texttt{Idle}, \texttt{Starting}, \texttt{Running}, \texttt{Terminating}, \texttt{Terminated}), và \textbf{Execution State} (máy trạng thái 3 nấc bên trong mã nguồn ứng dụng qua \texttt{ara::exec::ExecutionState}: \texttt{Initializing}, \texttt{Running}, \texttt{Terminating}). Cơ chế phối hợp này được minh họa tại Hình~\ref{fig:ch3_state_interaction} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{pictures/AUTOSAR_Spec/Figure_7_12_InteractionBetweenStates.png}
+    \caption{Cơ chế tương tác và đồng bộ giữa các tầng trạng thái trong Adaptive AUTOSAR \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.}
+    \label{fig:ch3_state_interaction}
+\end{figure}
+
+Dựa trên luồng lệnh cưỡng chế từ trên xuống (\emph{Trigger}, nét liền) và luồng báo cáo xác nhận từ dưới lên (\emph{Confirm}, nét đứt) trong Hình~\ref{fig:ch3_state_interaction}, vòng đời của một tiến trình ứng dụng diễn ra qua hai chu trình chuẩn \cite{autosar_ap_sws_em}:
+\begin{itemize}
+    \item \textbf{Chu trình khởi chạy tiến trình (\texttt{FG1:State1} $\rightarrow$ \texttt{FG1:State2}):} Khi \texttt{SM} đánh giá các sự kiện đầu vào qua \texttt{ara::com} và gọi \texttt{SetState(State2)}, \texttt{EM} kích hoạt sự kiện \texttt{Execute} chuyển \emph{Process State} từ \texttt{Idle} sang \texttt{Starting}, đồng thời gọi hệ điều hành thực thi \texttt{Start()} để cấp phát tài nguyên và nạp mã máy vào RAM. Tiến trình bước vào trạng thái nội bộ \texttt{Initializing} để khởi tạo cấu trúc dữ liệu; sau khi hoàn tất, tiến trình chuyển sang \texttt{Running} và gọi \texttt{ReportExecutionState(Running)} thông qua thể hiện đơn thể (\emph{Singleton}) duy nhất của lớp \texttt{ara::exec::ExecutionClient} \cite{autosar_ap_sws_em}. Theo khuyến nghị trong tài liệu đặc tả \cite{autosar_ap_sws_em}, lời gọi điểm danh này phải thực hiện \textbf{trước} khi hoàn tất thủ tục khám phá dịch vụ mạng (\emph{Service Discovery}) để độ trễ mạng bất định không làm nghẽn tiến trình khởi động. Nhận được xác nhận, \texttt{EM} kích hoạt \texttt{Schedule} đưa tiến trình sang \texttt{Running}, xác lập trạng thái \texttt{FG1:State2} và trả về \texttt{return (success)} cho \texttt{SM}.
+    \item \textbf{Chu trình thu hồi tiến trình (\texttt{FG1:State2} $\rightarrow$ \texttt{FG1:State3}):} Khi chuyển sang \texttt{State3} không còn bao gồm tiến trình này, \texttt{EM} kích hoạt \texttt{Terminate} (\texttt{Running} $\rightarrow$ \texttt{Terminating}) và phát tín hiệu chuẩn POSIX \texttt{SIGTERM}. Thư viện \texttt{ExecutionClient} đón bắt tín hiệu này trên một luồng nền riêng biệt tách khỏi ngữ cảnh ngắt tín hiệu \cite{autosar_ap_sws_em}, giúp ứng dụng chuyển sang \texttt{Terminating}, đóng kết nối \texttt{ara::com}, giải phóng bộ nhớ an toàn và thoát với mã \texttt{EXIT\_SUCCESS}. Khi hệ điều hành xác nhận \texttt{process terminated}, \texttt{EM} thu hồi hoàn toàn tài nguyên (\texttt{Terminated}) và phản hồi \texttt{return (success)} về cho \texttt{SM}.
+\end{itemize}
+
+\subsubsection{Quy tắc nhóm chức năng và Xử lý sự cố chuyển trạng thái}
+
+Để bảo đảm tính nhất quán và an toàn chức năng trong suốt quá trình điều phối đa tiến trình, đặc tả R25-11 áp đặt các ràng buộc cấu trúc sau \cite{autosar_ap_sws_em}:
+\begin{itemize}
+    \item \emergencystretch 2.5em \textbf{Ràng buộc gán độc quyền và Phụ thuộc thực thi:} Theo đặc tả Execution Management \cite{autosar_ap_sws_em}, mỗi \emph{Modelled Process} chỉ được phép gắn kết với \textbf{duy nhất một} \emph{Function Group} để triệt tiêu xung đột điều khiển giữa các máy trạng thái; đồng thời trạng thái khởi thủy \texttt{Off} của mọi nhóm chức năng tuyệt đối không được gán tiến trình nào. Quan hệ phụ thuộc thực thi (\emph{Execution Dependency}) chỉ được phép thiết lập giữa các tiến trình trong cùng một \emph{Function Group} và tuân thủ \textbf{quy tắc đảo ngược thứ tự khi tắt}: tiến trình ứng dụng phụ thuộc phải kết thúc hoàn toàn trước khi \texttt{EM} dừng dịch vụ nền tảng mà nó phụ thuộc \cite{autosar_ap_sws_em}.
+    \item \textbf{Bảo mật truy cập \texttt{StateClient} và Triết lý xử lý sự cố bất đối xứng:} Giao diện \texttt{StateClient} được khóa đặc quyền chỉ dành riêng cho tiến trình thuộc cụm chức năng \texttt{STATE\_MANAGEMENT} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}, ngăn chặn các ứng dụng người dùng tự ý thay đổi trạng thái hệ thống. Khi thực hiện chuyển trạng thái theo thuật toán 3 bước (\texttt{Terminate} tiến trình thừa $\rightarrow$ \texttt{Restart} tiến trình thay đổi cấu hình khởi chạy $\rightarrow$ \texttt{Start} tiến trình mới), \texttt{EM} áp dụng triết lý ưu tiên trạng thái an toàn: nếu tiến trình cũ bị treo quá hạn \texttt{terminationTimeout}, \texttt{EM} sẽ cưỡng chế tiêu diệt bằng \texttt{SIGKILL} và vẫn tiếp tục chuyển sang trạng thái đích; ngược lại, nếu tiến trình mới gặp sự cố hoặc quá hạn \texttt{startupTimeout}, \texttt{EM} hủy bỏ chu trình và đưa nhóm chức năng về trạng thái lỗi \texttt{Undefined} để \texttt{SM} kích hoạt phương án phục hồi.
+\end{itemize}
+
+\subsection{Kiến trúc truyền thông hướng dịch vụ \texttt{ara::com}}
+
+Phân hệ \textbf{Communication Management (\texttt{ara::com})} hiện thực hóa mô hình giao tiếp hướng dịch vụ (\emph{Service-Oriented Architecture} -- SOA), cho phép các ứng dụng khám phá và trao đổi dữ liệu động mà không phụ thuộc vào vị trí vật lý trên mạng \cite{autosar_ap_sws_cm}:
+
+\begin{itemize}
+    \item \textbf{Hợp đồng dịch vụ (\emph{Service Interface}):} Đặc tả trừu tượng cấu trúc dữ liệu và hành vi của một dịch vụ thông qua ba cơ chế giao tiếp chuẩn:
+          \begin{enumerate}
+              \item \emph{Events:} Cơ chế xuất bản/đăng ký (\emph{Publish/Subscribe}) bất đồng bộ hoặc định kỳ một chiều từ bên cung cấp dịch vụ tới các bên đăng ký nhận dữ liệu.
+              \item \emph{Methods:} Cơ chế gọi hàm từ xa (\emph{Remote Procedure Call} -- RPC) hỗ trợ mô hình yêu cầu/phản hồi (\emph{Request/Response}) hoặc gửi lệnh một chiều không chờ phản hồi (\emph{Fire-and-Forget}).
+              \item \emph{Fields:} Thuộc tính trạng thái cho phép đọc (\emph{Getter}), ghi (\emph{Setter}) và tự động phát thông báo khi giá trị thay đổi (\emph{Notifier}).
+          \end{enumerate}
+    \item \textbf{Ánh xạ ngôn ngữ (\emph{Language Binding} -- Proxy/Skeleton):} Từ định nghĩa \emph{Service Interface}, trình sinh mã tạo ra lớp \textbf{\texttt{Skeleton}} cho bên cung cấp dịch vụ (\emph{Service Provider}, gắn với cổng \texttt{PPort}) và lớp \textbf{\texttt{Proxy}} cho bên tiêu thụ dịch vụ (\emph{Service Consumer}, gắn với cổng \texttt{RPort}). Ở phía nhận, ứng dụng có thể truy xuất dữ liệu mới thông qua phương thức \texttt{GetNewSamples()} theo cơ chế thăm dò định kỳ (\emph{Polling}) hoặc kích hoạt hàm xử lý bất đồng bộ (\emph{Event-driven}) thông qua \texttt{SetReceiveHandler()}.
+    \item \textbf{Ánh xạ mạng (\emph{Network Binding}) và định danh \texttt{InstanceSpecifier}:} Lớp ánh xạ mạng chịu trách nhiệm chuyển đổi các đối tượng C++ thành luồng byte trên giao thức truyền tải cụ thể (SOME/IP, DDS hoặc IPC dùng chung bộ nhớ). Trong mã nguồn C++, ứng dụng chỉ tham chiếu tới cổng giao tiếp thông qua chuỗi định danh trừu tượng \texttt{ara::core::InstanceSpecifier}, tách biệt hoàn toàn logic xử lý khỏi địa chỉ IP hay số hiệu cổng UDP trong các tệp \emph{Service Instance Manifest} \cite{autosar_ap_sws_cm}.
+\end{itemize}
+
+\subsection{Giao thức mạng SOME/IP và SOME/IP-SD}
+
+Để hiện thực hóa truyền thông hướng dịch vụ trên mạng Ethernet ô tô, \texttt{ara::com} sử dụng bộ giao thức \textbf{SOME/IP} (\emph{Scalable service-Oriented MiddlewarE over IP}) kết hợp với cơ chế khám phá dịch vụ động \textbf{SOME/IP-SD} (\emph{Service Discovery}) \cite{autosar_prs_someip, autosar_prs_someipsd}.
+
+\subsubsection{Cấu trúc khung tin và quy tắc tuần tự hóa SOME/IP}
+Mỗi thông điệp SOME/IP được đóng gói bên trong phần tải của gói tin UDP hoặc TCP, bắt đầu bằng phần tiêu đề (\emph{Header}) cố định dài \textbf{16 bytes} theo thứ tự byte \emph{Big-Endian} như minh họa tại Hình~\ref{fig:ch3_someip_header}:
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[
+                hdr/.style={align=center, font=\tiny\bfseries},
+                cell/.style={align=center, font=\scriptsize}
+            ]
+            % Bit ruler (y = 0 to -0.6)
+            \filldraw[draw=gray!60, fill=gray!15, thick] (0,0) rectangle (3.5,-0.6);
+            \filldraw[draw=gray!60, fill=gray!15, thick] (3.5,0) rectangle (7,-0.6);
+            \filldraw[draw=gray!60, fill=gray!15, thick] (7,0) rectangle (10.5,-0.6);
+            \filldraw[draw=gray!60, fill=gray!15, thick] (10.5,0) rectangle (14,-0.6);
+            \node[hdr] at (1.75,-0.3) {Bit 0 -- 7 (Byte 0)};
+            \node[hdr] at (5.25,-0.3) {Bit 8 -- 15 (Byte 1)};
+            \node[hdr] at (8.75,-0.3) {Bit 16 -- 23 (Byte 2)};
+            \node[hdr] at (12.25,-0.3) {Bit 24 -- 31 (Byte 3)};
+
+            % Row 1: Message ID (y = -0.6 to -1.65)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-0.6) rectangle (7,-1.65);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (7,-0.6) rectangle (14,-1.65);
+            \node[cell] at (3.5,-1.125) {\textbf{Service ID} (16-bit)};
+            \node[cell] at (10.5,-1.125) {\textbf{Method ID / Event ID} (16-bit)\\{\tiny Bit cao nhất = \texttt{0} (Method) hoặc \texttt{1} (\texttt{0x8000}, Event)}};
+
+            % Row 2: Length (y = -1.65 to -2.55)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-1.65) rectangle (14,-2.55);
+            \node[cell] at (7,-2.1) {\textbf{Length} (32-bit): Tổng số byte tính từ trường \texttt{Client ID} đến hết phần \texttt{Payload} ($8 + N\text{ bytes}$)};
+
+            % Row 3: Request ID (y = -2.55 to -3.45)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-2.55) rectangle (7,-3.45);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (7,-2.55) rectangle (14,-3.45);
+            \node[cell] at (3.5,-3.0) {\textbf{Client ID} (16-bit)};
+            \node[cell] at (10.5,-3.0) {\textbf{Session ID} (16-bit)};
+
+            % Row 4: Versions, Type, Return Code (y = -3.45 to -4.5)
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (0,-3.45) rectangle (3.5,-4.5);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (3.5,-3.45) rectangle (7,-4.5);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (7,-3.45) rectangle (10.5,-4.5);
+            \filldraw[draw=blue!70!black, fill=blue!5, thick] (10.5,-3.45) rectangle (14,-4.5);
+            \node[cell] at (1.75,-3.975) {\textbf{Protocol Ver.}\\(8-bit: \texttt{0x01})};
+            \node[cell] at (5.25,-3.975) {\textbf{Interface Ver.}\\(8-bit: Major)};
+            \node[cell] at (8.75,-3.975) {\textbf{Message Type}\\(8-bit: \texttt{0x02} Notif.)};
+            \node[cell] at (12.25,-3.975) {\textbf{Return Code}\\(8-bit: \texttt{0x00} OK)};
+
+            % Row 5: Payload (y = -4.5 to -5.45)
+            \filldraw[draw=teal!75!black, fill=teal!7, thick] (0,-4.5) rectangle (14,-5.45);
+            \node[cell] at (7,-4.975) {\textbf{Serialized Payload} ($0 \dots N\text{ bytes}$): Dữ liệu tham số được tuần tự hóa chuẩn Big-Endian};
+        \end{tikzpicture}%
+    }
+    \caption{Cấu trúc khung gói tin chuẩn của giao thức SOME/IP (Header 16 bytes + Payload) \cite{autosar_prs_someip}.}
+    \label{fig:ch3_someip_header}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Định danh thông điệp (\emph{Message ID} -- 32 bit):} Gồm \texttt{Service ID} (16 bit) định danh loại dịch vụ và \texttt{Method/Event ID} (16 bit). Trong đó, bit trọng số cao nhất (\emph{MSB}) bằng \texttt{0} biểu thị lời gọi \emph{Method} (\texttt{0x0000--0x7FFF}), còn bằng \texttt{1} biểu thị thông báo \emph{Event/Notification} (\texttt{0x8000--0xFFFE}) \cite{autosar_prs_someip}.
+    \item \textbf{Định danh phiên giao dịch (\emph{Request ID} -- 32 bit):} Kết hợp \texttt{Client ID} (phân biệt các nút gọi dịch vụ) và \texttt{Session ID} (bộ đếm tăng tuần tự giúp phát hiện mất gói hoặc ghép cặp yêu cầu/phản hồi).
+    \item \textbf{Lựa chọn giao thức giao vận (UDP vs. TCP):} Đối với các vòng lặp điều khiển thời gian thực truyền dữ liệu chu kỳ tần số cao, giao thức \textbf{UDP} được ưu tiên nhờ độ trễ thấp và không tốn chi phí thiết lập lại phiên khi rớt gói đơn lẻ; trong khi \textbf{TCP} chỉ sử dụng cho các khối dữ liệu lớn cần đảm bảo toàn vẹn tuyệt đối và phân mảnh tự động ở tầng giao vận.
+\end{itemize}
+
+\subsubsection{Cơ chế khám phá dịch vụ động SOME/IP-SD}
+\textbf{SOME/IP-SD} vận hành trên một dịch vụ dành riêng có \texttt{Service ID = 0xFFFF}, \texttt{Method ID = 0x8100}, sử dụng địa chỉ UDP Multicast chuẩn \texttt{224.244.224.245} và cổng \texttt{30490} \cite{autosar_prs_someipsd}. Mỗi bản tin SD chứa mảng các mục điều khiển (\emph{Entries}) kèm thông tin địa chỉ mạng (\emph{Options} chứa IPv4/IPv6 Endpoint và số hiệu cổng UDP/TCP):
+
+\begin{enumerate}
+    \item \textbf{Quảng bá và Tìm kiếm dịch vụ:} Phía cung cấp (\emph{Provider/Skeleton}) phát bản tin \texttt{OfferService} chứa bộ định danh (\texttt{Service ID}, \texttt{Instance ID}, \texttt{Major/Minor Version}) và thời gian hiệu lực \texttt{TTL} (\emph{Time-To-Live}; giá trị \texttt{0xFFFFFF} biểu thị hiệu lực vô hạn trong suốt phiên chạy). Phía tiêu thụ (\emph{Consumer/Proxy}) có thể chủ động phát bản tin \texttt{FindService} hoặc lắng nghe trực tiếp bản tin \texttt{OfferService}.
+    \item \textbf{Đăng ký nhóm sự kiện (\emph{Eventgroup Subscription}):} Ngay khi tìm thấy thực thể dịch vụ phù hợp, phía Consumer gửi bản tin \texttt{SubscribeEventgroup} qua Unicast tới địa chỉ Endpoint của Provider. Provider xác nhận bằng bản tin \texttt{SubscribeEventgroupAck} và bắt đầu truyền các gói tin dữ liệu \texttt{NOTIFICATION} (\texttt{Message Type = 0x02}) tới cổng UDP của Consumer.
+    \item \textbf{Máy trạng thái định thời 3 pha:} Để tránh hiện tượng nghẽn mạng cục bộ (\emph{broadcast storm}) khi nhiều ECU khởi động đồng thời, cả Server và Client trong SOME/IP-SD đều tuân theo 3 pha định thời: \textbf{Pha chờ khởi tạo (\emph{Initial Wait Phase})} trì hoãn một khoảng ngẫu nhiên trong đoạn $[\text{initial-delay-min}, \text{initial-delay-max}]$; \textbf{Pha lặp lại (\emph{Repetition Phase})} gửi lặp lại bản tin theo chu kỳ nhân đôi dựa trên \texttt{repetition-base} và \texttt{repetition-max}; và \textbf{Pha vận hành chính (\emph{Main Phase})} duy trì quảng bá định kỳ theo tham số \texttt{offer-cyclic}.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.96\textwidth}{!}{%
+        \begin{tikzpicture}[
+            actor/.style={rectangle, draw=blue!75!black, fill=blue!8, rounded corners=4pt, thick, align=center, minimum height=0.85cm, text width=4.0cm, font=\scriptsize\bfseries\color{blue!75!black}},
+            msg/.style={-{Stealth[length=2.2mm]}, thick, color=blue!70!black},
+            sdmsg/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=orange!80!black},
+            evmsg/.style={-{Stealth[length=2.2mm]}, thick, color=teal!75!black},
+            lbl/.style={above, yshift=1pt, align=center, font=\scriptsize}
+            ]
+            % Actors
+            \node[actor] (prov) {Service Provider (Skeleton)\\{\normalfont\tiny Endpoint: \texttt{IP\_A : Port\_A}}};
+            \node[actor, right=7.0cm of prov] (cons) {Service Consumer (Proxy)\\{\normalfont\tiny Endpoint: \texttt{IP\_B : Port\_B}}};
+
+            % Lifelines
+            \draw[thick, gray!60] (prov.south) -- ++(0,-6.2);
+            \draw[thick, gray!60] (cons.south) -- ++(0,-6.2);
+
+            % Phase 1: FindService (Multicast)
+            \draw[sdmsg] ([yshift=-0.95cm]cons.south) -- node[lbl]{\texttt{FindService}\\{\tiny (UDP Multicast \texttt{224.244.224.245:30490})}} ([yshift=-0.95cm]prov.south);
+
+            % Phase 2: OfferService (Multicast)
+            \draw[sdmsg] ([yshift=-2.1cm]prov.south) -- node[lbl]{\texttt{OfferService}\\{\tiny (\texttt{ServiceID}, \texttt{InstanceID}, \texttt{TTL=0xFFFFFF}, \texttt{Option IP\_A:Port\_A})}} ([yshift=-2.1cm]cons.south);
+
+            % Phase 3: SubscribeEventgroup (Unicast)
+            \draw[msg] ([yshift=-3.25cm]cons.south) -- node[lbl]{\texttt{SubscribeEventgroup}\\{\tiny (\texttt{EventgroupID}, \texttt{Option IP\_B:Port\_B})}} ([yshift=-3.25cm]prov.south);
+
+            % Phase 4: SubscribeEventgroupAck (Unicast)
+            \draw[msg] ([yshift=-4.3cm]prov.south) -- node[lbl]{\texttt{SubscribeEventgroupAck}} ([yshift=-4.3cm]cons.south);
+
+            % Phase 5: Event Notification Stream (Unicast)
+            \draw[evmsg] ([yshift=-5.45cm]prov.south) -- node[lbl]{\textbf{\texttt{SOME/IP NOTIFICATION (0x02)}}\\{\tiny Truyền dữ liệu Event định kỳ}} ([yshift=-5.45cm]cons.south);
+        \end{tikzpicture}%
+    }
+    \caption{Biểu đồ tuần tự quá trình khám phá dịch vụ và đăng ký nhận sự kiện qua SOME/IP-SD \cite{autosar_prs_someipsd}.}
+    \label{fig:ch3_someipsd_sequence}
+\end{figure}

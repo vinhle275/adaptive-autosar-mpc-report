@@ -3,7 +3,7 @@
 \subsection{Xác định vấn đề}
 Trong các hệ thống lái tự hành, bài toán điều khiển bám quỹ đạo kết hợp tránh vật cản theo thời gian thực luôn gặp mâu thuẫn giữa độ chính xác điều khiển và chi phí tính toán. Các bộ điều khiển truyền thống như PID hay Pure Pursuit tính toán nhanh nhưng không xử lý được các giới hạn vật lý của xe cũng như bài toán tránh va chạm chủ động. Ngược lại, bộ điều khiển dự báo mô hình phi tuyến giải quyết tốt các ràng buộc này nhưng lại đòi hỏi năng lực tính toán quá lớn, không phù hợp với vi xử lý nhúng trên ô tô.
 
-Bên cạnh đó, kiến trúc phần mềm ô tô truyền thống Classic AUTOSAR với cấu hình tĩnh không còn đáp ứng được các tác vụ hiệu năng cao và trao đổi dữ liệu phức tạp. Vì vậy, đề tài hướng đến việc xây dựng một hệ thống điều khiển hướng dịch vụ trên nền tảng Adaptive AUTOSAR, kết hợp bộ điều khiển MPC tuyến tính hóa lặp bằng C++ để vừa đảm bảo độ chính xác, vừa đạt tốc độ thời gian thực trên phần cứng nhúng kiến trúc ARM.
+Bên cạnh đó, kiến trúc phần mềm ô tô truyền thống Classic AUTOSAR với cấu hình tĩnh không còn đáp ứng được các tác vụ hiệu năng cao và trao đổi dữ liệu phức tạp. Vì vậy, đề tài hướng đến việc xây dựng một hệ thống điều khiển hướng dịch vụ trên nền tảng Adaptive AUTOSAR, kết hợp bộ điều khiển MPC tuyến tính hóa lặp bằng \texttt{C++} để vừa đảm bảo độ chính xác, vừa đạt tốc độ thời gian thực trên phần cứng nhúng kiến trúc ARM.
 
 \subsection{Yêu cầu thời gian thực}
 Hệ thống điều khiển phương tiện tự hành đòi hỏi tính đáp ứng thời gian thực nghiêm ngặt:

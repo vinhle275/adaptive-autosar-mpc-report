@@ -1,0 +1,25 @@
+% Tự động sinh từ generate_report_plots.py
+\begin{table}[H]
+\centering
+\caption{Tổng hợp độ chính xác bám quỹ đạo và độ êm trên 10 kịch bản kiểm thử}
+\label{tab:tracking_10tc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Kịch bản} & \textbf{RMSE $|e_d|$ (no-obs) [m]} & \textbf{Max $|e_d|$ [m]} & \textbf{RMSE $|e_\psi|$ [độ]} & \textbf{$v_{\max}$ [m/s]} & \textbf{Max $|j_{\text{cmd}}|$ [m/s$^3$]} & \textbf{P95 / Max $|j_{\text{phys}}|$ [m/s$^3$]} \\
+\midrule
+\texttt{01-non-blocking-straight} & 0.008 & 2.521 & 5.63 & 6.88 & 4.51 & 5.30 / 114.92 \\
+\texttt{02-blocking-straight} & --- & 2.931 & 6.59 & 4.26 & 4.51 & 1.99 / 126.47 \\
+\texttt{03-non-blocking-lateral} & --- & 3.559 & 7.83 & 7.19 & 4.51 & 6.28 / 114.48 \\
+\texttt{04-blocking-lateral} & 0.000 & 0.000 & 0.02 & 7.20 & 4.52 & 6.09 / 133.52 \\
+\texttt{05-obstacles-clutter-straight} & 0.000 & 2.484 & 4.97 & 7.14 & 4.51 & 6.56 / 114.36 \\
+\texttt{06-blocking-lateral} & 0.000 & 0.000 & 0.02 & 7.20 & 4.52 & 6.06 / 167.55 \\
+\texttt{07-movingObs-crossing} & 0.001 & 0.022 & 0.07 & 7.20 & 106.60 & 14.64 / 156.11 \\
+\texttt{08-movingObs-on-trajectory} & --- & 3.499 & 3.60 & 7.24 & 4.51 & 12.57 / 115.46 \\
+\texttt{09-summary\_tc} & 0.001 & 3.232 & 4.25 & 7.14 & 8.01 & 8.80 / 140.10 \\
+\texttt{10-autosar-demo} & 0.078 & 2.993 & 4.47 & 7.20 & 9.01 & 11.87 / 141.67 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\vspace{2pt}{\footnotesize\textit{Ghi chú: Ký hiệu \texttt{---} biểu thị toàn bộ hành trình có vật cản trong vùng quét (\texttt{obs\_count} $>$ 0), không có mẫu đoạn thoáng; các giá trị \texttt{0.000} ở \texttt{TC04}--\texttt{TC07} là sai số thực tế xấp xỉ 0 khi xe đi thẳng.}}
+\end{table}
