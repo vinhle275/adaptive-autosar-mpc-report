@@ -32,14 +32,22 @@
 \usepackage{listings}
 \usepackage{tcolorbox}
 \usepackage{caption}
-\usepackage{inconsolata}
+% \usepackage{inconsolata} % Disabled: zi4 lacks T5 Vietnamese encoding and falls back to serif cmr
+\renewcommand{\ttdefault}{txtt} % Use TX Typewriter with full T5 Vietnamese support
 \usepackage{listings}
 \usepackage{tocloft} % for customizing TOC
 \usepackage{indentfirst} % Bắt buộc đoạn đầu tiên sau tiêu đề phải thụt đầu dòng
 \usepackage{subcaption}
 \usepackage[backend=biber]{biblatex} % Khai báo gói biblatex
+\DeclareLanguageMapping{vietnamese}{english}
+\DefineBibliographyStrings{vietnamese}{
+  andothers = {và cộng sự},
+  in        = {trong},
+  pages     = {tr\adddot},
+}
 \addbibresource{references.bib} 
 \setlength{\parindent}{1.5em} % Thiết lập độ rộng thụt vào (có thể chỉnh thành 1cm, 2em...)
+\setlength{\emergencystretch}{2.5em} % Cho phép co giãn khoảng trắng nhẹ để tránh tràn lề với các định danh kỹ thuật dài
 
 % for code and result
 \lstset{
@@ -92,7 +100,13 @@
 
 %------------------------- title format settings -------------------------%
 \titleformat{\chapter}[display]
-  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+  {\normalfont\huge\bfseries\raggedright}{\chaptertitlename\ \thechapter}{20pt}{\Huge\raggedright}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\raggedright}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\raggedright}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\raggedright}{\thesubsubsection}{1em}{}
 
 % Multi-layered Blue Border Definition
 \newcommand{\coverpageborder}{
@@ -121,6 +135,7 @@
 \begin{document}
 
 %-------------------- cover --------------------%
+\hypersetup{pageanchor=false}
 \begin{titlepage}
     \centering
 
@@ -162,6 +177,7 @@
     % Date
     \textbf{\large{THÀNH PHỐ HỒ CHÍ MINH, THÁNG 12 NĂM 2026}}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 
 %------------------------- re-apply fancy page style -------------------------%
@@ -202,6 +218,8 @@
 \input{contents/Chuong_6/c6_main.tex}
 
 \nocite{*}
-\printbibliography
+{\emergencystretch 3em
+\printbibliography[title={Tài liệu tham khảo}]
+}
 
 \end{document}
