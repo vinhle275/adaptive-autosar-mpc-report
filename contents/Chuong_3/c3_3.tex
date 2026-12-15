@@ -1,26 +1,32 @@
 \section{MPC và Tuyến tính hóa lặp}
 
 \subsection{Nguyên lý tổng quát của MPC}
-MPC là phương pháp điều khiển tối ưu theo thời gian rời rạc, dựa trên mô hình toán học của đối tượng để dự báo đáp ứng tương lai và tính toán chuỗi tín hiệu điều khiển tối ưu trong một cửa sổ thời gian hữu hạn. Điểm vượt trội của phương pháp này so với các bộ điều khiển kinh điển như PID hay LQR là khả năng xử lý tường minh và đồng thời cả hàm mục tiêu đa tiêu chí lẫn các ràng buộc vật lý trên trạng thái và tín hiệu điều khiển.
+Điều khiển dự báo theo mô hình (MPC) là phương pháp điều khiển tối ưu theo thời gian rời rạc, sử dụng mô hình toán học của đối tượng để dự báo diễn biến tương lai và tìm ra chuỗi tín hiệu điều khiển tối ưu trong một cửa sổ thời gian hữu hạn. Khác với các bộ điều khiển kinh điển như PID hay LQR, MPC cho phép tối ưu hóa đồng thời nhiều mục tiêu (bám quỹ đạo, tiết kiệm năng lượng, độ êm dịu) trong khi vẫn tôn trọng nghiêm ngặt các giới hạn vật lý của hệ thống.
 
-Tại mỗi bước thời gian rời rạc $t$, xuất phát từ trạng thái đo lường hoặc ước lượng hiện tại $X(t)$, bộ điều khiển giải một bài toán tối ưu hóa có ràng buộc trên chân trời dự đoán gồm $N$ bước:
+Tại mỗi thời điểm lấy mẫu thực $t$, xuất phát từ trạng thái đo lường (hoặc ước lượng) hiện tại $X(t)$, bộ điều khiển giải một bài toán tối ưu hóa có ràng buộc trên chân trời dự đoán gồm $N$ bước ($k = 0, 1, \dots, N-1$):
 \begin{equation}
-    \min_{X_{1:N},\, u_{0:N-1}} \; J(X_{0:N}, u_{0:N-1}) = \Phi(X_N) + \sum_{k=0}^{N-1} \ell(X_k, u_k)
+    \min_{X_{1:N},\, U} \; J(X_{0:N}, U) = \underbrace{\Phi(X_N)}_{\text{Chi phí biên}} + \sum_{k=0}^{N-1} \underbrace{\ell(X_k, u_k)}_{\text{Chi phí tức thời}}
     \label{eq:mpc_general_cost}
 \end{equation}
-thỏa mãn các điều kiện:
+thỏa mãn hệ điều kiện ràng buộc:
 \begin{equation}
     \begin{cases}
-        X_0 = X(t) \\
-        X_{k+1} = f_d(X_k, u_k), & k = 0, \dots, N-1 \\
-        X_k \in \mathcal{X}_k,\quad u_k \in \mathcal{U}_k, & k = 0, \dots, N-1
+        X_0 = X(t), & \text{(Điều kiện đầu)} \\[4pt]
+        X_{k+1} = f_d(X_k, u_k), \quad k = 0, \dots, N-1, & \text{(Mô hình động học)} \\[4pt]
+        X_k \in \mathcal{X}_k, \quad k = 1, \dots, N, & \text{(Ràng buộc trạng thái)} \\[4pt]
+        u_k \in \mathcal{U}_k, \quad k = 0, \dots, N-1, & \text{(Ràng buộc điều khiển)}
     \end{cases}
     \label{eq:mpc_general_constraints}
 \end{equation}
-trong đó $\ell(X_k, u_k)$ là chi phí tức thời tại bước $k$, $\Phi(X_N)$ là chi phí biên, $f_d(\cdot)$ là mô hình động học rời rạc, còn $\mathcal{X}_k$ và $\mathcal{U}_k$ lần lượt là tập hợp các ràng buộc khả thi đối với trạng thái và tín hiệu điều khiển.
+trong đó:
+\begin{itemize}
+    \item $U = \{u_0, u_1, \dots, u_{N-1}\}$ là chuỗi tín hiệu điều khiển cần tìm trên toàn chân trời dự đoán, và $X_{1:N} = \{X_1, \dots, X_N\}$ là chuỗi trạng thái tương lai tương ứng sinh ra từ mô hình rời rạc $f_d(\cdot)$.
+    \item $\ell(X_k, u_k)$ là \textit{hàm chi phí tức thời} tại bước dự đoán $k$, dùng để phạt sai lệch bám quỹ đạo và mức độ tiêu tốn hoặc biến thiên mạnh của tín hiệu điều khiển.
+    \item $\Phi(X_N)$ là \textit{hàm chi phí biên} tại bước cuối $N$, giúp định hướng trạng thái cuối chân trời tiến về vùng ổn định dài hạn, tránh hiện tượng điều khiển thiển cận.
+    \item $\mathcal{X}_k$ và $\mathcal{U}_k$ lần lượt là tập hợp các giá trị khả thi của trạng thái (như hành lang an toàn, giới hạn vận tốc) và tín hiệu điều khiển (như giới hạn góc lái, gia tốc của cơ cấu chấp hành).
+\end{itemize}
 
-Bộ điều khiển vận hành theo nguyên lý cửa sổ trượt: dù nghiệm của bài toán~\eqref{eq:mpc_general_cost}--\eqref{eq:mpc_general_constraints} cho ra toàn bộ chuỗi điều khiển tối ưu $U^*$, chỉ phần tử đầu tiên $u_0^*$ được đưa vào tác động lên hệ thống tại thời điểm $t$. Ở bước thời gian tiếp theo $t + T_s$, với $T_s$ là chu kỳ trích mẫu điều khiển vòng ngoài, hệ thống cập nhật trạng thái mới $X(t + T_s)$, dịch chuyển cửa sổ dự đoán về phía trước một bước và lặp lại toàn bộ quá trình tối ưu hóa. Cơ chế phản hồi kín này giúp bộ điều khiển tự động bù trừ sai lệch mô hình và nhiễu ngoài từ môi trường.
-
+Bộ điều khiển vận hành theo nguyên lý \textit{cửa sổ trượt} (receding horizon): mặc dù nghiệm của bài toán~\eqref{eq:mpc_general_cost}--\eqref{eq:mpc_general_constraints} cho ra toàn bộ chuỗi điều khiển tối ưu $U^* = \{u_0^*, u_1^*, \dots, u_{N-1}^*\}$, hệ thống chỉ thực thi duy nhất phần tử đầu tiên $u_0^*$ tại thời điểm $t$. Sang chu kỳ trích mẫu tiếp theo $t + T_s$ (với $T_s$ là chu kỳ trích mẫu điều khiển vòng ngoài), bộ điều khiển cập nhật trạng thái thực tế mới $X(t + T_s)$, tịnh tiến cửa sổ dự đoán thêm một bước và lặp lại toàn bộ quá trình tối ưu hóa. Cơ chế phản hồi vòng kín này giúp hệ thống liên tục hiệu chỉnh sai lệch mô hình và kháng nhiễu từ môi trường.
 \subsection{Tuyến tính hóa lặp}
 Khi mô hình động học $f_d(X_k, u_k)$ mang tính phi tuyến như mô hình chuyển động của phương tiện cơ giới chứa các hàm lượng giác, bài toán~\eqref{eq:mpc_general_cost}--\eqref{eq:mpc_general_constraints} trở thành bài toán quy hoạch phi tuyến. Việc giải trực tiếp bài toán quy hoạch phi tuyến thường không lồi, khó đảm bảo tìm được nghiệm cực tiểu toàn cục và đòi hỏi thời gian tính toán lớn, không phù hợp với các ứng dụng thời gian thực ở tần số điều khiển cao.
 
@@ -37,22 +43,27 @@ trong đó $A_k \in \mathbb{R}^{n_x \times n_x}$ và $B_k \in \mathbb{R}^{n_x \t
     \label{eq:sl_mpc_jacobians}
 \end{equation}
 
-Theo phương pháp tuyến tính hóa lặp chuẩn, tại một chu kỳ lấy mẫu, bài toán con dạng tuyến tính toàn phương có thể được giải lặp lại nhiều lần bằng cách cập nhật $(\bar{X}, \bar{u}) \leftarrow (X^*, U^*)$ sau mỗi vòng lặp cho đến khi sai khác giữa hai lần lặp liên tiếp hội tụ. Tuy nhiên, trong điều khiển thời gian thực, chiến lược lặp thời gian thực RTI~\cite{diehl2005rti} thường được áp dụng: chỉ thực hiện một bước tuyến tính hóa và giải đúng một bài toán quy hoạch toàn phương tại mỗi chu kỳ lấy mẫu $T_s$, sau đó dịch chuyển nghiệm tối ưu thu được sang bước kế tiếp để làm quỹ đạo danh định cho chu kỳ sau. Nhờ tính liên tục theo thời gian của hệ vật lý, quỹ đạo danh định nhanh chóng bám sát nghiệm tối ưu phi tuyến chỉ sau vài chu kỳ điều khiển với chi phí tính toán thấp và ổn định.
+Theo phương pháp tuyến tính hóa lặp chuẩn, tại một chu kỳ lấy mẫu, bài toán con dạng tuyến tính toàn phương có thể được giải lặp lại nhiều lần bằng cách cập nhật $(\bar{X}, \bar{u}) \leftarrow (X^*, U^*)$ sau mỗi vòng lặp cho đến khi sai khác giữa hai lần lặp liên tiếp hội tụ. Tuy nhiên, trong điều khiển thời gian thực, chiến lược lặp thời gian thực RTI thường được áp dụng: chỉ thực hiện một bước tuyến tính hóa và giải đúng một bài toán quy hoạch toàn phương tại mỗi chu kỳ lấy mẫu $T_s$, sau đó dịch chuyển nghiệm tối ưu thu được sang bước kế tiếp để làm quỹ đạo danh định cho chu kỳ sau. Nhờ tính liên tục theo thời gian của hệ vật lý, quỹ đạo danh định nhanh chóng bám sát nghiệm tối ưu phi tuyến chỉ sau vài chu kỳ điều khiển với chi phí tính toán thấp và ổn định.
 
 \subsection{Cô đặc không gian trạng thái}
-Sau khi tuyến tính hóa theo~\eqref{eq:sl_mpc_taylor}, các trạng thái tương lai $X_k$ là hàm tuyến tính của trạng thái đầu $X_0$ và chuỗi điều khiển $U = [u_0^T, u_1^T, \dots, u_{N-1}^T]^T \in \mathbb{R}^{N n_u}$. Để giảm kích thước bài toán tối ưu trước khi đưa vào bộ giải, kỹ thuật cô đặc loại bỏ hoàn toàn các biến trạng thái $X_{1:N}$ bằng phép thế truy hồi:
+Thay vì để bộ giải tối ưu phải xử lý đồng thời cả chuỗi trạng thái $X_{1:N}$ lẫn chuỗi điều khiển $U = [u_0^T, u_1^T, \dots, u_{N-1}^T]^T \in \mathbb{R}^{N n_u}$ thông qua $N$ phương trình ràng buộc động học, kỹ thuật \textit{cô đặc} (condensing) thế trực tiếp mô hình tuyến tính hóa~\eqref{eq:sl_mpc_taylor} từ bước đầu $X_0$ dọc theo toàn bộ chân trời dự đoán. Nhờ đó, mọi trạng thái tương lai $X_k$ đều biểu diễn được dưới dạng hàm affine chỉ phụ thuộc vào $U$:
 \begin{equation}
     X_k(U) = c_k + S_k U, \qquad k = 0, 1, \dots, N
     \label{eq:mpc_condensed_state}
 \end{equation}
-với điều kiện khởi tạo $c_0 = X_0$, $S_0 = 0_{n_x \times N n_u}$ và công thức truy hồi:
+trong đó hai thành phần được tính truy hồi từ điều kiện đầu $c_0 = X_0$ và $S_0 = 0_{n_x \times N n_u}$ theo công thức:
 \begin{equation}
-    c_{k+1} = A_k c_k + d_k, \qquad S_{k+1} = A_k S_k + \tilde{B}_k
+    c_{k+1} = A_k c_k + d_k, \qquad S_{k+1} = A_k S_k + \tilde{B}_k, \qquad k = 0, \dots, N-1
     \label{eq:mpc_condensed_recursion}
 \end{equation}
-trong đó ma trận $\tilde{B}_k \in \mathbb{R}^{n_x \times N n_u}$ đặt khối $B_k$ vào các cột ứng với $u_k$ và bằng $0$ ở các cột còn lại. Khi đó, toàn bộ $N n_x$ ràng buộc đẳng thức động học được khử hoàn toàn, giúp thu gọn số biến quyết định chính của bài toán quy hoạch toàn phương về $N n_u$ biến điều khiển.
+Ý nghĩa của các đại lượng trong~\eqref{eq:mpc_condensed_state}--\eqref{eq:mpc_condensed_recursion} như sau:
+\begin{itemize}
+    \item $c_k \in \mathbb{R}^{n_x}$ là \textit{đáp ứng tự do} của hệ thống tại bước $k$ (trạng thái xe tự trôi đi từ $X_0$ dưới tác động của các số hạng bù $d_0, \dots, d_{k-1}$ khi không có tín hiệu điều khiển, tức $U = 0$).
+    \item $S_k \in \mathbb{R}^{n_x \times N n_u}$ là \textit{ma trận độ nhạy điều khiển}, phản ánh mức độ ảnh hưởng của từng tín hiệu điều khiển trong chuỗi $U$ lên trạng thái $X_k$.
+    \item $\tilde{B}_k \in \mathbb{R}^{n_x \times N n_u}$ là ma trận khối mở rộng dùng để trích xuất đúng tín hiệu $u_k$ từ véc-tơ gộp $U$ (sao cho $\tilde{B}_k U = B_k u_k$), có cấu trúc gồm $N$ khối kích thước $n_x \times n_u$:
+    \begin{equation*}
+        \tilde{B}_k = \big[\underbrace{0, \dots, 0}_{k\text{ khối}},\; B_k,\; \underbrace{0, \dots, 0}_{N-1-k\text{ khối}}\big]
+    \end{equation*}
+\end{itemize}
 
-
-% ==============================================================================
-% SECTION 2: XÂY DỰNG MÔ HÌNH ĐỘNG HỌC PHƯƠNG TIỆN
-% ==============================================================================
+Bằng phép biến đổi này, toàn bộ $N n_x$ biến trạng thái $X_{1:N}$ và $N n_x$ phương trình ràng buộc đẳng thức động học được khử hoàn toàn khỏi bài toán tối ưu. Bài toán quy hoạch toàn phương (QP) chỉ còn lại $N n_u$ biến quyết định chính là chuỗi điều khiển $U$, giúp giảm đáng kể kích thước ma trận và rút ngắn thời gian giải trong thời gian thực.
