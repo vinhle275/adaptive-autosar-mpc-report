@@ -102,33 +102,33 @@ Hình~\ref{fig:ch4_stub_sync_sequence} mô tả trình tự tương tác xuyên 
 
 Đoạn mã cấu trúc dưới đây minh họa cách tổ chức vòng đời \texttt{ara::exec}, ánh xạ \texttt{InstanceSpecifier} và vòng lặp đồng bộ $20\text{ Hz}$ bên trong tiến trình điều khiển:
 
-\begin{lstlisting}[language=C++, caption={Cấu trúc vòng đời \texttt{ara::exec}, ánh xạ \texttt{InstanceSpecifier} và vòng lặp đồng bộ $20\text{ Hz}$ trong \texttt{StubMpcController}.}]
-// 1. Khoi tao ARA Runtime va diem danh trang thai Running voi EM
+\begin{lstlisting}[language=C++, showstringspaces=false, basicstyle=\ttfamily\footnotesize, caption={Cấu trúc vòng đời \texttt{ara::exec}, ánh xạ \texttt{InstanceSpecifier} và vòng lặp đồng bộ $20\text{ Hz}$ trong \texttt{StubMpcController}.}]
+// 1. Initialize ARA Runtime and report kRunning state to EM
 ara::core::Initialize();
 auto& logger = ara::log::CreateLogger("MPCC", "MPC Controller Process");
 ara::exec::ExecutionClient exec_client;
 exec_client.ReportExecutionState(ara::exec::ExecutionState::kRunning);
 
-// 2. Anh xa cong dich vu qua InstanceSpecifier (doc lap dia chi IP/UDP)
+// 2. Bind service ports via InstanceSpecifier (decoupled from IP/UDP)
 ara::core::InstanceSpecifier motion_spec("MpcControllerAppType/AA/RPort_VehicleMotion");
 ara::core::InstanceSpecifier percep_spec("MpcControllerAppType/AA/RPort_Perception");
 ara::core::InstanceSpecifier ctrl_spec("MpcControllerAppType/AA/PPort_VehicleControl");
 
-// 3. Quang ba dich vu dieu khien va tim kiem bat dong bo cac dich vu dau vao
+// 3. Offer control service and start async Service Discovery for inputs
 auto ctrl_skeleton = std::make_unique<VehicleControlServiceSkeleton>(ctrl_spec);
 ctrl_skeleton->OfferService();
 
 auto motion_handle = VehicleStateServiceProxy::StartFindService(
-    [&](auto handles, auto) { /* Subscribe Event 1 & 2, cap nhat bo dem voi std::mutex */ },
+    [&](auto handles, auto) { /* Subscribe Event 1 & 2, cache with std::mutex */ },
     motion_spec);
 auto percep_handle = PerceptionServiceProxy::StartFindService(
-    [&](auto handles, auto) { /* Subscribe Obstacle & Corridor, cap nhat voi std::mutex */ },
+    [&](auto handles, auto) { /* Subscribe Obstacle & Corridor with std::mutex */ },
     percep_spec);
 
-// 4. Vong lap dieu khien thoi gian thuc co dinh 20 Hz (Delta_t = 50 ms)
+// 4. Deterministic 20 Hz real-time control loop (Delta_t = 50 ms)
 while (g_running.load()) {
     auto cycle_start = std::chrono::steady_clock::now();
-    ControlSnapshot snap = CopyThreadSafeSnapshot(); // Giu std::mutex < 10 us
+    ControlSnapshot snap = CopyThreadSafeSnapshot(); // Hold std::mutex < 10 us
     VehicleControlCmd cmd = ComputeConstrainedMpcStep(snap); // Watchdog + QP-MPC + SAT
     ctrl_skeleton->controlCommandEvent.Send(cmd);
     std::this_thread::sleep_until(cycle_start + std::chrono::milliseconds(50));
