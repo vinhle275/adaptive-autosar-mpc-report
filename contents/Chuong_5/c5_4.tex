@@ -21,10 +21,10 @@ Bảng~\ref{tab:st01} trình bày kết quả kiểm thử chịu tải \texttt{
 
 Các giá trị đo được trong Bảng~\ref{tab:st01} chứng minh độ ổn định của bộ điều khiển khi chuyển kịch bản liên tục qua từng chỉ số cụ thể:
 \begin{itemize}
-    \item \textbf{Thời lượng [s] (35.5--92.2 s):} Tổng thời gian hoàn thành trọn vẹn từng tuyến đường khác nhau (\texttt{TC01} $\rightarrow$ \texttt{TC09a} $\rightarrow$ \texttt{TC10} $\rightarrow$ \texttt{TC09b}) trên cùng một phiên \texttt{para\_mpc\_ce}.
+    \item \textbf{Thời lượng [s] (35.5--92.3 s):} Tổng thời gian hoàn thành trọn vẹn từng tuyến đường khác nhau (\texttt{TC01} $\rightarrow$ \texttt{TC09a} $\rightarrow$ \texttt{TC10} $\rightarrow$ \texttt{TC09b}) trên cùng một phiên \texttt{para\_mpc\_ce}.
     \item \textbf{Thời gian khởi hành $t_{\text{move}}$ [s] (2.55--2.60 s):} Độ trễ từ lúc cầu nối phát quỹ đạo mới qua SOME/IP đến khi xe bắt đầu lăn bánh ($v > 0.1\text{ m/s}$), giữ đồng đều trên cả bốn lượt nhờ cơ chế đẩy \texttt{TrajectoryEvent} tức thời.
-    \item \textbf{Max $|e_d|$ trong 3 s đầu [m] (0.0000--0.0003 m):} Sai số bám ngang cực đại ngay sau khi chuyển sang tuyến mới, nhỏ hơn rất nhiều ngưỡng nghiệm thu 0.05 m, chứng tỏ trạng thái bộ giải cũ đã được xóa sạch hoàn toàn.
-    \item \textbf{RMSE $|e_d|$ (no-obs) [m] (0.0020--0.0765 m):} Sai số bám tâm làn trên các đoạn đường thoáng, giữ ổn định và thấp hơn ngưỡng 0.20 m tương đương với các lượt chạy đơn lẻ.
-    \item \textbf{Vận tốc $v_{\max} / v_{\text{end}}$ [m/s] (6.88--7.25 / 0.00 m/s):} Cả bốn lượt đều không xảy ra vọt lố khởi hành ($< 10.0\text{ m/s}$) và hãm dừng chính xác ($v_{\text{end}} = 0.00\text{ m/s}$) trong phạm vi $0.6\text{ m}$ tại đích.
+    \item \textbf{Max $|e_d|$ trong 3 s đầu [m] (0.0001--\StOneMaxLatThreeS{} m):} Sai số bám ngang cực đại ngay sau khi chuyển sang tuyến mới, nhỏ hơn rất nhiều ngưỡng nghiệm thu 0.05 m, chứng tỏ trạng thái bộ giải cũ đã được xóa sạch hoàn toàn.
+    \item \textbf{RMSE $|e_d|$ (no-obs) [m] (0.0012--0.0764 m):} Sai số bám tâm làn trên các đoạn đường thoáng, giữ ổn định và thấp hơn ngưỡng 0.20 m tương đương với các lượt chạy đơn lẻ.
+    \item \textbf{Vận tốc $v_{\max} / v_{\text{end}}$ [m/s] (6.87--7.20 / 0.00 m/s):} Cả bốn lượt đều không xảy ra vọt lố khởi hành ($< 10.0\text{ m/s}$) và hãm dừng chính xác ($v_{\text{end}} = 0.00\text{ m/s}$) trong phạm vi $0.64\text{ m}$ tại đích.
 \end{itemize}
 Trên toàn phiên chạy dài hơn 5 phút với \StOneTotalCycles{} chu kỳ (gồm \StOneQpSamples{} chu kỳ giải QP), hệ thống tiếp tục đạt \StOneDeadlineMiss{} lần trễ hạn ($0.00\%$), chứng minh không tồn tại rò rỉ bộ nhớ hay tích lũy trạng thái lỗi khi vận hành dài hạn trên Adaptive AUTOSAR.

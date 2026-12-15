@@ -12,17 +12,18 @@ Bảng~\ref{tab:goal_vs_result} đối chiếu trực tiếp năm mục tiêu đ
 \centering
 \caption{Đối chiếu mục tiêu đề tài với kết quả đạt được trong Giai đoạn 1}
 \label{tab:goal_vs_result}
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{p{4.3cm}p{6.5cm}p{3.4cm}}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}}
 \toprule
 \textbf{Mục tiêu đề tài} & \textbf{Kết quả đạt được} & \textbf{Mức độ hoàn thành} \\
 \midrule
 Hiện thực thuật toán Linearized QP-MPC bằng C++20 & Chạy trên nền OSQP v1.0.0 liên kết tĩnh, hỗ trợ warm-start và tiền cấp phát bộ nhớ; tệp thực thi nặng 542.8 KB (\texttt{-O3}) & Đạt (Giai đoạn 1) \\
 Tích hợp bám quỹ đạo, tránh va chạm và bảo đảm an toàn & Đạt 12/12 kịch bản (\texttt{TC01}--\texttt{TC10}, \texttt{FT-01}, \texttt{ST-01}); $\text{RMSE}|e_d| \le \MetricClearRmseStaticMax\text{ m}$ đoạn thoáng; dừng roadblock/watchdog an toàn sau \WdStopDur{} s & Đạt trên CARLA Simulator \\
 Xây dựng ứng dụng trên Adaptive AUTOSAR và SOME/IP & Đóng gói \texttt{MpcControllerAppType} trên PopcornSAR PARA R25-11 (\texttt{para\_mpc\_ce}); giao tiếp 20 Hz qua các service ID \texttt{4096}, \texttt{4097}, \texttt{4098} với thời gian trễ cập nhật lệnh \texttt{cmd\_age} $\le \MetricCmdAgeAbsMax\text{ ms}$ & Đạt (Giai đoạn 1, mô hình 1 app phía ECU) \\
-Xác minh ổn định chuyển tuyến và tối ưu khởi hành & Loại bỏ hoàn toàn vọt lố $> 10\text{ m/s}$ ($11.28 \rightarrow \MetricVmaxAbsMax\text{ m/s}$), chuẩn hóa $t_{\text{move}} = \MetricTMoveMin$--$\MetricTMoveMax\text{ s}$ và đạt 4/4 lượt chuyển tuyến \texttt{ST-01} ($|e_d|_{3\text{s}} \le \StOneMaxLatThreeS\text{ m}$) & Đạt (Giai đoạn 1) \\
-Đánh giá thời gian thực và phản hồi (tiền đề cho ARM) & Trên Docker \texttt{x86\_64}: \texttt{solve\_ms} \MetricSolveMeanMin{}--\MetricSolveMeanMax{} ms, \texttt{compute\_ms} $\le \MetricCompAbsMax\text{ ms}$, deadline miss \MetricDeadlineMissPct{} (\MetricTotalCycles{} + \StOneTotalCycles{} chu kỳ), RAM 40.93 MiB & Đạt SIL \texttt{x86\_64}; đo trên ARM64 ở GĐ 2 \\
+Xác minh ổn định chuyển tuyến và tối ưu khởi hành & Loại bỏ hoàn toàn vọt lố $> 10\text{ m/s}$ ($11.28 \rightarrow \MetricVmaxAbsMax\text{ m/s}$), chuẩn hóa $t_{\text{move}} = \MetricTMoveMin\text{ s}$ và đạt 4/4 lượt chuyển tuyến \texttt{ST-01} ($|e_d|_{3\text{s}} \le \StOneMaxLatThreeS\text{ m}$) & Đạt (Giai đoạn 1) \\
+Đánh giá thời gian thực và phản hồi (tiền đề cho ARM) & Trên Docker \texttt{x86\_64}: \texttt{solve\_ms} \MetricSolveMeanMin{}--\MetricSolveMeanMax{} ms, \texttt{compute\_ms} $\le \MetricCompAbsMax\text{ ms}$, deadline miss \MetricDeadlineMissPct{} (\MetricTotalCycles{} + \StOneTotalCycles{} chu kỳ), RAM 24.73 MiB & Đạt SIL \texttt{x86\_64}; đo trên ARM64 ở GĐ 2 \\
 \bottomrule
-\end{tabular}
-\end{adjustbox}
+\end{tabularx}
 \end{table}
