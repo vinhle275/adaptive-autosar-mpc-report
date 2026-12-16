@@ -45,23 +45,32 @@ Tầng bảo vệ cuối cùng nằm tại tiến trình giao tiếp phương ti
 
 Cơ chế phối hợp của bốn tầng an toàn được tóm tắt trong Bảng~\ref{tab:safety_layers} và sơ đồ chuyển đổi trạng thái ở Hình~\ref{fig:safety_fsm}.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Tổng hợp kiến trúc phòng vệ của Hệ thống An toàn bốn tầng.}
     \label{tab:safety_layers}
-    \begin{tabularx}{\textwidth}{lllX}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{
+        l 
+        >{\raggedright\arraybackslash\hsize=0.95\hsize}X 
+        >{\raggedright\arraybackslash\hsize=1.05\hsize}X 
+        >{\raggedright\arraybackslash\hsize=1.0\hsize}X
+    }
         \toprule
-        Tầng bảo vệ & Điều kiện kích hoạt & Hành động can thiệp & Mục tiêu kỹ thuật \\
+        \textbf{Tầng bảo vệ} & \textbf{Điều kiện kích hoạt} & \textbf{Hành động can thiệp} & \textbf{Mục tiêu kỹ thuật} \\
         \midrule
         Tầng 1 (Vùng SAT) & Vật cản di động giao cắt hộp nguy hiểm phía trước & Ngắt ga, phanh tối đa và đưa góc lái về $0$ & Tối đa hóa lực phanh dọc và tránh đánh lái mù sang làn bên \\
+        \addlinespace
         Tầng 2 (Vạch vàng) & Xe áp sát vạch vàng liền và có vận tốc lệch trái & Chặn dưới góc lái đẩy phải hoặc phanh gấp nếu quá sát & Ngăn xe lấn qua vạch liền sang làn ngược chiều \\
+        \addlinespace
         Tầng 3 (Chấp hành) & Khởi hành chậm, vào cua tốc độ cao hoặc dừng hẳn & Hạn chế ga đầu, giới hạn phanh trong cua và giữ phanh tĩnh & Chống trượt bánh, chống khóa bánh khi cua và chống trôi xe \\
+        \addlinespace
         Tầng 4 (Watchdog) & Mất gói lệnh từ tiến trình lõi quá thời gian chờ & Ngắt ga, phanh tối đa và giữ nguyên góc lái cuối cùng & Đưa xe dừng an toàn khi phần mềm lỗi mà không văng đuôi \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
