@@ -3,23 +3,23 @@
 \subsection{Xác định vấn đề}
 Trong các hệ thống lái tự hành, bài toán điều khiển bám quỹ đạo kết hợp tránh vật cản theo thời gian thực luôn gặp mâu thuẫn giữa độ chính xác điều khiển và chi phí tính toán. Các bộ điều khiển truyền thống như PID hay Pure Pursuit tính toán nhanh nhưng không xử lý được các giới hạn vật lý của xe cũng như bài toán tránh va chạm chủ động. Ngược lại, bộ điều khiển dự báo mô hình phi tuyến giải quyết tốt các ràng buộc này nhưng lại đòi hỏi năng lực tính toán quá lớn, không phù hợp với vi xử lý nhúng trên ô tô.
 
-Bên cạnh đó, kiến trúc phần mềm ô tô truyền thống Classic AUTOSAR với cấu hình tĩnh không còn đáp ứng được các tác vụ hiệu năng cao và trao đổi dữ liệu phức tạp. Vì vậy, đề tài hướng đến việc xây dựng một hệ thống điều khiển hướng dịch vụ trên nền tảng Adaptive AUTOSAR, kết hợp bộ điều khiển MPC tuyến tính hóa lặp bằng \texttt{C++} để vừa đảm bảo độ chính xác, vừa đạt tốc độ thời gian thực trên phần cứng nhúng kiến trúc ARM.
+Bên cạnh đó, kiến trúc phần mềm ô tô truyền thống Classic AUTOSAR với cấu hình tĩnh không còn đáp ứng được các tác vụ hiệu năng cao và trao đổi dữ liệu phức tạp. Vì vậy, đề tài hướng đến việc xây dựng một hệ thống điều khiển hướng dịch vụ trên nền tảng Adaptive AUTOSAR, kết hợp bộ điều khiển MPC tuyến tính hóa lặp bằng C++20 để vừa đảm bảo độ chính xác, vừa đạt tốc độ thời gian thực hướng tới phần cứng nhúng kiến trúc ARM.
 
 \subsection{Yêu cầu thời gian thực}
 Hệ thống điều khiển phương tiện tự hành đòi hỏi tính đáp ứng thời gian thực nghiêm ngặt:
 \begin{itemize}
-    \item Chu kỳ điều khiển ổn định: Toàn bộ quá trình từ thu thập trạng thái xe, cập nhật vật cản, giải bài toán tối ưu đến xuất lệnh điều khiển phải hoàn tất trong một chu kỳ trích mẫu cố định từ $20\text{ ms}$ đến $50\text{ ms}$.
+    \item Chu kỳ điều khiển ổn định: Toàn bộ quá trình từ thu thập trạng thái xe, cập nhật vật cản, giải bài toán tối ưu đến xuất lệnh điều khiển phải hoàn tất trong một chu kỳ lấy mẫu cố định (20 Hz, tương ứng 50 ms trong triển khai hiện tại).
     \item Thời gian giải thuật toán thấp: Quá trình tuyến tính hóa lặp và giải quy hoạch toàn phương cần hoàn thành nhanh chóng và ổn định, tránh hiện tượng trễ nhịp ngay cả khi có nhiều vật cản xuất hiện.
-    \item Độ trễ giao tiếp tối thiểu: Việc truyền dữ liệu giữa các tiến trình ứng dụng qua cơ chế \texttt{ara::com} / SOME/IP và bộ nhớ dùng chung phải giảm thiểu chi phí đóng gói dữ liệu để không gây trễ vòng lặp điều khiển.
+    \item Độ trễ giao tiếp tối thiểu: Việc truyền dữ liệu giữa ứng dụng điều khiển và môi trường mô phỏng qua cơ chế \texttt{ara::com} / SOME/IP trên nền UDP phải giảm thiểu chi phí đóng gói dữ liệu để không gây trễ vòng lặp điều khiển.
 \end{itemize}
 
 \subsection{Ràng buộc của hệ thống trên xe}
 Khác với các mô hình thử nghiệm trên máy tính để bàn có tài nguyên dồi dào, các ứng dụng hỗ trợ lái và tự hành trên xe phải vận hành trong điều kiện nhúng khắt khe, bao gồm năng lực xử lý hạn chế, dung lượng bộ nhớ nhỏ và mức tiêu thụ năng lượng thấp. Ngoài ra, phần mềm bắt buộc phải tuân thủ các quy chuẩn phát triển của ngành công nghiệp ô tô để đảm bảo tính mô-đun và khả năng mở rộng.
 
 \subsection{Thách thức kỹ thuật}
-Quá trình thiết kế và triển khai hệ thống đặt ra bốn thách thức kỹ thuật chính:
+Quá trình thiết kế và triển khai hệ thống đặt ra ba thách thức kỹ thuật chính:
 \begin{itemize}
-    \item Cân bằng giữa độ chính xác và tốc độ tính toán: Phương pháp tuyến tính hóa lặp phải giải bài toán tối ưu nhiều lần trong một bước thời gian, do đó cần xác định số vòng lặp hợp lý để vừa hội tụ tốt vừa không vượt quá giới hạn thời gian của CPU ARM.
+    \item Cân bằng giữa độ chính xác và tốc độ tính toán: Phương pháp tuyến tính hóa lặp phải giải bài toán tối ưu trong một bước thời gian cố định, do đó cần xác định số vòng lặp hợp lý để vừa hội tụ tốt vừa giữ đủ quỹ thời gian dự phòng cho phần cứng nhúng kiến trúc ARM.
     \item Đảm bảo tính khả thi khi tránh vật cản: Việc bổ sung ràng buộc tránh va chạm dễ làm bài toán tối ưu rơi vào trạng thái vô nghiệm trong tình huống khẩn cấp, đòi hỏi phải tích hợp biến bù mềm và cơ chế giám sát an toàn dự phòng.
-    \item Thiết kế kiến trúc hướng dịch vụ tối ưu hiệu năng: Việc chia nhỏ hệ thống thành các ứng dụng độc lập giao tiếp qua \texttt{ara::com} / SOME/IP cần được tổ chức hợp lý để vừa đúng chuẩn AUTOSAR, vừa không làm tăng chi phí chuyển đổi ngữ cảnh trên hệ điều hành nhúng.
+    \item Thiết kế kiến trúc hướng dịch vụ tối ưu hiệu năng: Việc tổ chức ứng dụng Adaptive Application giao tiếp qua \texttt{ara::com} / SOME/IP cần được thiết kế hợp lý để vừa đúng chuẩn AUTOSAR, vừa không làm tăng chi phí truyền thông UDP và chuyển đổi ngữ cảnh trên hệ điều hành Linux.
 \end{itemize}

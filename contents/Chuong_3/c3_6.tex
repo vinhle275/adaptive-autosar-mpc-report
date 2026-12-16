@@ -1,4 +1,4 @@
-\section{Bài toán Quy hoạch toàn phương và Bộ giải OSQP}
+\section{Bài toán quy hoạch toàn phương và bộ giải OSQP}
 
 \subsection{Dạng chuẩn bài toán quy hoạch toàn phương mở rộng biến bù}
 Từ dạng cô đặc trạng thái~\eqref{eq:mpc_condensed_state}, hàm mục tiêu bám quỹ đạo, nỗ lực điều khiển và các ràng buộc tuyến tính hóa đều có thể biểu diễn theo chuỗi điều khiển $U$. Tuy nhiên, trong các tình huống tiệm cận biên hoặc nhiễu đo lường, ràng buộc cứng về hành lang đường hoặc siêu phẳng né vật cản có thể khiến tập khả thi trở nên rỗng. Để đảm bảo tính khả thi đệ quy, các biến bù không âm $\varepsilon \ge 0$ được bổ sung vào véc-tơ biến quyết định mở rộng $\xi = [U^T,\, \varepsilon^T]^T \in \mathbb{R}^n$, đưa bài toán về dạng chuẩn:
@@ -18,7 +18,7 @@ trong đó $P \in \mathbb{S}_+^n$ là ma trận Hessian đối xứng nửa xác
 \end{equation}
 Theo lý thuyết tối ưu lồi, khi trọng số phạt tuyến tính $w_{l,i}$ lớn hơn giá trị tuyệt đối của nhân tử Lagrange tương ứng tại nghiệm, thành phần $w_{l,i}\varepsilon_i$ đóng vai trò hàm phạt chính xác, bảo đảm $\varepsilon_i^* = 0$ bất cứ khi nào bài toán gốc khả thi mà không làm mất tính lồi trơn của hàm mục tiêu toàn phương.
 
-\subsection{Cơ sở lý thuyết Bộ giải OSQP}
+\subsection{Cơ sở lý thuyết bộ giải OSQP}
 Để giải bài toán quy hoạch toàn phương lồi~\eqref{eq:qp_standard_form} đáp ứng yêu cầu thời gian thực và độ ổn định số học cao, bộ giải OSQP~\cite{stellato2020osqp} được lựa chọn. Bộ giải này sử dụng phương pháp nhân tử hướng luân phiên ADMM nhằm tách biệt phần giải hệ tuyến tính không ràng buộc và phần chiếu ràng buộc bất đẳng thức.
 
 \paragraph{Biến đổi dạng chuẩn và thuật toán ADMM kết hợp nới lỏng quá mức}
@@ -73,7 +73,7 @@ OSQP sử dụng bộ giải tuyến tính thưa trực tiếp QDLDL thao tác t
     \end{equation}
 \end{itemize}
 
-\paragraph{Tiêu chuẩn hội tụ, Khởi động ấm và Đánh bóng nghiệm}
+\paragraph{Tiêu chuẩn hội tụ, khởi động ấm và đánh bóng nghiệm}
 Vòng lặp ADMM dừng khi phần dư nguyên thủy và đối ngẫu đồng thời thỏa mãn ngưỡng dung sai tuyệt đối $\varepsilon_{\text{abs}}$ và tương đối $\varepsilon_{\text{rel}}$:
 \begin{equation}
     \|r_{\text{prim}}\|_\infty \le \varepsilon_{\text{abs}} + \varepsilon_{\text{rel}} \max\!\big(\|A\xi\|_\infty,\, \|z_{\text{aux}}\|_\infty\big), \qquad

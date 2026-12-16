@@ -1,94 +1,99 @@
 \chapter*{Danh mục từ viết tắt}
 
-
-\begin{longtable}{|c|l|l|}
+\begin{longtable}{cll}
     \caption{Danh mục các từ viết tắt} \label{tab:acronyms} \\
-    
+
     % First page header
-    \hline
-    \textbf{STT} & \textbf{Từ viết tắt} & \textbf{Ý nghĩa} \\ 
-    \hline
+    \toprule
+    \textbf{STT} & \textbf{Từ viết tắt} & \textbf{Ý nghĩa} \\
+    \midrule
     \endfirsthead
 
-    % Subsequent page headers (if it breaks across pages)
-    \multicolumn{3}{c}%
-    {{\bfseries \tablename\ \thetable{} -- tiếp theo trang trước}} \\
-    \hline
-    \textbf{STT} & \textbf{Từ viết tắt} & \textbf{Ý nghĩa} \\ 
-    \hline
+    % Subsequent page headers
+    \multicolumn{3}{c}{{\bfseries \tablename\ \thetable{} -- tiếp theo trang trước}} \\
+    \toprule
+    \textbf{STT} & \textbf{Từ viết tắt} & \textbf{Ý nghĩa} \\
+    \midrule
     \endhead
 
-    % Footer for pages that continue to the next
-    \hline \multicolumn{3}{|r|}{{Tiếp tục ở trang sau}} \\ \hline
+    % Footer for pages that continue
+    \midrule
+    \multicolumn{3}{r}{\textit{Tiếp tục ở trang sau}} \\
     \endfoot
 
-    % Footer for the very last page
-    \hline
+    % Footer for last page
+    \bottomrule
     \endlastfoot
 
-    % DATA START
-    1 & AA & Adaptive Application \\
-    2 & AD & Autonomous Driving \\
-    3 & ADAS & Advanced Driver Assistance Systems \\
-    4 & ADMM & Alternating Direction Method of Multipliers \\
-    5 & AP & Adaptive Platform \\
-    6 & API & Application Programming Interface \\
-    7 & ARA & AUTOSAR Runtime for Adaptive Applications \\
-    8 & ARM & Advanced RISC Machine \\
-    9 & ARXML & AUTOSAR XML \\
-    10 & ASIL & Automotive Safety Integrity Level \\
-    11 & AUTOSAR & AUTOmotive Open System ARchitecture \\
-    12 & CAN & Controller Area Network \\
-    13 & CARLA & Car Learning to Act \\
-    14 & CM & Communication Management \\
-    15 & CP & Classic Platform \\
-    16 & CPU & Central Processing Unit \\
-    17 & DDS & Data Distribution Service \\
-    18 & DLT & Diagnostic Log and Trace \\
-    19 & DM & Diagnostic Management \\
-    20 & E2E & End-to-End \\
-    21 & ECU & Electronic Control Unit \\
-    22 & EM & Execution Management \\
-    23 & FC & Functional Cluster \\
-    24 & FG & Function Group \\
-    25 & FOV & Field of View \\
-    26 & HAL & Hardware Abstraction Layer \\
-    27 & HIL & Hardware-in-the-Loop \\
-    28 & HPC & High-Performance Computing \\
-    29 & ID & Identifier \\
-    30 & IMU & Inertial Measurement Unit \\
-    31 & IP & Internet Protocol \\
-    32 & IPC & Inter-Process Communication \\
-    33 & LIN & Local Interconnect Network \\
-    34 & MPC & Model Predictive Control \\
-    35 & NMPC & Nonlinear Model Predictive Control \\
-    36 & OS & Operating System \\
-    37 & OSQP & Operator Splitting Quadratic Program \\
-    38 & OTA & Over-The-Air \\
-    39 & PHM & Platform Health Management \\
-    40 & PID & Proportional-Integral-Derivative \\
-    41 & POSIX & Portable Operating System Interface \\
-    42 & QP & Quadratic Programming \\
-    43 & RAM & Random Access Memory \\
-    44 & RMSE & Root Mean Square Error \\
-    45 & RPC & Remote Procedure Call \\
-    46 & RTI & Real-Time Iteration \\
-    47 & RTOS & Real-Time Operating System \\
-    48 & SAE & Society of Automotive Engineers \\
-    49 & SD & Service Discovery \\
-    50 & SDV & Software-Defined Vehicle \\
-    51 & SIL & Software-in-the-Loop \\
-    52 & SM & State Management \\
-    53 & SOA & Service-Oriented Architecture \\
-    54 & SOME/IP & Scalable service-Oriented MiddlewarE over IP \\
-    55 & SOME/IP-SD & SOME/IP Service Discovery \\
-    56 & SOME/IP-TP & SOME/IP Transport Protocol \\
-    57 & SWC & Software Component \\
-    58 & TCP & Transmission Control Protocol \\
-    59 & UCM & Update and Configuration Management \\
-    60 & UDP & User Datagram Protocol \\
-    61 & VFB & Virtual Functional Bus \\
-    62 & XML & Extensible Markup Language \\
+    % DATA START (A-Z)
+    1  & AA         & Adaptive Application \\
+    2  & ADAS       & Advanced Driver Assistance Systems \\
+    3  & ADMM       & Alternating Direction Method of Multipliers \\
+    4  & AP         & Adaptive Platform \\
+    5  & API        & Application Programming Interface \\
+    6  & ARA        & AUTOSAR Runtime for Adaptive Applications \\
+    7  & ARM / ARM64 & Advanced RISC Machine / Kiến trúc ARM 64-bit \\
+    8  & ARXML      & AUTOSAR XML \\
+    9  & ASIL       & Automotive Safety Integrity Level \\
+    10 & AUTOSAR    & AUTOmotive Open System ARchitecture \\
+    11 & CAN        & Controller Area Network \\
+    12 & CARLA      & Car Learning to Act \\
+    13 & CM         & Communication Management \\
+    14 & CPU        & Central Processing Unit \\
+    15 & CSC        & Compressed Sparse Column \\
+    16 & DDS        & Data Distribution Service \\
+    17 & DLT        & Diagnostic Log and Trace \\
+    18 & ECU        & Electronic Control Unit \\
+    19 & EM         & Execution Management \\
+    20 & EMA        & Exponential Moving Average \\
+    21 & FC         & Functional Cluster \\
+    22 & FOV        & Field of View \\
+    23 & HAL        & Hardware Abstraction Layer \\
+    24 & HIL        & Hardware-in-the-Loop \\
+    25 & HPC        & High-Performance Computing \\
+    26 & HSV        & Hue, Saturation, Value \\
+    27 & ID         & Identifier \\
+    28 & IMU        & Inertial Measurement Unit \\
+    29 & IP         & Internet Protocol \\
+    30 & IPC        & Inter-Process Communication \\
+    31 & IPM        & Inverse Perspective Mapping \\
+    32 & JSON       & JavaScript Object Notation \\
+    33 & LIN        & Local Interconnect Network \\
+    34 & MPC        & Model Predictive Control \\
+    35 & OBB        & Oriented Bounding Box \\
+    36 & OS         & Operating System \\
+    37 & OSQP       & Operator Splitting Quadratic Program \\
+    38 & OTA        & Over-The-Air \\
+    39 & PAIO       & PopcornSAR AUTOSAR.IO \\
+    40 & PARA       & PopcornSAR AUTOSAR Runtime for Adaptive Applications \\
+    41 & PID        & Proportional-Integral-Derivative \\
+    42 & POSIX      & Portable Operating System Interface \\
+    43 & PSE51      & POSIX Minimal Realtime System Profile \\
+    44 & QDLDL      & Quasi-Definite LDL Factorization \\
+    45 & QP         & Quadratic Programming \\
+    46 & QP-MPC     & Quadratic Programming Model Predictive Control \\
+    47 & RAM        & Random Access Memory \\
+    48 & RMSE       & Root Mean Square Error \\
+    49 & RPC        & Remote Procedure Call \\
+    50 & RTI        & Real-Time Iteration \\
+    51 & RTOS       & Real-Time Operating System \\
+    52 & SAE        & Society of Automotive Engineers \\
+    53 & SAT        & Separating Axis Theorem \\
+    54 & SD         & Service Discovery \\
+    55 & SDK        & Software Development Kit \\
+    56 & SIL        & Software-in-the-Loop \\
+    57 & SM         & State Management \\
+    58 & SOA        & Service-Oriented Architecture \\
+    59 & SOME/IP    & Scalable service-Oriented MiddlewarE over IP \\
+    60 & SOME/IP-SD & SOME/IP Service Discovery \\
+    61 & SOME/IP-TP & SOME/IP Transport Protocol \\
+    62 & SPEM       & Software Process Engineering Metamodel \\
+    63 & SWC        & Software Component \\
+    64 & TCP        & Transmission Control Protocol \\
+    65 & UCM        & Update and Configuration Management \\
+    66 & UDP        & User Datagram Protocol \\
+    67 & VFB        & Virtual Functional Bus \\
+    68 & XML        & Extensible Markup Language \\
 \end{longtable}
 
 \clearpage

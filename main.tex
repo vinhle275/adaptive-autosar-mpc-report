@@ -103,7 +103,10 @@
   {\normalfont\normalsize\bfseries\raggedright}{\thesubsubsection}{1em}{}
 
 %------------------------- tocloft settings -------------------------%
-\renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}
+\addto\captionsvietnamese{%
+  \renewcommand{\listfigurename}{Danh mục hình ảnh}%
+  \renewcommand{\listtablename}{Danh mục bảng biểu}%
+}
 
 \setlength{\cftbeforesecskip}{0pt}
 \setlength{\cftsecnumwidth}{2em}
@@ -157,8 +160,7 @@
 
 \begin{center}
 {\fontsize{15pt}{18pt}\selectfont \textbf{BÁO CÁO}\\[0.08cm]}
-{\fontsize{15pt}{18pt}\selectfont \textbf{ĐỒ ÁN CHUYÊN NGÀNH}\\[0.08cm]}
-{\fontsize{15pt}{18pt}\selectfont \textbf{ĐỒ ÁN KỸ THUẬT MÁY TÍNH}}
+{\fontsize{15pt}{18pt}\selectfont \textbf{ĐỒ ÁN MÔN HỌC KỸ THUẬT MÁY TÍNH}}
 \end{center}
 
 \vspace{0.25cm}
@@ -182,9 +184,12 @@ TRÊN NỀN TẢNG ADAPTIVE AUTOSAR}
 \begin{flushleft}
 \hspace*{1.4cm}
 \begin{tabular}{l}
-{\fontsize{15pt}{18pt}\selectfont \textbf{GVHD: TS. LÊ TRỌNG NHÂN}}\\[0.15cm]
-\multicolumn{1}{c}{\fontsize{15pt}{18pt}\selectfont \textbf{---o0o---}}\\[0.15cm]
-{\fontsize{15pt}{18pt}\selectfont \textbf{HỘI ĐỒNG: }}\\[0.1cm]
+{\fontsize{15pt}{18pt}\selectfont \textbf{HỘI ĐỒNG 1A:}}\\[0.08cm]
+{\fontsize{14pt}{17pt}\selectfont \textbf{\quad Chủ tịch hội đồng: PGS. TS. PHẠM QUỐC CƯỜNG}}\\[0.05cm]
+{\fontsize{14pt}{17pt}\selectfont \textbf{\quad Thư ký hội đồng: ThS. PHẠM KIỀU NHẬT ANH}}\\[0.05cm]
+{\fontsize{14pt}{17pt}\selectfont \textbf{\quad Ủy viên: TS. TRƯƠNG THANH PHỤNG}}\\[0.12cm]
+{\fontsize{15pt}{18pt}\selectfont \textbf{GVHD: TS. LÊ TRỌNG NHÂN}}\\[0.12cm]
+\multicolumn{1}{c}{\fontsize{15pt}{18pt}\selectfont \textbf{---o0o---}}\\[0.12cm]
 {\fontsize{15pt}{18pt}\selectfont \textbf{SINH VIÊN 1: NGUYỄN NGỌC QUỲNH NHI (2212438)}}\\[0.1cm]
 {\fontsize{15pt}{18pt}\selectfont \textbf{SINH VIÊN 2: TÀO NGUYÊN TÂM PHÚC (2312716)}}\\[0.1cm]
 {\fontsize{15pt}{18pt}\selectfont \textbf{SINH VIÊN 3: LÊ CÔNG VINH (2313912)}}\\[0.1cm]
@@ -235,11 +240,13 @@ TRÊN NỀN TẢNG ADAPTIVE AUTOSAR}
 \newpage
 
 \cleardoublepage
-\addcontentsline{toc}{section}{\listfigurename}
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
 
 \cleardoublepage
-\addcontentsline{toc}{section}{\listtablename}
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 \newpage
 
@@ -255,12 +262,8 @@ TRÊN NỀN TẢNG ADAPTIVE AUTOSAR}
 
 \input{contents/Chuong_6/c6_main.tex}
 
-\section*{Link Github:}
-\href{https://github.com/vinhle275/Carla-Autonomous-MPC}{https://github.com/vinhle275/Carla-Autonomous-MPC}
-
-\nocite{*}
 {\emergencystretch 3em
-\printbibliography[title={Tài liệu tham khảo}]
+\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
 }
 
 % \appendix

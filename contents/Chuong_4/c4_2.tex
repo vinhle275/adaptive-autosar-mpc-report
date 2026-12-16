@@ -1,4 +1,4 @@
-\section{Thiết kế Mô hình AUTOSAR \& Giao tiếp SOME/IP}
+\section{Thiết kế mô hình AUTOSAR và giao tiếp SOME/IP}\label{sec:ch4_autosar_design}
 
 Quá trình xây dựng kiến trúc phần mềm cho bộ điều khiển QP-MPC tuân thủ nghiêm ngặt phương pháp luận phát triển hướng mô hình (\emph{Model-Driven Design}) của đặc tả AUTOSAR Adaptive Platform R25-11 \cite{autosar_ap_methodology, autosar_ap_exp_design}. Vì các phần tử trong mô hình AUTOSAR có quan hệ tham chiếu phụ thuộc chặt chẽ từ dưới lên, toàn bộ kiến trúc được xây dựng trên công cụ \textbf{PopcornSAR PAIO} theo lộ trình 5 bước liên tục từ thiết kế logic độc lập phần cứng đến đóng gói triển khai trên máy đích (minh họa tại Hình~\ref{fig:ch4_paio_workflow} và giao diện tổ chức cây mô hình \texttt{DESIGN} tại Hình~\ref{fig:ch4_paio_project_tree}):
 
@@ -49,7 +49,6 @@ Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao 
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
-        \rowcolor{blue!8}
         \textbf{Tên kiểu dữ liệu}  & \textbf{Phân loại} & \textbf{Các trường thành phần, Kiểu dữ liệu C++ \& Ý nghĩa vật lý}                                                                                                                                                                                                                                                                                  \\
         \hline
         \texttt{TrajectoryPoint}   & \texttt{STRUCTURE}                     & Gồm 4 trường kiểu \texttt{float64} (\texttt{double}): tọa độ \texttt{x} ($\text{m}$), tọa độ \texttt{y} ($\text{m}$), góc hướng \texttt{yaw} ($\text{rad}$) và vận tốc tham chiếu \texttt{v\_ref} ($\text{m/s}$); dùng chung cho trạng thái xe hiện tại và từng điểm quỹ đạo.                                                                       \\
@@ -58,11 +57,11 @@ Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao 
         \hline
         \texttt{VehicleControlCmd} & \texttt{STRUCTURE}                     & Gồm 2 trường kiểu \texttt{float32} (\texttt{float}): góc lái bánh trước mong muốn \texttt{steering\_angle} ($\text{rad}$) và gia tốc dọc \texttt{acceleration} ($\text{m/s}^2$).                                                                                                                                                                    \\
         \hline
-        \texttt{ObstacleActor}     & \texttt{STRUCTURE}                     & Gồm 10 trường mô tả trạng thái vật cản: định danh \texttt{id} (\texttt{uint32}), tọa độ tâm \texttt{x}, \texttt{y}, \texttt{z}, góc hướng \texttt{yaw\_rad}, kích thước nửa chiều dài/rộng \texttt{extent\_x}, \texttt{extent\_y}, vận tốc thành phần \texttt{vx}, \texttt{vy} và cờ phân loại phương tiện \texttt{is\_vehicle} (\texttt{boolean}). \\
+        \texttt{ObstacleActor}     & \texttt{STRUCTURE}                     & Gồm 10 trường mô tả trạng thái vật cản: định danh \texttt{id} (\texttt{int32\_t}), tọa độ tâm \texttt{x}, \texttt{y}, \texttt{z}, góc hướng \texttt{yaw\_rad}, kích thước nửa chiều dài/rộng \texttt{extent\_x}, \texttt{extent\_y}, vận tốc thành phần \texttt{vx}, \texttt{vy} và cờ phân loại phương tiện \texttt{is\_vehicle} (\texttt{uint8\_t}). \\
         \hline
         \texttt{ObstacleActorList} & \texttt{DYNAMIC\_ARRAY}                & Mảng động có kiểu phần tử \texttt{ObstacleActor}, ánh xạ sang \texttt{std::vector<ObstacleActor>}, truyền danh sách vật cản trong vùng quét.                                                                                                                                                                                                        \\
         \hline
-        \texttt{RoadCorridorState} & \texttt{STRUCTURE}                     & Chứa thông tin ranh giới làn đường hợp pháp gồm biên phải/trái (\texttt{road\_min}, \texttt{road\_max}), cờ phát hiện vạch vàng liền nét (\texttt{is\_yellow\_solid}) và cờ vùng giao lộ (\texttt{is\_junction}).                                                                                                                                   \\
+        \texttt{RoadCorridorState} & \texttt{STRUCTURE}                     & Chứa thông tin ranh giới làn đường hợp pháp gồm biên trái/phải từ bản đồ (\texttt{map\_road\_min}, \texttt{map\_road\_max}), cờ phát hiện vạch vàng liền nét (\texttt{map\_is\_yellow\_solid}) và cờ vùng giao lộ (\texttt{is\_junction}).                                                                                                        \\
         \hline
     \end{tabularx}
 \end{table}
@@ -93,17 +92,17 @@ Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao 
     \label{fig:ch4_paio_dt_ctrl_cmd}
 \end{figure}
 
-\subsubsection{Thiết kế Giao diện Dịch vụ và Quản lý Phiên bản}
+\subsubsection{Thiết kế giao diện dịch vụ và quản lý phiên bản}
 Tại mục \texttt{DESIGN > Interface}, hệ thống áp dụng nguyên lý \textbf{phân tách giao diện dịch vụ theo chiều cung cấp} của kiến trúc SOA \cite{autosar_ap_sws_cm}, tuyệt đối không gộp chung luồng dữ liệu cảm biến đầu vào và lệnh chấp hành đầu ra vào cùng một giao diện. Hệ thống định nghĩa 3 giao diện dịch vụ hướng sự kiện độc lập kèm không gian tên \texttt{namespace} C++ riêng biệt (minh họa hai giao diện điều khiển chuyển động cốt lõi tại Hình~\ref{fig:ch4_paio_if_vehicle_state} và Hình~\ref{fig:ch4_paio_if_vehicle_ctrl}):
 
 \begin{itemize}
     \item \texttt{VehicleStateServiceInterface} (\texttt{namespace vehicle::motion}, phiên bản \texttt{1.0}): Khai báo hai sự kiện \texttt{VehicleStateEvent} (kiểu \texttt{TrajectoryPoint}) và \texttt{TrajectoryEvent} (kiểu \texttt{TrajectoryList}).
-    \item \texttt{PerceptionServiceInterface} (\texttt{namespace perception}, phiên bản \texttt{1.0}): Mở rộng năng lực nhận thức môi trường với hai sự kiện \texttt{ObstacleListEvent} (kiểu \texttt{ObstacleActorList}) và \texttt{RoadCorridorEvent} (kiểu \texttt{RoadCorridorState}).
-    \item \texttt{VehicleControlServiceInterface} (\texttt{namespace vehicle::\allowbreak control}, phiên bản \texttt{1.0}): Khai báo sự kiện \texttt{controlCommandEvent} (kiểu \texttt{VehicleControlCmd}) để phát lệnh điều khiển tối ưu từ ECU về cầu nối mô phỏng.
+    \item \texttt{PerceptionServiceInterface} (\texttt{namespace perception}, phiên bản \texttt{1.0}): Mở rộng năng lực nhận thức môi trường với hai sự kiện \texttt{ObstaclesEvent} (kiểu \texttt{ObstacleActorList}) và \texttt{CorridorEvent} (kiểu \texttt{RoadCorridorState}).
+    \item \texttt{VehicleControlServiceInterface} (\texttt{namespace vehicle::\allowbreak control}, phiên bản \texttt{1.0}): Khai báo sự kiện \texttt{ControlCommandEvent} (kiểu \texttt{VehicleControlCmd}) để phát lệnh điều khiển tối ưu từ ECU về cầu nối mô phỏng.
     \item \textbf{Cơ chế kiểm soát phiên bản \texttt{Major / Minor Version}:} Thuộc tính \texttt{Major Version} được đặt bằng \texttt{1} và đóng gói trực tiếp vào trường \texttt{Interface Version} 8-bit trong tiêu đề gói tin SOME/IP để kiểm tra tính tương thích cấu trúc dữ liệu lúc chạy; trong khi \texttt{Minor Version} được trao đổi trong quá trình khám phá dịch vụ SOME/IP-SD nhằm hỗ trợ mở rộng các trường dữ liệu mới mà vẫn duy trì khả năng tương thích ngược \cite{autosar_prs_someip, autosar_prs_someipsd}.
 \end{itemize}
 
-Lưu ý rằng bộ ảnh chụp giao diện PAIO xuyên suốt các bước thiết kế ở Mục~4.2 (từ \emph{Interface Editor}, \texttt{VFB}, \emph{System Editor}, \texttt{SoftwareCluster} đến kết quả sinh mã \texttt{PARA}) minh họa cho luồng chuyển động -- điều khiển cốt lõi gồm hai dịch vụ \texttt{VehicleStateServiceInterface} và \texttt{VehicleControlServiceInterface}; giao diện mở rộng \texttt{PerceptionServiceInterface} (cùng cổng \texttt{RPort\_Perception} và thực thể dịch vụ \texttt{ID = 4098}) được khai báo và cấu hình theo quy trình hoàn toàn tương tự.
+Lưu ý rằng bộ ảnh chụp giao diện PAIO xuyên suốt các bước thiết kế ở Mục~\ref{sec:ch4_autosar_design} (từ \emph{Interface Editor}, \texttt{VFB}, \emph{System Editor}, \texttt{SoftwareCluster} đến kết quả sinh mã \texttt{PARA}) minh họa cho luồng chuyển động -- điều khiển cốt lõi gồm hai dịch vụ \texttt{VehicleStateServiceInterface} và \texttt{VehicleControlServiceInterface}; giao diện mở rộng \texttt{PerceptionServiceInterface} (cùng cổng \texttt{RPort\_Perception} và thực thể dịch vụ \texttt{ID = 4098}) được khai báo và cấu hình theo quy trình hoàn toàn tương tự.
 
 \begin{figure}[H]
     \centering
@@ -121,7 +120,7 @@ Lưu ý rằng bộ ảnh chụp giao diện PAIO xuyên suốt các bước thi
 
 \subsection{Thiết kế thành phần phần mềm và vòng đời thực thi}
 
-\subsubsection{Mô hình hóa Thành phần Phần mềm và Cổng giao tiếp}
+\subsubsection{Mô hình hóa thành phần phần mềm và cổng giao tiếp}
 Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng được tổ chức theo cấu trúc phân cấp hai mức:
 \begin{enumerate}\emergencystretch 2.5em
     \item \textbf{Khối tổ hợp hệ thống:} Khởi tạo kiểu tổ hợp \texttt{Vehicle\allowbreak Composition\allowbreak Type} cùng thể hiện mẫu \texttt{cp\_VehicleComposition} đóng vai trò khung chứa logic cấp hệ thống để ánh xạ lên nút tính toán phần cứng.
@@ -142,30 +141,29 @@ Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng đư�
     \label{fig:ch4_paio_vfb_pport}
 \end{figure}
 
-\subsubsection{Cấu hình Hành vi Thực thi và Vòng đời Tiến trình (\texttt{AA Internal Behavior})}
+\subsubsection{Cấu hình hành vi thực thi và vòng đời tiến trình (\texttt{AA Internal Behavior})}
 Để phân hệ Execution Management (\texttt{ara::exec}) quản lý được tiến trình ứng dụng theo chuẩn R25-11 \cite{autosar_ap_sws_em}, cấu hình tại thẻ \texttt{AA Internal Behavior > EXECUTION} của \texttt{MpcController\allowbreak AppType} được thiết lập đầy đủ các tham số trong Bảng~\ref{tab:ch4_exec_config} (minh họa tại Hình~\ref{fig:ch4_paio_exec_behavior} và Hình~\ref{fig:ch4_paio_exec_machine}):
 
 \begin{table}[H]
     \centering
-    \caption{Thông số cấu hình thực thi và quản lý vòng đời cho tiến trình \texttt{MpcControllerAppType\_Process}.}
+    \caption{Thông số cấu hình thực thi và quản lý vòng đời cho tiến trình \texttt{MpcController\allowbreak AppType\_\allowbreak Process}.}
     \label{tab:ch4_exec_config}
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
-        \rowcolor{blue!8}
         \textbf{Nhóm thuộc tính}           & \textbf{Giá trị cấu hình trên PAIO}                                                        & \textbf{Ý nghĩa kỹ thuật \& Tác động lúc chạy} \\
         \hline
         \textbf{Executable \& Reporting}   & \texttt{MpcControllerAppType}\newline\texttt{REPORTS-\allowbreak EXECUTION-\allowbreak STATE} & Bắt buộc ứng dụng gọi \texttt{ReportExecution\allowbreak State(kRunning)} để xác nhận sẵn sàng với \texttt{EM}.                                                        \\
         \hline
         \textbf{Function Group State}      & \texttt{MachineFG : Startup}                                                               & Tiến trình được kích hoạt tự động ngay khi máy tính đích chuyển sang trạng thái khởi động \texttt{Startup}.                                                \\
         \hline
-        \textbf{Execution Dependency}      & \texttt{CM : Running}                                                                      & Đảm bảo phân hệ Communication Management đã khởi tạo hoàn tất trước khi ứng dụng mở các cổng \texttt{ara::com}.                                     \\
+        \textbf{Execution Dependency}      & PAIO ARXML: \texttt{CM : Running}\newline Runtime JSON: \texttt{[]}                        & Khai báo phụ thuộc vào Communication Management trên mô hình ARXML; trong cấu hình JSON rút gọn của container Docker Giai đoạn 1, trường này để trống (\texttt{[]}) do \texttt{EM} khởi chạy \texttt{CM} sẵn trong cùng pha \texttt{Startup}. \\
         \hline
-        \textbf{Core Affinity}             & \texttt{Core2 (2)} (\texttt{SHALL RUN ON})                                                 & Gắn chặt tiến trình điều khiển vào nhân xử lý riêng biệt (\texttt{Core 2}, Hình~\ref{fig:ch4_paio_exec_machine}), hạn chế tranh chấp tài nguyên và chuyển đổi ngữ cảnh với các dịch vụ nền khác. \\
+        \textbf{Core Affinity}             & PAIO ARXML: \texttt{Core2 (2)}\newline Runtime JSON: \texttt{[]}                           & Gắn nhân xử lý riêng (\texttt{Core 2}, Hình~\ref{fig:ch4_paio_exec_machine}) theo thiết kế hướng tới target ARM64; trên container SIL \texttt{x86\_64} để trống (\texttt{[]}) để nhân Linux tự điều độ. \\
         \hline
-        \textbf{Startup Config}            & Enter/Exit Timeout: \texttt{1 s}\newline Policy: \texttt{SCHED\_OTHER} (\texttt{Prio 0})\newline Non-self-terminating & Giới hạn thời gian khởi động/dừng tối đa $1\text{ s}$; sử dụng bộ lập lịch POSIX (sẵn sàng chuyển \texttt{SCHED\_FIFO} trên target ARM64).                      \\
+        \textbf{Startup Config}            & PAIO ARXML: \texttt{1 s}\newline Runtime JSON: \texttt{startup 5.0 s}, \texttt{term 1.0 s}\newline Policy: \texttt{SCHED\_OTHER} (\texttt{Prio 0}) & Nới giới hạn khởi động (\texttt{startup-timeout}) lên $5.0\text{ s}$ trong JSON runtime để bao gồm thời gian nạp bản đồ/OSQP trên Docker (giữ \texttt{termination-timeout} ở $1.0\text{ s}$); sử dụng \texttt{SCHED\_OTHER} (sẵn sàng chuyển \texttt{SCHED\_FIFO} trên target ARM64).                      \\
         \hline
-        \textbf{Log Config (\texttt{DLT})} & \texttt{APPLICATION ID = MPCC}\newline Mode: \texttt{CONSOLE}                              & Định danh duy nhất cho luồng nhật ký \texttt{ara::log} của bộ điều khiển MPC trong hệ thống DLT.                                                           \\
+        \textbf{Log Config (\texttt{DLT})} & PAIO ARXML: \texttt{MPCC}\newline Runtime JSON/C++: \texttt{MPC\_}\newline Mode: \texttt{CONSOLE} & Định danh luồng nhật ký \texttt{ara::log} trong hệ thống DLT (được chuẩn hóa 4 ký tự \texttt{MPC\_} trong tệp manifest thực thi và mã nguồn C++).                                                           \\
         \hline
     \end{tabularx}
 \end{table}
@@ -184,14 +182,14 @@ Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng đư�
     \label{fig:ch4_paio_exec_machine}
 \end{figure}
 
-\subsection{Thiết kế Hạ tầng Mạng và Triển khai Giao thức SOME/IP (\texttt{System} \& \texttt{COM})}
+\subsection{Thiết kế hạ tầng mạng và triển khai giao thức SOME/IP (\texttt{System} \& \texttt{COM})}
 
-\subsubsection{Cấu hình Topology Mạng và Ánh xạ Phần cứng}
+\subsubsection{Cấu hình topology mạng và ánh xạ phần cứng}
 Trong mục \texttt{DESIGN > System}, hạ tầng phần cứng của bộ điều khiển trung tâm và kênh truyền thông Ethernet được mô hình hóa như sau (minh họa tại Hình~\ref{fig:ch4_paio_sys_eth_cluster}, Hình~\ref{fig:ch4_paio_sys_eth_endpoint} và Hình~\ref{fig:ch4_paio_sw_mapping}):
 \begin{itemize}\emergencystretch 2.5em
     \item \textbf{Nút tính toán đích và giao diện mạng:} Khởi tạo nút tính toán hiệu năng cao \texttt{RPi5\_HPC}, thuộc loại \texttt{HPC} dành riêng cho Adaptive Platform, gắn bộ điều khiển mạng \texttt{RPi5\_EthController} (\texttt{MAC LAYER TYPE = XGMII}) và cổng kết nối \texttt{RPi5\_\allowbreak EthConnector} nối vào kênh vật lý \texttt{EthernetCluster\_0/\allowbreak PhysicalChannel}.
     \item \textbf{Cấu hình điểm cuối IPv4 và Multicast SD:} Tại thuộc tính \texttt{NETWORK ENDPOINT} của \texttt{RPi5\_\allowbreak EthConnector}, địa chỉ IPv4 thiết kế được đặt ở chế độ tĩnh (\texttt{FIXED}, \texttt{192.168.\allowbreak 1.50}, mặt nạ mạng \texttt{255.255.255.0}) cùng địa chỉ Multicast phục vụ giao thức khám phá dịch vụ SOME/IP-SD tại \texttt{224.244.224.245}, cổng UDP \texttt{30490} \cite{autosar_prs_someipsd}.
-    \item \textbf{Ánh xạ phần mềm lên phần cứng:} Thực hiện ánh xạ nguyên mẫu tổ hợp \texttt{cp\_VehicleComposition} lên nút \texttt{RPi5\_HPC}, xác lập phạm vi triển khai vật lý cho toàn bộ các thành phần ứng dụng bên trong.
+    \item \textbf{Ánh xạ phần mềm lên phần cứng:} Thực hiện ánh xạ nguyên mẫu tổ hợp \texttt{cp\_\allowbreak VehicleComposition} lên nút \texttt{RPi5\_HPC}, xác lập phạm vi triển khai vật lý cho toàn bộ các thành phần ứng dụng bên trong.
 \end{itemize}
 
 \begin{figure}[H]
@@ -215,7 +213,7 @@ Trong mục \texttt{DESIGN > System}, hạ tầng phần cứng của bộ đi�
     \label{fig:ch4_paio_sw_mapping}
 \end{figure}
 
-\subsubsection{Triển khai Thực thể Dịch vụ SOME/IP và Tối ưu Truyền tải UDP}\label{subsec:ch4_someip_udp}
+\subsubsection{Triển khai thực thể dịch vụ SOME/IP và tối ưu truyền tải UDP}\label{subsec:ch4_someip_udp}
 Để bảo đảm tính biến thiên sau biên dịch (\emph{post-build and runtime variance}) \cite{autosar_ap_methodology} và tách biệt hoàn toàn mã nguồn C++ khỏi địa chỉ mạng vật lý, ứng dụng \texttt{MpcController\allowbreak AppType} tham chiếu tới các cổng giao tiếp thông qua ba chuỗi định danh trừu tượng \texttt{ara::core::\allowbreak InstanceSpecifier} \cite{autosar_ap_sws_cm}:
 \begin{itemize}
     \item \texttt{"MpcControllerAppType/AA/RPort\_VehicleMotion"}
@@ -234,21 +232,20 @@ Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ tham số triển
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
-        \rowcolor{blue!8}
         \textbf{Cổng trên SWC \& Vai trò}                                     & \textbf{Service Interface}                          & \textbf{Service ID \& Cổng UDP}                                         & \textbf{Events (PAIO ID / Wire ID) \& Dữ liệu tải}                                                                                                                                                                       \\
         \hline
         \texttt{RPort\_\allowbreak VehicleMotion}\newline(Consumer Proxy)     & \texttt{VehicleState\allowbreak ServiceInterface}   & \texttt{ID = 4096}\newline(\texttt{0x1000})\newline UDP: \texttt{31000} & • \texttt{VehicleStateEvent} (\texttt{1} / \texttt{0x8001}): Trạng thái xe $(x, y, \psi, v)$.\newline• \texttt{TrajectoryEvent} (\texttt{2} / \texttt{0x8002}): Quỹ đạo tham chiếu cục bộ.                               \\
         \hline
-        \texttt{RPort\_\allowbreak Perception}\newline(Consumer Proxy)        & \texttt{Perception\allowbreak ServiceInterface}     & \texttt{ID = 4098}\newline(\texttt{0x1002})\newline UDP: \texttt{31001} & • \texttt{ObstacleListEvent} (\texttt{1} / \texttt{0x8001}): Danh sách vật cản (\texttt{ObstacleActorList}).\newline• \texttt{RoadCorridorEvent} (\texttt{2} / \texttt{0x8002}): Biên làn đường \& cờ vạch vàng liền nét. \\
+        \texttt{RPort\_\allowbreak Perception}\newline(Consumer Proxy)        & \texttt{Perception\allowbreak ServiceInterface}     & \texttt{ID = 4098}\newline(\texttt{0x1002})\newline UDP: \texttt{31001} & • \texttt{ObstaclesEvent} (\texttt{1} / \texttt{0x8001}): Danh sách vật cản (\texttt{ObstacleActorList}).\newline• \texttt{CorridorEvent} (\texttt{2} / \texttt{0x8002}): Biên làn đường \& cờ vạch vàng liền nét. \\
         \hline
-        \texttt{PPort\_\allowbreak VehicleControl}\newline(Provider Skeleton) & \texttt{VehicleControl\allowbreak ServiceInterface} & \texttt{ID = 4097}\newline(\texttt{0x1001})\newline UDP: \texttt{32000} & • \texttt{controlCommand\allowbreak Event} (\texttt{1} / \texttt{0x8001}): Lệnh góc lái $\delta$ (\texttt{steering\_angle}) và gia tốc $a$ (\texttt{acceleration}).                                                      \\
+        \texttt{PPort\_\allowbreak VehicleControl}\newline(Provider Skeleton) & \texttt{VehicleControl\allowbreak ServiceInterface} & \texttt{ID = 4097}\newline(\texttt{0x1001})\newline UDP: \texttt{32000} & • \texttt{ControlCommand\allowbreak Event} (\texttt{1} / \texttt{0x8001}): Lệnh góc lái $\delta$ (\texttt{steering\_angle}) và gia tốc $a$ (\texttt{acceleration}).                                                      \\
         \hline
     \end{tabularx}
 \end{table}
 
 \begin{itemize}\emergencystretch 2.5em
     \item \textbf{Quy tắc ánh xạ \texttt{Event ID} trên gói tin SOME/IP:} Theo đặc tả giao thức SOME/IP \cite{autosar_prs_someip}, các giá trị thập phân \texttt{1, 2} khai báo trong mục \texttt{SOA DEPLOYMENT} của PAIO tự động được đặt bit trọng số cao nhất bằng \texttt{1}, tức cộng thêm \texttt{0x8000}, để tạo thành mã \texttt{0x8001, 0x8002} trong trường \texttt{Method/Event ID} 16-bit của tiêu đề gói tin, giúp phân biệt bản tin thông báo sự kiện (\texttt{NOTIFICATION = 0x02}) với lời gọi phương thức RPC.
-    \item \textbf{Tham số Service Discovery (SD) và truyền Unicast:} Cả hai phía đều thiết lập thời gian sống bản ghi \texttt{TTL = 16777215} (\texttt{0xFFFFFF}), pha chờ khởi tạo \texttt{Initial Delay = 10}--\texttt{100 ms}, chu kỳ quảng bá \texttt{Offer Cyclic Delay = 500 ms} và ngưỡng chuyển multicast \texttt{Multicast Threshold = 0}, qua đó ép truyền dữ liệu sự kiện qua Unicast UDP trực tiếp tới nút nhận nhằm giảm thiểu độ trễ \cite{autosar_prs_someipsd}. Hai cổng tiêu thụ đặt \texttt{minor-version = ANY} để bảo đảm khả năng tương thích ngược khi mở rộng trường dữ liệu.
+    \item \textbf{Tham số Service Discovery (SD) và truyền Unicast:} Phía PARA ECU thiết lập thời gian sống bản ghi \texttt{TTL = 16777215} (\texttt{0xFFFFFF}), pha chờ khởi tạo \texttt{Initial Delay = 10}--\texttt{100 ms}, chu kỳ quảng bá \texttt{Offer Cyclic Delay = 500 ms} và ngưỡng chuyển multicast \texttt{Multicast Threshold = 0} để ép truyền dữ liệu sự kiện qua Unicast UDP trực tiếp \cite{autosar_prs_someipsd}. Trong khi đó, cầu nối Python (\texttt{carla\_someip\_bridge.py}) sử dụng bản ghi \texttt{TTL = 5 s} và gửi thông điệp SD định kỳ mỗi \texttt{1.0 s} nhằm phát hiện nhanh trạng thái khởi động lại của container ECU. Hai cổng tiêu thụ đặt \texttt{minor-version = ANY} để bảo đảm khả năng tương thích ngược khi mở rộng trường dữ liệu.
     \item \textbf{Kỹ thuật lấy mẫu giảm điểm quỹ đạo (\texttt{subsample\_for\_udp}):} Theo chuẩn IPv4/UDP, kích thước tải tối đa của một datagram UDP đơn lẻ bị giới hạn ở mức $65{,}507\text{ bytes}$. Vì quỹ đạo tham chiếu toàn cục trích xuất từ bản đồ OpenDRIVE có thể chứa hàng nghìn điểm \texttt{TrajectoryPoint} ($32\text{ bytes/điểm}$), việc truyền nguyên vẹn sẽ gây phân mảnh IP hoặc tràn gói tin. Do đó, cầu nối tích hợp hàm \texttt{subsample\_for\_udp} giới hạn số điểm truyền đi (mở rộng từ ngưỡng khởi tạo $30$ điểm trên Hình~\ref{fig:ch4_paio_dt_traj_list} lên tối đa $1{,}850$ điểm, tương ứng $59{,}200\text{ bytes}$ tải + tiêu đề $\le 59{,}204\text{ bytes} < 65{,}507\text{ bytes}$), bảo đảm toàn bộ gói tin nằm gọn trong một khung UDP duy nhất mà vẫn giữ nguyên độ phân giải hình học dọc theo tầm dự báo của MPC.
 \end{itemize}
 
@@ -266,12 +263,12 @@ Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ tham số triển
     \label{fig:ch4_paio_someip_connector}
 \end{figure}
 
-\subsection{Đóng gói Cụm Phần mềm, Xử lý Ràng buộc Chuẩn và Sinh mã PARA}
+\subsection{Đóng gói cụm phần mềm, xử lý ràng buộc chuẩn và sinh mã PARA}
 
 Để chuyển đổi mô hình thiết kế sang bộ mã nguồn C++ và các tệp cấu hình thực thi hợp lệ cho PARA Runtime, quy trình hoàn thiện mô hình giải quyết hai yêu cầu kiểm tra tính toàn vẹn nghiêm ngặt của chuẩn AUTOSAR R25-11:
 
 \begin{enumerate}\emergencystretch 2.5em
-    \item \textbf{Nạp nền tảng PARA và xử lý ràng buộc State Management (\texttt{constr\_\allowbreak 10641}):} Thông qua chức năng \texttt{PARA Platform Import} trong hộp thoại \texttt{Machine Configuration} (Hình~\ref{fig:ch4_paio_platform_import}), các đặc tả chuẩn của hệ điều hành POSIX, nhân xử lý \texttt{Core0}, máy trạng thái \texttt{MachineFG} (\texttt{Off}, \texttt{Startup}, \texttt{Shutdown}, \texttt{Restart}, \texttt{Verify}) cùng các cụm chức năng nền tảng (\texttt{EM}, \texttt{CM}, \texttt{SM}, \texttt{DLT}) được nạp tự động vào mô hình. Tiếp đó, để thỏa mãn quy tắc kiểm tra tính nhất quán \texttt{constr\_\allowbreak 10641} của phân hệ State Management \cite{autosar_ap_sws_sm}, tham số \texttt{MAX ACTION LIST DURATION} được thiết lập bằng \texttt{5 s} tại thẻ \texttt{MODULE > State Management > ACTION ITEMS} (Hình~\ref{fig:ch4_paio_sm_action_items}).
+    \item \textbf{Nạp nền tảng PARA và xử lý ràng buộc State Management (\texttt{constr\_\allowbreak 10641}):} Thông qua chức năng \texttt{PARA Platform Import} trong hộp thoại \texttt{Machine Configuration} (Hình~\ref{fig:ch4_paio_platform_import}), các đặc tả chuẩn của hệ điều hành POSIX, nhân xử lý \texttt{Core0}, máy trạng thái \texttt{MachineFG} (\texttt{Off}, \texttt{Startup}, \texttt{Shutdown}, \texttt{Restart}, \texttt{Verify}) cùng các cụm chức năng nền tảng (\texttt{EM}, \texttt{CM}, \texttt{SM}, \texttt{DLT}) được nạp tự động vào mô hình ARXML. Tiếp đó, để thỏa mãn quy tắc kiểm tra tính nhất quán \texttt{constr\_\allowbreak 10641} của phân hệ State Management \cite{autosar_ap_sws_sm}, tham số \texttt{MAX ACTION LIST DURATION} được thiết lập bằng \texttt{5 s} tại thẻ \texttt{MODULE > State Management > ACTION ITEMS} (Hình~\ref{fig:ch4_paio_sm_action_items}). Lưu ý rằng trong cấu hình runtime tối giản của container Docker Giai đoạn 1, tệp \texttt{MachineFG.json} chỉ rút gọn còn hai trạng thái \texttt{Off} và \texttt{Startup}, và hệ thống chỉ khởi chạy hai tiến trình nền tảng \texttt{EM} và \texttt{CM} (chưa kích hoạt tiến trình \texttt{SM}).
     \item \textbf{Đóng gói cụm phần mềm (\texttt{SoftwareCluster}):} Theo nguyên tắc triển khai của đặc tả R25-11 \cite{autosar_ap_methodology}, một tiến trình ứng dụng chỉ được phép kích hoạt trên máy đích khi thuộc về một thực thể \texttt{SoftwareCluster}. Trong giao diện \texttt{SOFTWARE CLUSTER} (Hình~\ref{fig:ch4_paio_sw_cluster}), cụm triển khai \texttt{RPi5\_\allowbreak HPC\_\allowbreak Software\allowbreak Cluster0} được khởi tạo và gắn kết với nút \texttt{RPi5\_HPC}, đồng thời đăng ký \texttt{MpcController\allowbreak AppType} vào danh sách ứng dụng thành phần.
     \item \textbf{Trích xuất mô hình và sinh mã tự động:} Thực hiện lệnh \texttt{Extract Machine} trên nút \texttt{RPi5\_HPC} để xuất ra 6 tệp trao đổi chuẩn trong thư mục \texttt{EXPORT/RPi5\_HPC/} (\texttt{\_COM.\allowbreak arxml}, \texttt{\_DataType.\allowbreak arxml}, \texttt{\_Interface.\allowbreak arxml}, \texttt{\_Software\allowbreak Cluster.\allowbreak arxml}, \texttt{\_SWC.\allowbreak arxml}, \texttt{\_System.\allowbreak arxml}). Cuối cùng, công cụ \texttt{PARA Code Generation} biên dịch các tệp ARXML này thành 14 tệp đầu ra hoàn chỉnh (Hình~\ref{fig:ch4_paio_codegen}), bao gồm hệ thống tệp cấu hình \texttt{CMakeLists.txt}, bộ tệp Manifest JSON cho \texttt{EM}/\texttt{CM}/\texttt{MachineFG} và khung mã nguồn C++20 (\texttt{Proxy}/\texttt{Skeleton} headers cùng \texttt{main.cpp}) làm nền tảng tích hợp trực tiếp với bộ điều khiển QP-MPC.
 \end{enumerate}
@@ -304,7 +301,7 @@ Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ tham số triển
     \label{fig:ch4_paio_codegen}
 \end{figure}
 
-\subsection{Luận chứng quyết định thiết kế theo Phương pháp luận AUTOSAR R25-11}
+\subsection{Luận chứng quyết định thiết kế theo phương pháp luận AUTOSAR R25-11}
 
 Quá trình mô hình hóa kiến trúc trên công cụ PopcornSAR PAIO và chuẩn bị triển khai cho PARA Runtime hiện thực hóa trực tiếp bốn nguyên tắc thiết kế cốt lõi của đặc tả phương pháp luận R25-11 \cite{autosar_ap_methodology}:
 

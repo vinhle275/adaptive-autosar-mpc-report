@@ -1,4 +1,4 @@
-\section{Phương pháp Thiết kế Khối Tính toán Điều khiển MPC}
+\section{Phương pháp thiết kế khối tính toán điều khiển MPC}
 
 \subsection{Tổng quan chức năng và kiến trúc xử lý ba giai đoạn}
 Nhiệm vụ của khối điều khiển là tính toán hai tín hiệu chấp hành tối ưu gồm góc lái bánh trước $\delta$ và gia tốc dọc $a$ tại mỗi chu kỳ lấy mẫu. Bộ điều khiển dự báo chuyển động của xe trên chân trời $N$ bước với bước tích phân nội bộ $\Delta t$.
@@ -94,7 +94,7 @@ Thành phần thứ ba áp dụng lên các biến bù không âm $\varepsilon \
     J_{\text{nới lỏng}} = \sum_{k=0}^{N-1} \Big( w_{q,l}\,\varepsilon_{\text{left},k}^2 + w_{l,l}\,\varepsilon_{\text{left},k} + w_{q,r}\,\varepsilon_{\text{right},k}^2 + w_{l,r}\,\varepsilon_{\text{right},k} \Big) + \sum_{m=0}^{M_{\max}-1} \sum_{k=0}^{N-1} \Big( w_{q,o}\,\varepsilon_{\text{obs},m,k}^2 + w_{l,o}\,\varepsilon_{\text{obs},m,k} \Big)
     \label{eq:cost_slack_detail}
 \end{equation}
-Mỗi biến bù chịu đồng thời cả thành phần phạt bậc hai và bậc một với hệ số phạt rất lớn so với các trọng số bám đường. Sự có mặt của thành phần bậc một đóng vai trò phạt chính xác giúp ép biến bù về đúng $0$ bất cứ khi nào bài toán gốc khả thi. Thứ tự độ lớn của trọng số phân cấp rõ mức độ ưu tiên bảo vệ: cao nhất là biên trái khi có vạch vàng nét liền cấm lấn làn ngược chiều, tiếp theo là siêu phẳng giữ khoảng cách tránh vật cản, và sau cùng là mép phải mặt đường.
+Mỗi biến bù chịu đồng thời cả thành phần phạt bậc hai và bậc một với hệ số phạt rất lớn so với các trọng số bám đường. Sự có mặt của thành phần bậc một đóng vai trò phạt chính xác giúp ép biến bù về đúng $0$ bất cứ khi nào bài toán gốc khả thi. Ở thành phần phạt bậc hai (chi phối khi độ vi phạm lớn), thứ tự ưu tiên bảo vệ là: cao nhất là biên trái có vạch vàng nét liền ($25000$), tiếp theo là siêu phẳng vật cản ($20000$), và sau cùng là mép phải mặt đường ($8000$). Ở thành phần phạt bậc một (ép nghiệm về đúng $0$ khi vi phạm nhỏ), biên vạch vàng vẫn giữ mức cao nhất ($2500$), tiếp đến là mép phải mặt đường ($800$) và siêu phẳng vật cản ($500$).
 
 \subsubsection{Cấu trúc biến tối ưu, hệ ràng buộc và tối ưu tốc độ OSQP}
 Với chân trời $N$ bước và số vật cản xét đồng thời tối đa $M_{\max}$, véc-tơ biến quyết định $\mathbf{z} \in \mathbb{R}^{(4 + M_{\max})N}$ có kích thước cố định:
@@ -112,7 +112,7 @@ Hệ $(7 + 2M_{\max})N$ ràng buộc tuyến tính hai phía $\mathbf{l} \le \ma
     \centering
     \caption{Nguyên tắc phân cấp trọng số hàm chi phí QP-MPC và cấu hình bộ giải OSQP.}
     \label{tab:mpc_weights_cfg}
-    \begin{tabularx}{\textwidth}{llX}
+    \begin{tabularx}{\textwidth}{ll>{\raggedright\arraybackslash}X}
         \toprule
         Nhóm tham số & Thành phần & Nguyên tắc thiết kế và mức độ ưu tiên \\
         \midrule
@@ -139,7 +139,7 @@ Hệ $(7 + 2M_{\max})N$ ràng buộc tuyến tính hai phía $\mathbf{l} \le \ma
 \subsection{Giai đoạn 3: Hậu xử lý an toàn và cơ chế dự phòng}
 Nghiệm tối ưu thu được từ OSQP tiếp tục đi qua ba bước kiểm tra và làm mượt trước khi xuất ra cơ cấu chấp hành:
 \begin{itemize}
-    \item Kiểm tra van vạch vàng trên quỹ đạo dự đoán: Hệ thống chiếu các trạng thái dự báo ở nửa sau chân trời lên tọa độ Frenet. Nếu quỹ đạo tương lai có xu hướng cắt vượt qua vạch vàng nét liền sang làn ngược chiều, hệ thống lập tức kích hoạt phanh dừng an toàn và kẹp chặt góc lái.
+    \item Kiểm tra ngưỡng an toàn vạch vàng trên quỹ đạo dự đoán: Hệ thống chiếu các trạng thái dự báo ở nửa sau chân trời lên tọa độ Frenet. Nếu quỹ đạo tương lai có xu hướng cắt vượt qua vạch vàng nét liền sang làn ngược chiều, hệ thống lập tức kích hoạt phanh dừng an toàn và kẹp chặt góc lái.
     \item Giới hạn tốc độ biến thiên gia tốc đầu ra: Gia tốc giữa hai chu kỳ liên tiếp bị kẹp giới hạn độ giật nhằm loại bỏ các xung ga hoặc phanh đột ngột, với ngưỡng chặt hơn khi lưu thông bình thường và nới rộng hơn để kịp phản ứng khi phanh dừng phong tỏa đường.
     \item Cơ chế dự phòng và dịch chuyển khởi động ấm: Khi OSQP hội tụ, chuỗi điều khiển tương lai được lưu vào bộ đệm và quỹ đạo tối ưu được dịch chuyển để làm điểm khởi động ấm cho chu kỳ kế tiếp. Nếu bộ giải không hội tụ ở một chu kỳ, bộ điều khiển lấy tuần tự các lệnh còn lại trong bộ đệm của chu kỳ trước để duy trì lái an toàn và khởi tạo lại quỹ đạo danh định.
 \end{itemize}
