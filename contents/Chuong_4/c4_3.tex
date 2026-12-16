@@ -1,10 +1,12 @@
 
-\section{Thiết kế Khối Thu thập và Tiền xử lý Dữ liệu}
+\section{Thiết kế khối thu thập và tiền xử lý dữ liệu}
 
-Trong chu kỳ điều khiển $50\text{ Hz}$, hệ thống tiếp nhận đồng thời dữ liệu động học của phương tiện, hình ảnh mặt đường phía trước và thông tin các đối tượng xung quanh. Quá trình thu thập và tiền xử lý thực hiện hai nhiệm vụ chính: xác định hành lang di chuyển hợp lệ từ vạch kẻ đường và định vị, theo dõi trạng thái vật cản trong hệ tọa độ Frenet $(s, d)$.
+Trong chu kỳ điều khiển 20 Hz ($\Delta t = 50\text{ ms}$) của vòng lặp kín Adaptive AUTOSAR, hệ thống tiếp nhận đồng thời dữ liệu động học của phương tiện, thông tin hành lang mặt đường và danh sách các đối tượng xung quanh. Quá trình thu thập và tiền xử lý thực hiện hai nhiệm vụ chính: xác định hành lang di chuyển hợp lệ (kết hợp cơ chế nhận diện vạch kẻ đường bằng thị giác máy tính cổ điển cùng nhánh dự phòng bản đồ số OpenDRIVE) và định vị, theo dõi trạng thái vật cản trong hệ tọa độ Frenet $(s, d)$.
 
 \subsection{Nhận diện vạch kẻ đường và xác định hành lang di chuyển}
-Khối xử lý ảnh tiếp nhận luồng khung hình màu RGB từ camera gắn tại mũi xe để xác định biên hành lang hợp lệ. Trước khi trích xuất đặc trưng, hệ thống kiểm tra độ lệch góc hướng $|\Delta\psi|$ giữa thân xe và tiếp tuyến quỹ đạo tham chiếu. Nếu $|\Delta\psi| > \Delta\psi_{\max}$, giả thiết mặt phẳng đường song song với trục ngang camera bị vi phạm làm phép chiếu bị biến dạng. Khi đó, kết quả thị giác được bỏ qua để chuyển sang nhánh dự phòng từ bản đồ số.
+Lõi thuật toán C++20 (\texttt{YellowLineDetector}) tích hợp đầy đủ chuỗi xử lý ảnh từ luồng khung hình màu RGB của camera gắn tại mũi xe để xác định biên hành lang hợp lệ. Lưu ý rằng chuỗi xử lý thị giác máy tính dưới đây đã được hiện thực hoàn chỉnh trong thư viện \texttt{libs/perception\_core} (và vận hành trực tiếp ở phiên bản C++20 native); tuy nhiên, trong triển khai Adaptive AUTOSAR Giai đoạn 1 trên container PARA, do kênh truyền khung hình RGB qua \texttt{SOME/IP-TP} chưa được tích hợp, hàm \texttt{detect\_from\_rgb\_image} được gọi với con trỏ ảnh rỗng (\texttt{nullptr}) để tự động rẽ nhánh sang nguồn biên hành lang từ bản đồ số OpenDRIVE (\texttt{CorridorEvent} kết hợp bộ nhớ đệm \texttt{opendrive\_corridor\_cache.csv}) và vẫn đi qua tầng lọc mượt EMA chuẩn.
+
+Khi vận hành ở chế độ có khung hình RGB, trước khi trích xuất đặc trưng, hệ thống kiểm tra độ lệch góc hướng $|\Delta\psi|$ giữa thân xe và tiếp tuyến quỹ đạo tham chiếu. Nếu $|\Delta\psi| > \Delta\psi_{\max}$, giả thiết mặt phẳng đường song song với trục ngang camera bị vi phạm làm phép chiếu bị biến dạng. Khi đó, kết quả thị giác được bỏ qua để chuyển sang nhánh dự phòng từ bản đồ số.
 
 Khi điều kiện hình học thỏa mãn, hệ thống thiết lập lưới quan sát từ trên cao với độ phân giải không gian $r_{\text{bev}}$, bao phủ vùng mặt đường từ $X_{\min}$ đến $X_{\max}$ phía trước camera và $\pm Y_{\max}$ theo phương ngang. Tọa độ mặt đất $(X, Y)$ trên mặt phẳng $Z = 0$ được ánh xạ về tọa độ điểm ảnh $(u, v)$ thông qua phép biến đổi phối cảnh nghịch giải tích dựa trên mô hình camera lỗ kim:
 \begin{equation}
@@ -48,23 +50,23 @@ Các tham số ngưỡng của khối thu thập và tiền xử lý được t�
 
 \begin{table}[H]
     \centering
-    \caption{Các tham số cấu hình của Khối Thu thập và Tiền xử lý Dữ liệu.}
+    \caption{Các tham số cấu hình của khối thu thập và tiền xử lý dữ liệu.}
     \label{tab:perception_params}
     \begin{tabular}{llll}
         \toprule
-        Ký hiệu & Giá trị & Ý nghĩa & Cơ sở lựa chọn \\
+        \textbf{Ký hiệu} & \textbf{Giá trị} & \textbf{Ý nghĩa} & \textbf{Cơ sở lựa chọn} \\
         \midrule
-        $\Delta\psi_{\max}$ & $0{,}12\text{ rad}$ & Ngưỡng lệch hướng cho phép IPM & Tránh sai số chiếu phẳng khi xe vào cua gắt \\
-        $r_{\text{bev}}$ & $0{,}10\text{ m/ô}$ & Độ phân giải lưới quan sát BEV & Cân bằng độ chi tiết vạch đường và tốc độ xử lý \\
-        $W_{\text{cross}}$ & $0{,}80\text{ m}$ & Bề rộng tối thiểu dải tô ngang bị lọc & Lớn hơn bề rộng vạch dọc, nhỏ hơn vạch dừng \\
-        $N_{\text{win}},\, \eta_{\text{solid}}$ & $18,\; 0{,}68$ & Số cửa sổ trượt và ngưỡng lấp đầy & Phân biệt tin cậy vạch liền và vạch đứt \\
-        $c_{\min},\, \alpha_{\text{EMA}}$ & $0{,}5,\; 0{,}15$ & Ngưỡng tin cậy và hệ số lọc EMA & Lọc nhiễu khung hình nhưng vẫn bám kịp độ cong \\
-        $\tau_{\text{hold}}$ & $1{,}2\text{ s}$ & Thời gian giữ trạng thái vạch vàng & Duy trì ràng buộc khi vạch bị che khuất tạm thời \\
-        $r_{\text{safe}}$ & $1{,}35\text{ m}$ & Bán kính đệm an toàn thân xe & Tổng nửa bề rộng xe $1{,}00\text{ m}$ và lề $0{,}35\text{ m}$ \\
-        $R_{\text{fwd}},\, \Theta_{\text{FOV}}$ & $28{,}0\text{ m},\; 120^\circ$ & Tầm quét và góc mở vùng xa & Đủ tầm nhìn cho chân trời dự đoán và phanh dừng \\
-        $R_{\text{sur}},\, s_{\text{drop}}$ & $10{,}0\text{ m},\; 3{,}0\text{ m}$ & Bán kính vùng gần và ngưỡng xóa track & Khử điểm mù hai bên và giải phóng xe đã vượt \\
-        $v_{\text{mov}}$ & $0{,}2\text{ m/s}$ & Ngưỡng nhận diện đối tượng di động & Loại bỏ nhiễu dao động vị trí của vật cản tĩnh \\
-        $v_{d,\min},\, \kappa_{\text{cross}},\, v_{s,\max}$ & $1{,}5\text{ m/s},\; 1{,}5,\; 3{,}0\text{ m/s}$ & Ngưỡng phân loại vật cản cắt ngang & Tách biệt xe cắt ngang với xe chuyển làn bình thường \\
+        $\Delta\psi_{\max}$ & $0.12\text{ rad}$ & Ngưỡng lệch hướng cho phép IPM & Tránh sai số chiếu phẳng khi xe vào cua gắt \\
+        $r_{\text{bev}}$ & $0.10\text{ m/ô}$ & Độ phân giải lưới quan sát BEV & Cân bằng độ chi tiết vạch đường và tốc độ xử lý \\
+        $W_{\text{cross}}$ & $0.80\text{ m}$ & Bề rộng tối thiểu dải tô ngang bị lọc & Lớn hơn bề rộng vạch dọc, nhỏ hơn vạch dừng \\
+        $N_{\text{win}},\, \eta_{\text{solid}}$ & $18,\; 0.68$ & Số cửa sổ trượt và ngưỡng lấp đầy & Phân biệt tin cậy vạch liền và vạch đứt \\
+        $c_{\min},\, \alpha_{\text{EMA}}$ & $0.5,\; 0.15$ & Ngưỡng tin cậy và hệ số lọc EMA & Lọc nhiễu khung hình nhưng vẫn bám kịp độ cong \\
+        $\tau_{\text{hold}}$ & $1.2\text{ s}$ & Thời gian giữ trạng thái vạch vàng & Duy trì ràng buộc khi vạch bị che khuất tạm thời \\
+        $r_{\text{safe}}$ & $1.35\text{ m}$ & Bán kính đệm an toàn thân xe & Tổng nửa bề rộng xe $1.00\text{ m}$ và lề $0.35\text{ m}$ \\
+        $R_{\text{fwd}},\, \Theta_{\text{FOV}}$ & $28.0\text{ m},\; 120^\circ$ & Tầm quét và góc mở vùng xa & Đủ tầm nhìn cho chân trời dự đoán và phanh dừng \\
+        $R_{\text{sur}},\, s_{\text{drop}}$ & $10.0\text{ m},\; 3.0\text{ m}$ & Bán kính vùng gần và ngưỡng xóa track & Khử điểm mù hai bên và giải phóng xe đã vượt \\
+        $v_{\text{mov}}$ & $0.2\text{ m/s}$ & Ngưỡng nhận diện đối tượng di động & Loại bỏ nhiễu dao động vị trí của vật cản tĩnh \\
+        $v_{d,\min},\, \kappa_{\text{cross}},\, v_{s,\max}$ & $1.5\text{ m/s},\; 1.5,\; 3.0\text{ m/s}$ & Ngưỡng phân loại vật cản cắt ngang & Tách biệt xe cắt ngang với xe chuyển làn bình thường \\
         \bottomrule
     \end{tabular}
 \end{table}

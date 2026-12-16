@@ -1,4 +1,4 @@
-\section{Hệ tọa độ Frenet và Cơ sở hình học biểu diễn môi trường}
+\section{Hệ tọa độ Frenet và cơ sở hình học biểu diễn môi trường}
 
 \subsection{Phép chiếu tọa độ Frenet}
 Trong bài toán bám đường cong và né tránh vật cản, việc thiết lập ràng buộc biên làn đường trực tiếp trong hệ tọa độ Descartes $(x, y)$ gặp khó khăn do biên đường biến thiên phi tuyến theo độ cong. Chuyển sang hệ tọa độ Frenet $(s, d)$ gắn với đường cong tham chiếu cho phép tách độc lập chuyển động dọc theo tim đường $s$ và chuyển động lệch ngang vuông góc với tim đường $d$.
@@ -39,7 +39,7 @@ Giao điểm của tia nhìn với mặt phẳng mặt đường, ứng với đ
     \label{eq:ipm_ground}
 \end{equation}
 
-\subsection{Hàm bao mượt S-Curve và Siêu phẳng phân tách}
+\subsection{Hàm bao mượt S-Curve và siêu phẳng phân tách}
 Trong bài toán né vật cản trên không gian quy hoạch toàn phương lồi, miền không gian trống bị chia tách bởi vật cản là một miền không lồi. Để dẫn hướng bộ điều khiển đi vào khe trống hợp lệ và bảo toàn tính lồi của bài toán tối ưu, hai cơ chế toán học được kết hợp:
 \begin{enumerate}
     \item Định hình quỹ đạo chuyển làn mượt S-Curve: Sử dụng hàm bao Raised-Cosine $w(s) \in [0, 1]$ trên các đoạn tiếp cận $[s_{\text{app}}, s_{\text{hold,start}}]$, giữ làn $[s_{\text{hold,start}}, s_{\text{hold,end}}]$ và trả lái $[s_{\text{hold,end}}, s_{\text{ret}}]$:
@@ -54,12 +54,12 @@ Trong bài toán né vật cản trên không gian quy hoạch toàn phương l�
     \end{equation}
     Hàm $w(s)$ khả vi liên tục cấp $C^1$ tại các điểm nối, giúp tạo độ dịch chuyển ngang $d_{\text{shift}}(s) = w(s)\,d_{\text{target}}$ trơn mượt mà không gây xung kích góc lái.
 
-    \item Ràng buộc siêu phẳng phân tách: Sau khi xác định hướng vượt $s_{\text{pass}} \in \{+1, -1\}$, vùng cấm của vật cản được chuyển thành một bất đẳng thức tuyến tính định nghĩa nửa không gian lồi an toàn theo tọa độ ngang Frenet:
+    \item Ràng buộc siêu phẳng phân tách: Sau khi xác định hướng vượt $s_{\text{pass}} \in \{+1, -1\}$, vùng cấm của vật cản thứ $m$ được chuyển thành một bất đẳng thức tuyến tính có biến bù mềm không âm $\varepsilon_{\text{obs},m,k} \ge 0$, định nghĩa nửa không gian lồi an toàn theo tọa độ ngang Frenet \cite{werling2010frenet}:
     \begin{equation}
-        s_{\text{pass}} \cdot d_k \ge s_{\text{pass}} \cdot d_{\text{obs,bound}} + r_{\text{safe}}
+        s_{\text{pass}} \cdot d_k + \varepsilon_{\text{obs},m,k} \ge s_{\text{pass}} \cdot d_{\text{obs,bound}} + r_{\text{safe}}
         \label{eq:separating_hyperplane}
     \end{equation}
-    trong đó $d_{\text{obs,bound}}$ là biên bao ngang của vật cản và $r_{\text{safe}}$ là bán kính đệm an toàn bao gồm nửa bề rộng thân xe.
+    trong đó $d_{\text{obs,bound}} = d_{\max}$ khi vượt phải ($s_{\text{pass}} = +1$) và $d_{\text{obs,bound}} = d_{\min}$ khi vượt trái ($s_{\text{pass}} = -1$), còn $r_{\text{safe}} = 1.35\text{ m}$ là bán kính đệm an toàn bao gồm nửa bề rộng thân xe ($1.00\text{ m}$) và đệm sườn ($0.35\text{ m}$).
 \end{enumerate}
 
 \subsection{Định lý trục phân tách}

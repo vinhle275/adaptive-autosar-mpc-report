@@ -1,6 +1,6 @@
-\section{MPC và Tuyến tính hóa lặp}
+\section{MPC và tuyến tính hóa lặp}
 
-\subsection{Nguyên lý tổng quát của MPC}
+\subsection{Nguyên lý tổng quát của MPC}\label{subsec:mpc_general_principle}
 Điều khiển dự báo theo mô hình (MPC) là phương pháp điều khiển tối ưu theo thời gian rời rạc, sử dụng mô hình toán học của đối tượng để dự báo diễn biến tương lai và tìm ra chuỗi tín hiệu điều khiển tối ưu trong một cửa sổ thời gian hữu hạn. Khác với các bộ điều khiển kinh điển như PID hay LQR, MPC cho phép tối ưu hóa đồng thời nhiều mục tiêu (bám quỹ đạo, tiết kiệm năng lượng, độ êm dịu) trong khi vẫn tôn trọng nghiêm ngặt các giới hạn vật lý của hệ thống.
 
 Tại mỗi thời điểm lấy mẫu thực $t$, xuất phát từ trạng thái đo lường (hoặc ước lượng) hiện tại $X(t)$, bộ điều khiển giải một bài toán tối ưu hóa có ràng buộc trên chân trời dự đoán gồm $N$ bước ($k = 0, 1, \dots, N-1$):
@@ -8,6 +8,7 @@ Tại mỗi thời điểm lấy mẫu thực $t$, xuất phát từ trạng th�
     \min_{X_{1:N},\, U} \; J(X_{0:N}, U) = \underbrace{\Phi(X_N)}_{\text{Chi phí biên}} + \sum_{k=0}^{N-1} \underbrace{\ell(X_k, u_k)}_{\text{Chi phí tức thời}}
     \label{eq:mpc_general_cost}
 \end{equation}
+Trong hiện thực thực tế cho bài toán bám quỹ đạo cục bộ với chân trời ngắn (Chương~\ref{chap:design}), thành phần chi phí biên $\Phi(X_N)$ có thể được lược bỏ khi mục tiêu bám hình học và vận tốc tham chiếu đã được gán trực tiếp dọc theo toàn bộ các bước $k = 0 \dots N-1$.
 thỏa mãn hệ điều kiện ràng buộc:
 \begin{equation}
     \begin{cases}

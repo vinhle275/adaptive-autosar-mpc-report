@@ -14,7 +14,7 @@ Về mặt triển khai vật lý và logic, kiến trúc toàn hệ thống đ�
     \item \textbf{Vai trò của môi trường Docker:} Container Docker được sử dụng như một môi trường tích hợp và biên dịch thống nhất, tích hợp sẵn bộ công cụ \texttt{PARA SDK}, trình biên dịch C++20 và thư viện giải quy hoạch toàn phương \texttt{OSQP} \cite{stellato2020osqp}. Nhờ đó, toàn bộ mã nguồn ứng dụng và bộ tệp cấu hình Manifest JSON có thể được đóng gói nhất quán, loại bỏ sự phụ thuộc vào cấu hình máy trạm phát triển.
 \end{itemize}
 
-\subsection{Phân định ranh giới kiến trúc theo tư duy Hộp đen (\emph{Boundary Contracts})}
+\subsection{Phân định ranh giới kiến trúc theo tư duy hộp đen (\emph{Boundary Contracts})}
 
 Trong quy trình phát triển phần mềm ô tô chuẩn V-Model \cite{autosar_ap_methodology}, kiến trúc sư hệ thống và tích hợp Adaptive AUTOSAR xem khối mã nguồn xử lý thuật toán (bộ lập kế hoạch né cục bộ, bộ giải tối ưu QP-MPC, nhận thức vật cản và giám sát an toàn) như một hộp đen (\emph{Black-box}). Thay vì can thiệp vào logic hội tụ bên trong thuật toán, kiến trúc hệ thống tập trung kiểm soát chặt chẽ \textbf{4 hợp đồng ở đường biên (\emph{Boundary Contracts})} như tổng hợp tại Bảng~\ref{tab:ch4_boundary_contracts}:
 
@@ -92,8 +92,8 @@ Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cit
             % ARA Middleware Layer (Total width = 4*3.705 + 3*0.35 = 15.87cm)
             \node[midbox, below=1.05cm of applayer.south, anchor=north east, xshift=-0.175cm] (m2) {\textbf{Comm. Mgmt (\texttt{CM})}\\Giao tiếp \texttt{ara::com},\\SOME/IP \& SD (UDP)};
             \node[midbox, left=0.35cm of m2] (m1) {\textbf{Execution Mgmt (\texttt{EM})}\\Điều phối \texttt{MachineFG}\\(\texttt{Off} $\rightarrow$ \texttt{Startup})};
-            \node[midbox, right=0.35cm of m2] (m3) {\textbf{State Mgmt (\texttt{SM})}\\Điều phối trạng thái\\chức năng hệ thống};
-            \node[midbox, right=0.35cm of m3] (m4) {\textbf{Log \& Trace (\texttt{DLT})}\\Ghi nhật ký thời gian thực\\(\texttt{ara::log}, AppID: \texttt{MPCC})};
+            \node[midbox, right=0.35cm of m2] (m3) {\textbf{State Mgmt (\texttt{SM})}\\Định nghĩa ARXML\\(chưa kích hoạt GĐ 1)};
+            \node[midbox, right=0.35cm of m3] (m4) {\textbf{Log \& Trace (\texttt{DLT})}\\Ghi nhật ký thời gian thực\\(\texttt{ara::log}, AppID: \texttt{MPC\_})};
 
             \begin{pgfonlayer}{background}
                 \node[layer, draw=teal!75!black, fill=teal!3, fit=(m1)(m4), inner sep=10pt, label={[fill=white, inner sep=2pt]below:{\scriptsize\bfseries\color{teal!75!black}Tầng Middleware Nền tảng ARA (\emph{AUTOSAR Runtime for Adaptive Applications} -- PARA Runtime)}}] (aralayer) {};
@@ -119,9 +119,9 @@ Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cit
           \end{itemize}
     \item \textbf{Tầng Middleware Nền tảng ARA (\emph{AUTOSAR Runtime for Adap\-tive Ap\-pli\-ca\-tions}):} Cung cấp môi trường thực thi chuẩn hóa trên nền hệ điều hành Linux/POSIX PSE51, được cấu hình động thông qua các tệp \emph{Manifest JSON} của PARA Runtime \cite{autosar_ap_exp_design}:
           \begin{itemize}
-              \item \emph{Execution Management (\texttt{EM} -- \texttt{ara::exec}):} Điều phối vòng đời khởi chạy và thu hồi tiến trình dựa trên máy trạng thái \texttt{MachineFG} (chuyển từ \texttt{Off} sang \texttt{Startup}), kiểm soát phụ thuộc khởi động (\texttt{CM:Running}) và giám sát trạng thái báo cáo \texttt{kRunning} \cite{autosar_ap_sws_em}.
+              \item \emph{Execution Management (\texttt{EM} -- \texttt{ara::exec}):} Điều phối vòng đời khởi chạy và thu hồi tiến trình dựa trên máy trạng thái \texttt{MachineFG} (chuyển từ \texttt{Off} sang \texttt{Startup} trong runtime Docker) và giám sát trạng thái báo cáo \texttt{kRunning} \cite{autosar_ap_sws_em}.
               \item \emph{Communication Management (\texttt{CM} -- \texttt{ara::com}):} Đóng vai trò kênh truyền thông tường minh duy nhất theo chuẩn POSIX PSE51, đảm nhận tuần tự hóa dữ liệu nhị phân, khám phá dịch vụ động (SOME/IP-SD) và định tuyến gói tin UDP \cite{autosar_ap_sws_cm}.
-              \item \emph{State Management (\texttt{SM}) \& Diagnostic Log and Trace (\texttt{DLT}):} \texttt{SM} điều phối chuyển đổi trạng thái hoạt động của máy thông qua danh sách hành động Action Lists với ngưỡng \texttt{maxActionListDuration = 5 s} \cite{autosar_ap_sws_sm}; \texttt{DLT} (\texttt{ara::log}) thu thập nhật ký vận hành tập trung thông qua định danh ứng dụng \texttt{MPCC}.
+              \item \emph{State Management (\texttt{SM}) \& Diagnostic Log and Trace (\texttt{DLT}):} \texttt{SM} được mô hình hóa sẵn trong ARXML trên PAIO với \texttt{maxActionListDuration = 5 s} \cite{autosar_ap_sws_sm} để thỏa mãn ràng buộc kiểm tra mô hình (tuy nhiên container Docker PARA ở Giai đoạn 1 chỉ kích hoạt \texttt{EM} và \texttt{CM}, chưa khởi chạy tiến trình \texttt{SM}); \texttt{DLT} (\texttt{ara::log}) thu thập nhật ký vận hành với định danh thực thi \texttt{MPC\_} (từ thiết kế \texttt{MPCC} trong ARXML).
           \end{itemize}
 \end{enumerate}
 

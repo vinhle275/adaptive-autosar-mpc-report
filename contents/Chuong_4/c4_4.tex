@@ -1,4 +1,4 @@
-\section{Phương pháp Thiết kế Khối Tính toán Điều khiển MPC}
+\section{Phương pháp thiết kế khối tính toán điều khiển MPC}
 
 \subsection{Tổng quan chức năng và kiến trúc xử lý ba giai đoạn}
 Nhiệm vụ của khối điều khiển là tính toán hai tín hiệu chấp hành tối ưu gồm góc lái bánh trước $\delta$ và gia tốc dọc $a$ tại mỗi chu kỳ lấy mẫu. Bộ điều khiển dự báo chuyển động của xe trên chân trời $N$ bước với bước tích phân nội bộ $\Delta t$.
@@ -94,7 +94,7 @@ Thành phần thứ ba áp dụng lên các biến bù không âm $\varepsilon \
     J_{\text{nới lỏng}} = \sum_{k=0}^{N-1} \Big( w_{q,l}\,\varepsilon_{\text{left},k}^2 + w_{l,l}\,\varepsilon_{\text{left},k} + w_{q,r}\,\varepsilon_{\text{right},k}^2 + w_{l,r}\,\varepsilon_{\text{right},k} \Big) + \sum_{m=0}^{M_{\max}-1} \sum_{k=0}^{N-1} \Big( w_{q,o}\,\varepsilon_{\text{obs},m,k}^2 + w_{l,o}\,\varepsilon_{\text{obs},m,k} \Big)
     \label{eq:cost_slack_detail}
 \end{equation}
-Mỗi biến bù chịu đồng thời cả thành phần phạt bậc hai và bậc một với hệ số phạt rất lớn so với các trọng số bám đường. Sự có mặt của thành phần bậc một đóng vai trò phạt chính xác giúp ép biến bù về đúng $0$ bất cứ khi nào bài toán gốc khả thi. Thứ tự độ lớn của trọng số phân cấp rõ mức độ ưu tiên bảo vệ: cao nhất là biên trái khi có vạch vàng nét liền cấm lấn làn ngược chiều, tiếp theo là siêu phẳng giữ khoảng cách tránh vật cản, và sau cùng là mép phải mặt đường.
+Mỗi biến bù chịu đồng thời cả thành phần phạt bậc hai và bậc một với hệ số phạt rất lớn so với các trọng số bám đường. Sự có mặt của thành phần bậc một đóng vai trò phạt chính xác giúp ép biến bù về đúng $0$ bất cứ khi nào bài toán gốc khả thi. Ở thành phần phạt bậc hai (chi phối khi độ vi phạm lớn), thứ tự ưu tiên bảo vệ là: cao nhất là biên trái có vạch vàng nét liền ($25000$), tiếp theo là siêu phẳng vật cản ($20000$), và sau cùng là mép phải mặt đường ($8000$). Ở thành phần phạt bậc một (ép nghiệm về đúng $0$ khi vi phạm nhỏ), biên vạch vàng vẫn giữ mức cao nhất ($2500$), tiếp đến là mép phải mặt đường ($800$) và siêu phẳng vật cản ($500$).
 
 \subsubsection{Cấu trúc biến tối ưu, hệ ràng buộc và tối ưu tốc độ OSQP}
 Với chân trời $N$ bước và số vật cản xét đồng thời tối đa $M_{\max}$, véc-tơ biến quyết định $\mathbf{z} \in \mathbb{R}^{(4 + M_{\max})N}$ có kích thước cố định:
@@ -110,28 +110,32 @@ Hệ $(7 + 2M_{\max})N$ ràng buộc tuyến tính hai phía $\mathbf{l} \le \ma
 
 \begin{table}[htbp]
     \centering
-    \caption{Nguyên tắc phân cấp trọng số hàm chi phí QP-MPC và cấu hình bộ giải OSQP.}
+    \caption{Bộ giá trị trọng số hàm chi phí QP-MPC, cấu hình OSQP và tham số hình học an toàn (trích từ \texttt{config\_constants.hpp} và \texttt{qp\_solver.hpp}).}
     \label{tab:mpc_weights_cfg}
-    \begin{tabularx}{\textwidth}{llX}
+    \begin{tabularx}{\textwidth}{lllX}
         \toprule
-        Nhóm tham số & Thành phần & Nguyên tắc thiết kế và mức độ ưu tiên \\
+        \textbf{Nhóm tham số} & \textbf{Thành phần} & \textbf{Giá trị} & \textbf{Vai trò và nguyên tắc thiết kế} \\
         \midrule
-        \multirow{4}{*}{Bám quỹ đạo} & Trọng số tọa độ $w_x, w_y$ & Mức thấp -- Dẫn hướng tổng thể, giảm thêm khi phanh dừng \\
-         & Trọng số vận tốc $w_v$ & Mức trung bình -- Bám tốc độ, tăng rất cao khi dừng phong tỏa \\
-         & Trọng số góc hướng $w_\theta$ & Mức cao -- Giữ thân xe song song với tiếp tuyến làn đường \\
-         & Trọng số lệch ngang $w_{\text{lat}}$ & Mức trung bình cao -- Tăng độ cứng bám tâm làn theo phương ngang \\
+        \multirow{4}{*}{Bám quỹ đạo} & $w_x, w_y$ & $2.0$ & Mức thấp -- dẫn hướng tổng thể, giảm thêm khi phanh dừng \\
+         & $w_v$ & $12.0$ & Mức trung bình -- bám tốc độ, tăng cao khi dừng phong tỏa \\
+         & $w_\theta$ & $120.0$ & Mức cao -- giữ thân xe song song với tiếp tuyến làn đường \\
+         & $w_{\text{lat}}$ & $30.0$ & Mức trung bình cao -- tăng độ cứng bám tâm làn phương ngang \\
         \midrule
-        \multirow{4}{*}{Điều khiển} & Trọng số góc lái $w_\delta$ & Mức trung bình -- Hạn chế biên độ đánh lái dư thừa \\
-         & Trọng số gia tốc $w_a$ & Mức thấp -- Giảm tiêu hao năng lượng ga và phanh \\
-         & Trọng số tốc độ lái $w_{\dot{\delta}}$ & Mức rất cao -- Triệt tiêu dao động vô lăng và bù trễ pha \\
-         & Trọng số độ giật $w_{\dot{a}}$ & Mức cao -- Làm mượt biến thiên gia tốc dọc \\
+        \multirow{4}{*}{Điều khiển} & $w_\delta$ & $25.0$ & Hạn chế biên độ đánh lái dư thừa \\
+         & $w_a$ & $2.0$ & Giảm tiêu hao năng lượng ga và phanh \\
+         & $w_{\dot{\delta}}$ & $300.0$ & Rất cao -- triệt tiêu dao động vô lăng và bù trễ pha \\
+         & $w_{\dot{a}}$ & $50.0$ & Làm mượt biến thiên gia tốc dọc \\
         \midrule
-        \multirow{3}{*}{Biến bù nới lỏng} & Phạt biên phải mặt đường & Mức cực cao -- Hạn chế xe lấn ra ngoài lề phải \\
-         & Phạt siêu phẳng vật cản & Cao hơn lề phải -- Ưu tiên giữ khoảng cách an toàn khi né \\
-         & Phạt vạch vàng nét liền & Mức cao nhất -- Ngăn chặn tuyệt đối hành vi lấn làn ngược chiều \\
+        \multirow{3}{*}{Biến bù (bậc 2 / 1)} & Mép phải mặt đường & $8000 / 800$ & Hạn chế xe lấn ra ngoài mép phải ($+3.90\text{ m}$) \\
+         & Siêu phẳng vật cản & $20000 / 500$ & Ưu tiên giữ bán kính an toàn $r_{\text{safe}} = 1.35\text{ m}$ khi né \\
+         & Vạch vàng nét liền & $25000 / 2500$ & Cao nhất -- ngăn lấn làn ngược chiều ($-0.45\text{ m}$) \\
         \midrule
-        \multirow{2}{*}{Bộ giải OSQP} & Tham số ADMM $\rho, \sigma, \alpha$ & Cân bằng tốc độ hội tụ, ổn định số học và nới lỏng quá mức \\
-         & Tính năng tối ưu thực thi & Bật khởi động ấm, điều chỉnh $\rho$ thích nghi và đánh bóng nghiệm \\
+        \multirow{2}{*}{Bộ giải OSQP} & $\rho, \sigma, \alpha$ & $0.1,\; 10^{-6},\; 1.6$ & Cân bằng tốc độ hội tụ ADMM và ổn định số học \\
+         & $\text{max\_iter},\; \varepsilon_{\text{abs/rel}}$ & $400,\; 10^{-4}$ & Bật warm-start, adaptive $\rho$ và polishing \\
+        \midrule
+        \multirow{3}{*}{Vật lý \& An toàn} & $N, \Delta t_{\text{MPC}}, L$ & $10,\; 0.10\text{ s},\; 2.875\text{ m}$ & Chân trời $1.0\text{ s}$ (1 vòng RTI); $\delta_{\max} = 70^\circ$, $a \in [-4.1, 10.0]\text{ m/s}^2$ \\
+         & Hành lang \& $s_{\text{req}}$ & $[-0.45, +3.90]\text{ m}$ & $L_f = L_r = 2.40\text{ m}$; ngưỡng lách so le $s_{\text{req}} = 17.3\text{ m}$ \\
+         & Vùng nguy hiểm SAT & $2.4 \times 6.0\text{ m}$ & Thời gian giữ an toàn $\tau_{\text{hold}} = 2.0\text{ s}$; ngưỡng $v \ge 0.2\text{ m/s}$ \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -139,7 +143,7 @@ Hệ $(7 + 2M_{\max})N$ ràng buộc tuyến tính hai phía $\mathbf{l} \le \ma
 \subsection{Giai đoạn 3: Hậu xử lý an toàn và cơ chế dự phòng}
 Nghiệm tối ưu thu được từ OSQP tiếp tục đi qua ba bước kiểm tra và làm mượt trước khi xuất ra cơ cấu chấp hành:
 \begin{itemize}
-    \item Kiểm tra van vạch vàng trên quỹ đạo dự đoán: Hệ thống chiếu các trạng thái dự báo ở nửa sau chân trời lên tọa độ Frenet. Nếu quỹ đạo tương lai có xu hướng cắt vượt qua vạch vàng nét liền sang làn ngược chiều, hệ thống lập tức kích hoạt phanh dừng an toàn và kẹp chặt góc lái.
+    \item Kiểm tra ngưỡng an toàn vạch vàng trên quỹ đạo dự đoán: Hệ thống chiếu các trạng thái dự báo ở nửa sau chân trời lên tọa độ Frenet. Nếu quỹ đạo tương lai có xu hướng cắt vượt qua vạch vàng nét liền sang làn ngược chiều, hệ thống lập tức kích hoạt phanh dừng an toàn và kẹp chặt góc lái.
     \item Giới hạn tốc độ biến thiên gia tốc đầu ra: Gia tốc giữa hai chu kỳ liên tiếp bị kẹp giới hạn độ giật nhằm loại bỏ các xung ga hoặc phanh đột ngột, với ngưỡng chặt hơn khi lưu thông bình thường và nới rộng hơn để kịp phản ứng khi phanh dừng phong tỏa đường.
     \item Cơ chế dự phòng và dịch chuyển khởi động ấm: Khi OSQP hội tụ, chuỗi điều khiển tương lai được lưu vào bộ đệm và quỹ đạo tối ưu được dịch chuyển để làm điểm khởi động ấm cho chu kỳ kế tiếp. Nếu bộ giải không hội tụ ở một chu kỳ, bộ điều khiển lấy tuần tự các lệnh còn lại trong bộ đệm của chu kỳ trước để duy trì lái an toàn và khởi tạo lại quỹ đạo danh định.
 \end{itemize}

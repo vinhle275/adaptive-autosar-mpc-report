@@ -32,7 +32,7 @@ Tác động điều khiển lên phương tiện được biểu diễn bởi v
 \begin{itemize}
     \item Ràng buộc góc đánh lái $\delta_k \in [-\delta_{\max}, \delta_{\max}]$: giới hạn bởi góc xoay cơ khí cực đại của hệ thống lái, với $\delta_k < 0$ khi rẽ trái và $\delta_k > 0$ khi rẽ phải.
     \item Ràng buộc gia tốc dọc $a_k \in [-a'_{\max}, a_{\max}]$: phản ánh giới hạn vật lý của hệ thống truyền động và phanh, trong đó $-a'_{\max}$ là gia tốc giảm tốc cực đại khi phanh và $a_{\max}$ là gia tốc tăng tốc cực đại khi đạp ga.
-    \item Ràng buộc vận tốc dọc $v_k \in [v_{\min}, v_{\max}]$ và giới hạn tốc độ biến thiên điều khiển $\Delta\delta_k, \Delta a_k$ nhằm đảm bảo tính êm dịu và chống giật cho chuyển động của phương tiện.
+    \item Ràng buộc vận tốc dọc $v_k \in [v_{\min}, v_{\max}]$ nhằm đảm bảo vận hành trong dải tốc độ cho phép; đồng thời tốc độ biến thiên điều khiển $(\Delta\delta_k, \Delta a_k)$ được phạt mềm trực tiếp trong hàm mục tiêu QP và kẹp cứng bằng bộ giới hạn tốc độ biến thiên (slew-rate limiter) ở bước hậu xử lý để đảm bảo tính êm dịu và chống giật cho chuyển động của phương tiện.
 \end{itemize}
 
 \subsection{Mô hình dự đoán rời rạc và phương trình tuyến tính hóa}
@@ -47,7 +47,7 @@ Phương trình động học thời gian liên tục $\dot{X} = f(X, u)$ tại 
     \label{eq:mpc_continuous}
 \end{equation}
 
-Khi chọn điểm quy chiếu vị trí $(x_k, y_k)$ trực tiếp tại tâm trục bánh sau, tương ứng $l_r = 0$ hay $\beta \equiv 0$, véc-tơ vận tốc của điểm quy chiếu luôn hướng dọc theo trục dọc thân xe do bánh sau không có góc lái. Khi đó, các thành phần lượng giác rút gọn một cách chính xác về mặt hình học thành $\cos(\theta)$ và $\sin(\theta)$ với $\cos\beta = 1$ mà không cần đến phép xấp xỉ góc trượt nhỏ. Rời rạc hóa hệ phương trình theo phương pháp Euler thuận với bước tích phân nội bộ $\Delta t$, ta thu được phương trình chuyển trạng thái rời rạc $X_{k+1} = f_d(X_k, u_k)$ tại bước dự đoán $k \in \{0, 1, \dots, N-1\}$:
+Khi chọn điểm quy chiếu vị trí $(x_k, y_k)$ trực tiếp tại tâm trục bánh sau, tương ứng $l_r = 0$ hay $\beta \equiv 0$, véc-tơ vận tốc của điểm quy chiếu luôn hướng dọc theo trục dọc thân xe do bánh sau không có góc lái \cite{kong2015kinematic}. Khi tích hợp với môi trường mô phỏng CARLA (vốn trả về tọa độ tâm hình học thân xe với $L_f = L_r = 2.40\text{ m}$), hệ thống sử dụng phép xấp xỉ đồng nhất điểm quy chiếu này ở dải tốc độ đô thị thấp ($\le 10\text{ m/s}$), cho sai lệch hình học không đáng kể trong phạm vi chân trời dự báo $1.0\text{ s}$. Khi đó, các thành phần lượng giác rút gọn thành $\cos(\theta)$ và $\sin(\theta)$ với $\cos\beta = 1$. Rời rạc hóa hệ phương trình theo phương pháp Euler thuận với bước tích phân nội bộ $\Delta t$, ta thu được phương trình chuyển trạng thái rời rạc $X_{k+1} = f_d(X_k, u_k)$ tại bước dự đoán $k \in \{0, 1, \dots, N-1\}$:
 \begin{equation}
     \begin{cases}
         x_{k+1} = x_k + v_k \cdot \cos(\theta_k) \cdot \Delta t \\
@@ -81,7 +81,7 @@ Hệ phương trình tuyến tính hóa từ~\eqref{eq:mpc_discrete} và~\eqref{
     U^* = \begin{bmatrix} \delta_0^* & a_0^* & \delta_1^* & a_1^* & \dots & \delta_{N-1}^* & a_{N-1}^* \end{bmatrix}^T \in \mathbb{R}^{2N}
     \label{eq:mpc_optimal_sequence}
 \end{equation}
-Chuỗi điều khiển $U^*$ sau đó được thực thi theo nguyên lý cửa sổ trượt đã trình bày ở Mục~1.1.
+Chuỗi điều khiển $U^*$ sau đó được thực thi theo nguyên lý cửa sổ trượt đã trình bày ở Mục~\ref{subsec:mpc_general_principle}.
 
 
 % ==============================================================================

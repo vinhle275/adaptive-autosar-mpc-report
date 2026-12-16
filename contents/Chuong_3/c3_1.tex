@@ -1,5 +1,5 @@
 % !TEX root = ../../main.tex
-\chapter{Cơ sở lý thuyết}
+\chapter{Cơ sở lý thuyết}\label{chap:theory}
 
 % \input{contents/Chuong_3/c3_1_architecture.tex}
 % \input{contents/Chuong_3/c3_1_methodology.tex}
@@ -8,7 +8,7 @@
 
 Sự phát triển của các hệ thống hỗ trợ lái nâng cao (ADAS) và xe tự hành đặt ra yêu cầu xử lý đồng thời lượng dữ liệu lớn từ nhiều cảm biến, thực thi các thuật toán tối ưu hóa theo thời gian thực và hỗ trợ cập nhật phần mềm linh hoạt qua mạng. Kiến trúc truyền thống \emph{Classic AUTOSAR} -- vốn dựa trên liên kết tĩnh mã nguồn ngôn ngữ C, giao tiếp hướng tín hiệu CAN/LIN và hệ điều hành thời gian thực OSEK -- không còn đáp ứng được các tác vụ tính toán hiệu năng cao. Để giải quyết bài toán này, tổ chức AUTOSAR đã ban hành chuẩn \textbf{AUTOSAR Adaptive Platform} R25-11, xây dựng trên nền tảng hệ điều hành chuẩn \texttt{POSIX} và ngôn ngữ lập trình \texttt{C++} hiện đại \cite{autosar_ap_exp_arch, autosar_ap_exp_design}.
 
-\subsection{Góc nhìn Logic và Môi trường thực thi ARA}
+\subsection{Góc nhìn logic và môi trường thực thi ARA}
 
 Khác với Classic Platform (nơi toàn bộ phần mềm được biên dịch thành một ảnh nhị phân duy nhất trên vi điều khiển), các ứng dụng trên Adaptive Platform (\emph{Adaptive Applications} -- AA) thực thi dưới dạng các tiến trình hệ điều hành độc lập, có thể khởi chạy, phân bổ tài nguyên và dừng động trong suốt vòng đời vận hành của phương tiện \cite{autosar_ap_exp_arch}. Bảng~\ref{tab:ch3_classic_vs_adaptive} đối chiếu các đặc trưng kỹ thuật cốt lõi giữa hai nền tảng:
 
@@ -57,7 +57,7 @@ Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \
     \item \textbf{Thiết kế giao diện không ngoại lệ (\emph{Exception-less API}):} Nhằm đáp ứng các tiêu chuẩn an toàn chức năng ISO~26262 / ASIL và kiểm soát thời gian thực xác định, các giao diện API của ARA không sử dụng cơ chế ném ngoại lệ \texttt{try/catch} của C++ mà trả về đối tượng bọc kết quả hoặc mã lỗi thông qua kiểu chuẩn \texttt{ara::core::Result} \cite{autosar_ap_exp_design}.
 \end{itemize}
 
-\subsection{Góc nhìn Vật lý và Trừu tượng hóa Phần cứng}
+\subsection{Góc nhìn vật lý và trừu tượng hóa phần cứng}
 
 Ở góc nhìn vật lý, kiến trúc Adaptive Platform ánh xạ các thực thể logic xuống hệ điều hành đa tiến trình và phần cứng thực tế theo ba nguyên tắc sau \cite{autosar_ap_exp_design}:
 
@@ -67,7 +67,7 @@ Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \
     \item \textbf{Trừu tượng hóa phần cứng qua khái niệm \emph{Machine}:} Phần cứng đích được mô hình hóa thành thực thể logic gọi là \texttt{Machine}, có thể là vi xử lý vật lý như kiến trúc ARM64, máy ảo hoặc vùng chứa ảo hóa mức hệ điều hành (Docker Container). Trên mỗi \texttt{Machine} vận hành duy nhất một thực thể của nền tảng Adaptive AUTOSAR \cite{autosar_ap_exp_design}.
 \end{itemize}
 
-\subsection{Quản lý thực thi (\texttt{ara::exec}) và Điều phối trạng thái (\texttt{ara::sm})}
+\subsection{Quản lý thực thi (\texttt{ara::exec}) và điều phối trạng thái (\texttt{ara::sm})}\label{subsec:ch3_exec_sm}
 
 Trong kiến trúc AUTOSAR Adaptive Platform R25-11, việc quản trị vòng đời phần mềm và trạng thái vận hành toàn cục của nút \texttt{Machine} được phân tách thành hai cụm chức năng có thẩm quyền bổ trợ lẫn nhau: State Management (\texttt{SM}) đóng vai trò bộ phận ra quyết định và Execution Management (\texttt{EM}) đóng vai trò cơ chế thực thi cưỡng chế mức hệ điều hành \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.
 
@@ -93,16 +93,16 @@ Trạng thái vận hành của toàn cỗ máy được quản lý thông qua n
     \label{fig:ch3_startup_sequence}
 \end{figure}
 
-Chu trình khởi động và bàn giao quyền lực diễn ra qua ba pha tuần tự \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
+Chu trình khởi động và chuyển giao quyền điều phối diễn ra qua ba pha tuần tự \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
 \begin{enumerate}
-    \item \textbf{Pha 1 -- Tự kích hoạt \texttt{EM} và khởi chạy \texttt{State Management}:} Sau khi nhân POSIX hoàn tất khởi động, tiến trình khởi thủy của hệ điều hành kích hoạt hàm \texttt{main()} của \texttt{EM}. Theo đặc tả Execution Management \cite{autosar_ap_sws_em}, \texttt{EM} tự động phát lệnh chuyển \texttt{MachineFG} từ trạng thái mặc định \texttt{Off} sang \texttt{Startup} mà không cần bất kỳ yêu cầu nào từ bên ngoài, đồng thời nạp tiến trình \texttt{SM} (\texttt{CreateProcess(SM)}) cùng các dịch vụ nền tảng cơ sở. Sau khi khởi tạo xong dữ liệu nội bộ, \texttt{SM} gọi \texttt{ReportExecutionState(kRunning)} và nhận phản hồi đồng bộ qua kiểu \texttt{ara::core::Result<void>}.
-    \item \textbf{Pha 2 -- Xác nhận hoàn tất \texttt{Startup} và bàn giao quyền điều phối:} Vì các dịch vụ nền tảng khác thuộc pha \texttt{Startup} như \texttt{CM} hay \texttt{DLT} có thể vẫn đang trong quá trình nạp, \texttt{SM} gọi phương thức bất đồng bộ \texttt{GetInitialMachineStateTransitionResult()} trả về đối tượng \texttt{ara::core::Future<void>}. Khi tất cả tiến trình thuộc pha \texttt{Startup} điểm danh \texttt{kRunning} thành công, \texttt{EM} hoàn tất lời hứa bất đồng bộ \texttt{<<future invocation>>} và chính thức bàn giao toàn bộ quyền điều khiển trạng thái hệ thống cho \texttt{SM} \cite{autosar_ap_sws_em}.
-    \item \textbf{Pha 3 -- Chuyển sang trạng thái vận hành đầu tiên \texttt{StateXYZ}:} Kể từ thời điểm bàn giao, \texttt{EM} từ bỏ quyền tự ý thay đổi trạng thái. \texttt{SM} nắm toàn quyền điều phối và gọi lệnh \texttt{SetState(FunctionGroupState \&stateXYZ)} để yêu cầu \texttt{EM} nạp các ứng dụng thuộc trạng thái vận hành đích như \texttt{Running} hoặc \texttt{Verify}. Để ngăn ngừa tình trạng cỗ máy bị khóa chết vĩnh viễn do mất thực thể điều phối, chuẩn AUTOSAR AP bắt buộc tiến trình \texttt{SM} phải được cấu hình chạy trong \textbf{tất cả} các trạng thái của \texttt{MachineFG} \cite{autosar_ap_sws_sm}, đồng thời nghiêm cấm chuyển \texttt{MachineFG} quay ngược về trạng thái \texttt{Off} sau khi hệ thống đã khởi động \cite{autosar_ap_sws_em}.
+    \item \textbf{Pha 1 -- Tự kích hoạt \texttt{EM} và khởi chạy \texttt{State Management}:} Sau khi nhân POSIX hoàn tất khởi động, tiến trình khởi tạo đầu tiên của hệ điều hành kích hoạt hàm \texttt{main()} của \texttt{EM}. Theo đặc tả Execution Management \cite{autosar_ap_sws_em}, \texttt{EM} tự động phát lệnh chuyển \texttt{MachineFG} từ trạng thái mặc định \texttt{Off} sang \texttt{Startup} mà không cần bất kỳ yêu cầu nào từ bên ngoài, đồng thời nạp tiến trình \texttt{SM} (\texttt{CreateProcess(SM)}) cùng các dịch vụ nền tảng cơ sở. Sau khi khởi tạo xong dữ liệu nội bộ, \texttt{SM} gọi \texttt{ReportExecutionState(kRunning)} và nhận phản hồi đồng bộ qua kiểu \texttt{ara::core::Result<void>}.
+    \item \textbf{Pha 2 -- Xác nhận hoàn tất \texttt{Startup} và chuyển giao quyền điều phối:} Vì các dịch vụ nền tảng khác thuộc pha \texttt{Startup} như \texttt{CM} hay \texttt{DLT} có thể vẫn đang trong quá trình nạp, \texttt{SM} gọi phương thức bất đồng bộ \texttt{GetInitialMachineStateTransitionResult()} trả về đối tượng \texttt{ara::core::Future<void>}. Khi tất cả tiến trình thuộc pha \texttt{Startup} báo cáo trạng thái \texttt{kRunning} thành công, \texttt{EM} hoàn tất lời gọi bất đồng bộ (\texttt{ara::core::Future}) và chính thức chuyển giao quyền điều khiển trạng thái hệ thống cho \texttt{SM} \cite{autosar_ap_sws_em}.
+    \item \textbf{Pha 3 -- Chuyển sang trạng thái vận hành đầu tiên \texttt{StateXYZ}:} Kể từ thời điểm chuyển giao, \texttt{EM} không tự ý thay đổi trạng thái mà thực thi theo yêu cầu của \texttt{SM}. \texttt{SM} gọi lệnh \texttt{SetState(FunctionGroupState \&stateXYZ)} để yêu cầu \texttt{EM} nạp các ứng dụng thuộc trạng thái vận hành đích như \texttt{Running} hoặc \texttt{Verify}. Để ngăn ngừa tình trạng hệ thống bị khóa do mất thực thể điều phối, chuẩn AUTOSAR AP bắt buộc tiến trình \texttt{SM} phải được cấu hình chạy trong \textbf{tất cả} các trạng thái của \texttt{MachineFG} \cite{autosar_ap_sws_sm}, đồng thời nghiêm cấm chuyển \texttt{MachineFG} quay ngược về trạng thái \texttt{Off} sau khi hệ thống đã khởi động \cite{autosar_ap_sws_em}.
 \end{enumerate}
 
 \subsubsection{Cơ chế đồng bộ tương tác giữa các tầng trạng thái}
 
-Khi hệ thống vận hành, một yêu cầu chuyển chế độ từ \texttt{SM} được phân rã và đồng bộ xuyên suốt ba máy trạng thái độc lập nằm ở các tầng kiến trúc khác nhau: \emph{Function Group State} (trạng thái vĩ mô của nhóm chức năng), \emph{Process State} (máy trạng thái 5 nấc do \texttt{EM} daemon giám sát: \texttt{Idle}, \texttt{Starting}, \texttt{Running}, \texttt{Terminating}, \texttt{Terminated}), và \emph{Execution State} (máy trạng thái 3 nấc bên trong mã nguồn ứng dụng qua \texttt{ara::exec::ExecutionState}: \texttt{Initializing}, \texttt{Running}, \texttt{Terminating}). Cơ chế phối hợp này được minh họa tại Hình~\ref{fig:ch3_state_interaction} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
+Khi hệ thống vận hành, một yêu cầu chuyển chế độ từ \texttt{SM} được phân rã và đồng bộ xuyên suốt ba máy trạng thái độc lập nằm ở các tầng kiến trúc khác nhau: \emph{Function Group State} (trạng thái vĩ mô của nhóm chức năng), \emph{Process State} (máy trạng thái 5 trạng thái do \texttt{EM} daemon giám sát: \texttt{Idle}, \texttt{Starting}, \texttt{Running}, \texttt{Terminating}, \texttt{Terminated}), và \emph{Execution State} (máy trạng thái 3 trạng thái bên trong mã nguồn ứng dụng qua \texttt{ara::exec::ExecutionState}: \texttt{Initializing}, \texttt{Running}, \texttt{Terminating}). Cơ chế phối hợp này được minh họa tại Hình~\ref{fig:ch3_state_interaction} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
 
 \begin{figure}[H]
     \centering

@@ -15,9 +15,9 @@ Từ Bảng~\ref{tab:tracking_10tc}, tại toàn bộ các kịch bản có đo�
 \label{fig:tracking_cmp_10tc}
 \end{figure}
 
-Hình~\ref{fig:tracking_cmp_10tc} trực quan hóa ba chỉ số sai số bám trên toàn bộ 10 kịch bản, làm rõ sự phân tách hành vi giữa các nhóm bài thử:
+Hình~\ref{fig:tracking_cmp_10tc} so sánh ba chỉ số sai số bám trên toàn bộ 10 kịch bản, làm rõ sự phân tách hành vi giữa các nhóm bài thử:
 \begin{itemize}
-    \item \textbf{Biểu đồ (a) -- $\text{RMSE}|e_d|$:} Toàn bộ các kịch bản có đoạn thoáng (cột xanh) đều nằm rất thấp dưới đường ngưỡng chấp nhận 0.20 m. Riêng ba cột cam (\texttt{TC02}, \texttt{TC03}, \texttt{TC08}) phản ánh độ lệch ngang trung bình trên toàn tuyến do xe liên tục thực hiện quỹ đạo né tránh trong vùng có vật cản.
+    \item \textbf{Biểu đồ (a) -- $\text{RMSE}|e_d|$:} Toàn bộ các kịch bản có đoạn thoáng (cột xanh) đều nằm rất thấp dưới đường ngưỡng chấp nhận 0.20 m. Riêng ba cột cam không có đoạn hoàn toàn thoáng nên tính trên toàn tuyến: ở \texttt{TC03} và \texttt{TC08} độ lệch ngang tăng do xe thực hiện quỹ đạo né tránh qua vùng có vật cản; còn ở \texttt{TC02} giá trị $2.641\text{ m}$ bắt nguồn từ việc xe đã chuyển sang $d = +2.93\text{ m}$ để tránh \texttt{S1} trước khi \texttt{S2} vào tầm quét, rồi đứng yên gần 30 s ở trạng thái lệch làn này sau khi kích hoạt roadblock.
     \item \textbf{Biểu đồ (b) -- $\text{Max}|e_d|$:} Biên độ dịch ngang cực đại ở mọi kịch bản né tránh (\texttt{TC01}, \texttt{TC03}, \texttt{TC05}, \texttt{TC08}--\texttt{TC10}) nằm trong khoảng $2.48$--$3.56\text{ m}$, luôn nhỏ hơn giới hạn hành lang pháp lý bên phải $+3.90\text{ m}$; trong khi nhóm dừng thẳng (\texttt{TC04}, \texttt{TC06}, \texttt{TC07}) giữ $|e_d| \le \TcSevenMaxLat\text{ m}$.
     \item \textbf{Biểu đồ (c) -- $\text{RMSE}|e_\psi|$:} Sai số góc hướng duy trì $0.02^\circ$--$0.07^\circ$ trên các ca đi thẳng và dừng trước chướng ngại, và dao động trong vùng ổn định $3.60^\circ$--$7.83^\circ$ khi xe đánh lái chuyển làn S-curve hoặc ôm cua.
 \end{itemize}
@@ -70,7 +70,7 @@ Các cột giá trị trong Bảng~\ref{tab:rt_10tc} phản ánh trực tiếp h
 \begin{itemize}
     \item \textbf{Mẫu QP:} Số chu kỳ thực tế có kích hoạt bộ giải OSQP trong mỗi kịch bản (ví dụ \texttt{TC02} chỉ cần 152 mẫu do sau khi dừng roadblock xe giữ phanh tĩnh, còn \texttt{TC10} nặng nhất với 1803 mẫu).
     \item \textbf{Mean/p99 \texttt{solve\_ms}:} Thời gian giải riêng bài toán tối ưu QP bằng OSQP, đạt trung bình \MetricSolveMeanMin{}--\MetricSolveMeanMax{} ms và phân vị p99 tối đa \MetricSolvePnnMax{} ms (\texttt{TC09}), nhỏ hơn rất nhiều ngưỡng 50.0 ms.
-    \item \textbf{Mean/p99 \texttt{compute\_ms}:} Tổng thời gian thực thi trọn một chu kỳ \texttt{ControlLoop} (từ nhận bản tin \texttt{ara::com}, tuyến tính hóa Frenet, nhận thức vật cản, kiểm tra va chạm SAT, giải QP đến xuất lệnh), đạt trung bình \MetricCompMeanMin{}--\MetricCompMeanMax{} ms và p99 tối đa \MetricCompPnnMax{} ms.
+    \item \textbf{Mean/p99 \texttt{compute\_ms}:} Tổng thời gian thực thi trọn một chu kỳ \texttt{ControlLoop} (từ nhận bản tin \texttt{ara::com}, tuyến tính hóa Frenet, nhận thức vật cản, kiểm tra va chạm SAT, giải QP đến xuất lệnh), đạt trung bình \MetricCompMeanMin{}--\MetricCompMeanMax{} ms và p99 tối đa \MetricCompPnnMax{} ms. Lưu ý ngoại lệ \texttt{p99 = 14.814 ms} tại \texttt{TC02}: trong log thực đo chỉ có đúng 2 mẫu ngoại lai vượt 5 ms (mẫu khởi tạo đầu tiên \texttt{idx = 0} và một xung lập lịch OS \texttt{idx = 69}), nhưng do \texttt{TC02} dừng roadblock sớm nên chỉ có tổng cộng 152 mẫu QP khiến phân vị p99 rơi đúng vào mẫu lớn thứ hai; cả 9 kịch bản còn lại đều có \texttt{max compute\_ms} nằm gọn trong khoảng $1.19$--$3.86\text{ ms}$.
     \item \textbf{Mean \texttt{qp\_iter}:} Số vòng lặp hội tụ trung bình của bộ giải OSQP (\MetricQpIterMeanMin{}--\MetricQpIterMeanMax{} vòng), giữ ở mức thấp nhờ kỹ thuật \textit{warm-start} và cập nhật ma trận thưa CSC tại chỗ.
     \item \textbf{p99 $|\text{jitter}|$ [ms]:} Độ lệch chu kỳ thực thi thực tế so với mốc chuẩn 50.0 ms, ổn định quanh \MetricJitterPnnMin{}--\MetricJitterPnnMax{} ms ($\approx 0.4\%$ chu kỳ).
     \item \textbf{p99 \texttt{cmd\_age} [ms]:} Thời gian trễ cập nhật lệnh SOME/IP đo tại cầu nối CARLA (\MetricCmdAgePnnMin{}--\MetricCmdAgePnnMax{} ms), nhỏ hơn nhiều ngưỡng watchdog 200 ms.
@@ -86,7 +86,7 @@ Trên Hình~\ref{fig:rt_hist}, phân bố thống kê qua toàn bộ 10 kịch b
 \label{fig:rt_hist}
 \end{figure}
 
-Hình~\ref{fig:rt_timeseries} cung cấp bằng chứng định lượng theo trục thời gian cho tính tất định thời gian thực 20 Hz. Trên tuyến nặng nhất \texttt{TC10}, hai đường \texttt{solve\_ms} và \texttt{compute\_ms} duy trì bám sát vùng dưới 2.0 ms, nằm cách rất xa đường hạn mức \texttt{Deadline = 50.0 ms} (Hình~\ref{fig:rt_timeseries}(a)). Chu kỳ thực thi thực tế \texttt{cycle\_dt\_ms} dao động ổn định trong băng hẹp $\pm 0.25\text{ ms}$ quanh mốc 50.0 ms với \texttt{p99 $|$jitter$|$} đạt \MetricJitterPnnMin{}--\MetricJitterPnnMax{} ms và cực đại chỉ \MetricJitterAbsMax{} ms (Hình~\ref{fig:rt_timeseries}(b)). Khi phân bổ trên quỹ thời gian 50.0 ms (Hình~\ref{fig:rt_timeseries}(c)), ngay ở tình huống xấu nhất toàn bộ chiến dịch thử nghiệm (\MetricCompAbsMax{} ms), hệ thống mới sử dụng \MetricCompBudgetPct{}\% năng lực xử lý và còn dự phòng tới \MetricCompMarginPct{}\% quỹ thời gian trống, đạt tỷ lệ trễ hạn (\texttt{deadline miss}) bằng \MetricTotalDeadlineMiss{}/\MetricTotalCycles{} (\MetricDeadlineMissPct{}).
+Hình~\ref{fig:rt_timeseries} thể hiện diễn biến thời gian xử lý theo trục thời gian ở chu kỳ 20 Hz. Trên tuyến nặng nhất \texttt{TC10}, hai đường \texttt{solve\_ms} và \texttt{compute\_ms} duy trì bám sát vùng dưới 2.0 ms, nằm cách rất xa đường hạn mức \texttt{Deadline = 50.0 ms} (Hình~\ref{fig:rt_timeseries}(a)). Chu kỳ thực thi thực tế \texttt{cycle\_dt\_ms} dao động ổn định trong băng hẹp $\pm 0.25\text{ ms}$ quanh mốc 50.0 ms với p99 $|\text{jitter}|$ đạt \MetricJitterPnnMin{}--\MetricJitterPnnMax{} ms và cực đại chỉ \MetricJitterAbsMax{} ms (Hình~\ref{fig:rt_timeseries}(b)). Khi phân bổ trên quỹ thời gian 50.0 ms (Hình~\ref{fig:rt_timeseries}(c)), ngay ở tình huống xấu nhất toàn bộ chiến dịch thử nghiệm (\MetricCompAbsMax{} ms), hệ thống mới sử dụng \MetricCompBudgetPct{}\% năng lực xử lý và còn dự phòng tới \MetricCompMarginPct{}\% quỹ thời gian trống, đạt tỷ lệ deadline miss bằng \MetricTotalDeadlineMiss{}/\MetricTotalCycles{} (\MetricDeadlineMissPct{}).
 
 \begin{figure}[H]
 \centering
@@ -95,7 +95,7 @@ Hình~\ref{fig:rt_timeseries} cung cấp bằng chứng định lượng theo tr
 \label{fig:rt_timeseries}
 \end{figure}
 
-Về tài nguyên hệ thống nhúng, Bảng~\ref{tab:resource_usage} thống kê dung lượng tệp thực thi biên dịch ở chế độ \texttt{Release} (\texttt{-O3 -DNDEBUG}) cùng mức chiếm dụng bộ nhớ RAM thường trú (RSS) đo trực tiếp trong container \texttt{para\_mpc\_ce}. Tổng bộ nhớ của cả nút ECU điều khiển (\texttt{EM}, \texttt{CM} và \texttt{MpcControllerAppType}) chỉ ở mức 24.73 MiB với tệp thực thi chính nặng 542.8 KB, cho thấy dấu chân bộ nhớ gọn nhẹ và sẵn sàng cho bước triển khai lên phần cứng Raspberry Pi 5 ở Giai đoạn 2.
+Về tài nguyên hệ thống nhúng, Bảng~\ref{tab:resource_usage} thống kê dung lượng tệp thực thi biên dịch ở chế độ \texttt{Release} (\texttt{-O3 -DNDEBUG}) cùng mức chiếm dụng bộ nhớ RAM thường trú (RSS) đo trực tiếp trong container \texttt{para\_mpc\_ce}. Tổng bộ nhớ của cả nút ECU điều khiển (\texttt{EM}, \texttt{CM} và \texttt{MpcControllerAppType}) chỉ ở mức 24.73 MiB với tệp thực thi chính nặng 542.8 KB, cho thấy mức chiếm dụng bộ nhớ gọn nhẹ và sẵn sàng cho bước triển khai lên phần cứng Raspberry Pi 5 ở Giai đoạn 2.
 
 \begin{table}[H]
 \centering
@@ -111,9 +111,10 @@ Thư viện tĩnh & \texttt{libav\_mpc\_core.a} & 229.0 KB \\
 Thư viện tĩnh & \texttt{libav\_perception\_core.a} & 146.5 KB \\
 Thư viện tĩnh & \texttt{libav\_osqp\_static.a} & 125.8 KB \\
 Thư viện tĩnh & \texttt{libav\_safety\_guard.a} & 21.5 KB \\
-RAM (RSS) & \texttt{MpcControllerAppType} & 18.2 MB \\
-RAM (RSS) & \texttt{CM} / \texttt{EM} (PopcornSAR PARA) & 6.2 / 3.1 MB \\
-Tổng container & \texttt{para\_mpc\_ce} (khi chờ kết nối) & 24.73 MiB \\
+RAM (RSS) & \texttt{MpcControllerAppType} & 18.2 MiB \\
+RAM (RSS) & \texttt{CM} / \texttt{EM} (PopcornSAR PARA) & 6.2 / 3.1 MiB \\
+Tổng container$^*$ & \texttt{para\_mpc\_ce} (cgroup memory, khi chờ kết nối) & 24.73 MiB \\
 \bottomrule
+\multicolumn{3}{p{11.5cm}}{\scriptsize\textit{$^*$Lưu ý:} Tổng RSS cộng gộp 3 tiến trình ($27.5\text{ MiB}$) lớn hơn tổng bộ nhớ cgroup của container ($24.73\text{ MiB}$) do RSS tính trùng các trang thư viện dùng chung (\textit{shared pages}) giữa \texttt{EM}, \texttt{CM} và ứng dụng.}
 \end{tabular}
 \end{table}

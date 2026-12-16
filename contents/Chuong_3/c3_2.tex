@@ -2,7 +2,7 @@
 
 Để hỗ trợ quá trình phát triển phân tán, độc lập giữa các nhóm kỹ thuật phần mềm ứng dụng và nhóm tích hợp hệ thống, chuẩn AUTOSAR Adaptive Platform R25-11 quy định một quy trình phát triển hướng mô hình (\emph{Model-Driven Development}) chuẩn hóa theo ngôn ngữ mô hình hóa quy trình kỹ thuật phần mềm \textbf{SPEM} (\emph{Software \& Systems Process Engineering Metamodel}) \cite{autosar_ap_methodology, autosar_ap_exp_design}.
 
-\subsection{Khung quy trình SPEM, Thuật ngữ chuẩn và Phạm vi mở R25-11}
+\subsection{Khung quy trình SPEM, thuật ngữ chuẩn và phạm vi mở R25-11}
 
 Trong đặc tả phương pháp luận R25-11, mọi hoạt động kỹ thuật đều được chuẩn hóa thông qua bộ ba thực thể SPEM cơ bản cùng nguyên tắc lặp linh hoạt, không áp đặt trình tự thực hiện tuyến tính cứng nhắc \cite{autosar_ap_methodology}:
 \begin{itemize}
@@ -40,7 +40,7 @@ Bảng~\ref{tab:ch3_spem_terms} hệ thống hóa 6 thuật ngữ kỹ thuật c
 
 Bên cạnh đó, đặc tả R25-11 ghi nhận tại mục phạm vi mở rằng chi tiết chuẩn hóa định dạng gói triển khai của giai đoạn tích hợp cụm phần mềm và đóng gói cập nhật vẫn được mở cho các nhà cung cấp công cụ tự hoàn thiện \cite{autosar_ap_methodology}. Điều này giải thích cơ sở kỹ thuật cho việc các bộ công cụ thương mại tuân thủ nghiêm ngặt lược đồ \texttt{.arxml} ở giai đoạn thiết kế mô hình nhưng sử dụng định dạng cấu hình \texttt{JSON Manifest} và cấu trúc thư mục thực thi riêng ở giai đoạn triển khai thời điểm chạy.
 
-\subsection{Nguyên lý tách biệt Design và Deployment \& Tính biến thiên thời điểm chạy}
+\subsection{Nguyên lý tách biệt Design -- Deployment và tính biến thiên lúc chạy}
 
 Khác với Classic AUTOSAR, ranh giới giữa thiết kế logic độc lập phần cứng (\emph{Hardware-Independent Design}) và cấu hình triển khai máy đích (\emph{Target Integration \& Deployment}) trên Adaptive Platform có sự giao thoa chặt chẽ theo 5 mô hình luồng công việc (Mục~1.7 của đặc tả), minh họa tại Hình~\ref{fig:ch3_design_vs_deployment} \cite{autosar_ap_methodology}:
 
@@ -86,7 +86,7 @@ Toàn bộ quy trình phương pháp luận được tổ chức thành 11 gói 
 
 Từ cấu trúc phân tách này, chuẩn R25-11 bảo đảm thuộc tính biến thiên thời điểm chạy (\emph{post-build and runtime variance}) \cite{autosar_ap_methodology}: trong khi các phần tử thuộc pha thiết kế (kiểu dữ liệu, cấu trúc giao diện dịch vụ, định danh cổng) bị khóa cứng muộn nhất ở bước sinh mã hoặc tiền biên dịch, toàn bộ các tham số thuộc tệp Manifest (địa chỉ IP, cổng UDP, chu kỳ khám phá dịch vụ SD, trạng thái khởi chạy tiến trình) đều có thể điều chỉnh linh hoạt sau biên dịch mà không cần biên dịch lại mã nhị phân C++.
 
-\subsection{Phân rã kiến trúc toàn xe và Hợp tác phát triển phần mềm}
+\subsection{Phân rã kiến trúc toàn xe và hợp tác phát triển phần mềm}
 
 \subsubsection{Phễu chuyển đổi 3 tầng từ chức năng xuống kiến trúc phần mềm}
 Ở giai đoạn kiến trúc tổng thể, quá trình cụ thể hóa hệ thống diễn ra theo mô hình phễu 3 tầng trừu tượng (Hình~\ref{fig:ch3_three_tier_funnel}) \cite{autosar_ap_methodology}:
@@ -117,7 +117,7 @@ Từ cấu trúc phân tách này, chuẩn R25-11 bảo đảm thuộc tính bi�
     \label{fig:ch3_impl_branches}
 \end{figure}
 
-\subsection{Chiến lược Top-Down vs. Bottom-Up, Cơ chế SW Black-Box và Phân vùng Manifest}
+\subsection{Chiến lược Top-Down vs. Bottom-Up, cơ chế SW Black-Box và phân vùng manifest}
 
 \subsubsection{Đối chiếu chiến lược Top-Down và Bottom-Up}
 Xuyên suốt các công đoạn thiết kế hạ tầng mạng, giao diện dịch vụ và cụm phần mềm, phương pháp luận R25-11 hỗ trợ hai chiều tiếp cận bổ trợ lẫn nhau như đối chiếu tại Bảng~\ref{tab:ch3_topdown_bottomup} và minh họa ở giai đoạn thiết kế cụm phần mềm tại Hình~\ref{fig:ch3_topdown_bottomup} \cite{autosar_ap_methodology}:
@@ -184,11 +184,11 @@ Xuyên suốt các công đoạn thiết kế hạ tầng mạng, giao diện d�
     \label{fig:ch3_topdown_bottomup}
 \end{figure}
 
-\subsubsection{Cơ chế ánh xạ 2 bước qua SW Black-Box và Tích hợp \texttt{SoftwareCluster}}
-Trên Adaptive Platform, việc đóng gói các thành phần ứng dụng vào đơn vị triển khai cơ sở gọi là \texttt{Software\allowbreak Cluster} là bắt buộc trước khi ánh xạ lên máy đích \texttt{Machine} \cite{autosar_ap_methodology}. Để gắn kết các thực thể dịch vụ mạng (\texttt{Provided/\allowbreak Required\allowbreak Service\allowbreak Instance}) tới đúng cổng giao tiếp bên trong tiến trình hệ điều hành, mô hình cụm phần mềm sử dụng khung vỏ trừu tượng SW Black-Box (\emph{Black box of contained SW}) thông qua quy trình ánh xạ hai nhịp (Hình~\ref{fig:ch3_blackbox_mapping}):
+\subsubsection{Cơ chế ánh xạ 2 bước qua SW Black-Box và tích hợp \texttt{SoftwareCluster}}
+Trên Adaptive Platform, việc đóng gói các thành phần ứng dụng vào đơn vị triển khai cơ sở gọi là \texttt{Software\allowbreak Cluster} là bắt buộc trước khi ánh xạ lên máy đích \texttt{Machine} \cite{autosar_ap_methodology}. Để gắn kết các thực thể dịch vụ mạng (\texttt{Provided/\allowbreak Required\allowbreak Service\allowbreak Instance}) tới đúng cổng giao tiếp bên trong tiến trình hệ điều hành, mô hình cụm phần mềm sử dụng khung vỏ trừu tượng SW Black-Box (\emph{Black box of contained SW}) thông qua quy trình ánh xạ hai bước (Hình~\ref{fig:ch3_blackbox_mapping}):
 \begin{enumerate}
-    \item \textbf{Nhịp 1:} Liên kết các thực thể dịch vụ mạng đã cấu hình thông số giao vận vào các cổng ủy quyền (\emph{delegation ports}) trên đường biên của SW Black-Box.
-    \item \textbf{Nhịp 2:} Ánh xạ các cổng ủy quyền này vào cổng thực tế (\texttt{Port Proto\allowbreak type}) bên trong từng \texttt{Executable}, đồng thời gắn kết trực tiếp với bản đại diện tiến trình \texttt{Process Design} tương ứng.
+    \item \textbf{Bước 1:} Liên kết các thực thể dịch vụ mạng đã cấu hình thông số giao vận vào các cổng ủy quyền (\emph{delegation ports}) trên đường biên của SW Black-Box.
+    \item \textbf{Bước 2:} Ánh xạ các cổng ủy quyền này vào cổng thực tế (\texttt{Port Proto\allowbreak type}) bên trong từng \texttt{Executable}, đồng thời gắn kết trực tiếp với bản đại diện tiến trình \texttt{Process Design} tương ứng.
 \end{enumerate}
 
 \begin{figure}[H]
@@ -198,7 +198,7 @@ Trên Adaptive Platform, việc đóng gói các thành phần ứng dụng vào
     \label{fig:ch3_blackbox_mapping}
 \end{figure}
 
-Ở bước tích hợp cuối cùng, chuỗi công cụ biến đổi các mô tả thiết kế đã ánh xạ qua SW Black-Box thành bốn nhóm sản phẩm thực thi phụ thuộc lẫn nhau \cite{autosar_ap_methodology}: (1) sinh mã nguồn Proxy/Skeleton từ Application Design để liên kết với logic ứng dụng thành tệp thực thi; (2) tạo Execution Manifest từ Process Design và cấu hình \texttt{Function Group} đã định nghĩa ở Mục~3.1.3; (3) trích xuất cấu hình nền tảng theo Machine Design (lưu ý bản thân POSIX OS không có Execution Manifest riêng do là môi trường gốc khởi chạy \texttt{EM}); và (4) kết xuất Service Instance Manifest từ ánh xạ dịch vụ mạng.
+Ở bước tích hợp cuối cùng, chuỗi công cụ biến đổi các mô tả thiết kế đã ánh xạ qua SW Black-Box thành bốn nhóm sản phẩm thực thi phụ thuộc lẫn nhau \cite{autosar_ap_methodology}: (1) sinh mã nguồn Proxy/Skeleton từ Application Design để liên kết với logic ứng dụng thành tệp thực thi; (2) tạo Execution Manifest từ Process Design và cấu hình \texttt{Function Group} đã định nghĩa ở Mục~\ref{subsec:ch3_exec_sm}; (3) trích xuất cấu hình nền tảng theo Machine Design (lưu ý bản thân POSIX OS không có Execution Manifest riêng do là môi trường gốc khởi chạy \texttt{EM}); và (4) kết xuất Service Instance Manifest từ ánh xạ dịch vụ mạng.
 
 Chuỗi chuyển đổi và quan hệ phụ thuộc giữa bốn phân vùng mô tả của quy trình tích hợp được hệ thống hóa tại Bảng~\ref{tab:ch3_manifest_partitions} \cite{autosar_ap_exp_design, autosar_ap_methodology}:
 
@@ -223,4 +223,4 @@ Chuỗi chuyển đổi và quan hệ phụ thuộc giữa bốn phân vùng mô
     \end{tabularx}
 \end{table}
 
-Hệ thống kiến trúc phân tầng ARA, cơ chế truyền thông hướng dịch vụ \texttt{ara::com}/SOME/IP cùng quy trình phát triển hướng mô hình tách biệt Design và Deployment trình bày ở trên là nền tảng lý thuyết trực tiếp để nhóm thiết kế kiến trúc tổng thể, mô hình hóa giao tiếp dịch vụ trên công cụ PopcornSAR PAIO và triển khai bộ điều khiển QP-MPC ở Chương~4.
+Hệ thống kiến trúc phân tầng ARA, cơ chế truyền thông hướng dịch vụ \texttt{ara::com}/SOME/IP cùng quy trình phát triển hướng mô hình tách biệt Design và Deployment trình bày ở trên là nền tảng lý thuyết trực tiếp để nhóm thiết kế kiến trúc tổng thể, mô hình hóa giao tiếp dịch vụ trên công cụ PopcornSAR PAIO và triển khai bộ điều khiển QP-MPC ở Chương~\ref{chap:design}.
