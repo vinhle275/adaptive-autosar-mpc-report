@@ -108,7 +108,7 @@ Hệ $(7 + 2M_{\max})N$ ràng buộc tuyến tính hai phía $\mathbf{l} \le \ma
 
 Để giải bài toán kịp thời gian thực, toàn bộ bộ nhớ ma trận được cấp phát tĩnh từ lúc khởi tạo. Khi chuyển ma trận sang định dạng nén cột thưa CSC cho OSQP, hệ thống giữ cố định khung thưa tích lũy của mọi vị trí phần tử từng xuất hiện khác không. Nhờ duy trì nguyên vẹn cấu trúc thưa này qua các chu kỳ, OSQP chỉ cần cập nhật giá trị số tại chỗ, bỏ qua bước phân tích lại cấu trúc ma trận và nạp lại nghiệm nguyên thủy lẫn đối ngẫu từ chu kỳ trước để khởi động ấm.
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Nguyên tắc phân cấp trọng số hàm chi phí QP-MPC và cấu hình bộ giải OSQP.}
     \label{tab:mpc_weights_cfg}
