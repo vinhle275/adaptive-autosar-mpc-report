@@ -8,9 +8,9 @@ Bên cạnh đó, kiến trúc phần mềm ô tô truyền thống Classic AUTO
 \subsection{Yêu cầu thời gian thực}
 Hệ thống điều khiển phương tiện tự hành đòi hỏi tính đáp ứng thời gian thực nghiêm ngặt:
 \begin{itemize}
-    \item Chu kỳ điều khiển ổn định: Toàn bộ quá trình từ thu thập trạng thái xe, cập nhật vật cản, giải bài toán tối ưu đến xuất lệnh điều khiển phải hoàn tất trong một chu kỳ lấy mẫu cố định từ 20 ms đến 50 ms.
+    \item Chu kỳ điều khiển ổn định: Toàn bộ quá trình từ thu thập trạng thái xe, cập nhật vật cản, giải bài toán tối ưu đến xuất lệnh điều khiển phải hoàn tất trong một chu kỳ lấy mẫu cố định (20 Hz, tương ứng 50 ms trong triển khai hiện tại).
     \item Thời gian giải thuật toán thấp: Quá trình tuyến tính hóa lặp và giải quy hoạch toàn phương cần hoàn thành nhanh chóng và ổn định, tránh hiện tượng trễ nhịp ngay cả khi có nhiều vật cản xuất hiện.
-    \item Độ trễ giao tiếp tối thiểu: Việc truyền dữ liệu giữa ứng dụng điều khiển và môi trường mô phỏng (hoặc các khối chức năng khác) qua cơ chế \texttt{ara::com} / SOME/IP trên mạng IP cần giảm thiểu chi phí tuần tự hóa và truyền tải để không gây trễ vòng lặp điều khiển.
+    \item Độ trễ giao tiếp tối thiểu: Việc truyền dữ liệu giữa ứng dụng điều khiển và môi trường mô phỏng qua cơ chế \texttt{ara::com} / SOME/IP trên nền UDP phải giảm thiểu chi phí đóng gói dữ liệu để không gây trễ vòng lặp điều khiển.
 \end{itemize}
 
 \subsection{Ràng buộc của hệ thống trên xe}
@@ -19,7 +19,7 @@ Khác với các mô hình thử nghiệm trên máy tính để bàn có tài n
 \subsection{Thách thức kỹ thuật}
 Quá trình thiết kế và triển khai hệ thống đặt ra ba thách thức kỹ thuật chính:
 \begin{itemize}
-    \item Cân bằng giữa độ chính xác và tốc độ tính toán: Phương pháp tuyến tính hóa lặp phải giải bài toán tối ưu trong ngân sách chu kỳ chặt chẽ, do đó cần xác định số vòng lặp tuyến tính hóa và cấu hình bộ giải hợp lý để vừa hội tụ tốt vừa giữ quỹ thời gian dự phòng đủ lớn cho mục tiêu triển khai nhúng ARM ở giai đoạn tiếp theo.
+    \item Cân bằng giữa độ chính xác và tốc độ tính toán: Phương pháp tuyến tính hóa lặp phải giải bài toán tối ưu trong một bước thời gian cố định, do đó cần xác định số vòng lặp hợp lý để vừa hội tụ tốt vừa giữ đủ quỹ thời gian dự phòng cho phần cứng nhúng kiến trúc ARM.
     \item Đảm bảo tính khả thi khi tránh vật cản: Việc bổ sung ràng buộc tránh va chạm dễ làm bài toán tối ưu rơi vào trạng thái vô nghiệm trong tình huống khẩn cấp, đòi hỏi phải tích hợp biến bù mềm và cơ chế giám sát an toàn dự phòng.
-    \item Thiết kế kiến trúc hướng dịch vụ tối ưu hiệu năng: Việc mô hình hóa giao diện dịch vụ và đóng gói ứng dụng Adaptive Application giao tiếp qua \texttt{ara::com} / SOME/IP cần được tổ chức hợp lý để vừa đúng chuẩn AUTOSAR, vừa tránh phình to kích thước gói tin UDP và chi phí điều độ trên hệ điều hành Linux.
+    \item Thiết kế kiến trúc hướng dịch vụ tối ưu hiệu năng: Việc tổ chức ứng dụng Adaptive Application giao tiếp qua \texttt{ara::com} / SOME/IP cần được thiết kế hợp lý để vừa đúng chuẩn AUTOSAR, vừa không làm tăng chi phí truyền thông UDP và chuyển đổi ngữ cảnh trên hệ điều hành Linux.
 \end{itemize}

@@ -49,7 +49,6 @@ Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao 
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
-        \rowcolor{blue!8}
         \textbf{Tên kiểu dữ liệu}  & \textbf{Phân loại} & \textbf{Các trường thành phần, Kiểu dữ liệu C++ \& Ý nghĩa vật lý}                                                                                                                                                                                                                                                                                  \\
         \hline
         \texttt{TrajectoryPoint}   & \texttt{STRUCTURE}                     & Gồm 4 trường kiểu \texttt{float64} (\texttt{double}): tọa độ \texttt{x} ($\text{m}$), tọa độ \texttt{y} ($\text{m}$), góc hướng \texttt{yaw} ($\text{rad}$) và vận tốc tham chiếu \texttt{v\_ref} ($\text{m/s}$); dùng chung cho trạng thái xe hiện tại và từng điểm quỹ đạo.                                                                       \\
@@ -93,7 +92,7 @@ Trong mục \texttt{DESIGN > DataType}, toàn bộ cấu trúc dữ liệu trao 
     \label{fig:ch4_paio_dt_ctrl_cmd}
 \end{figure}
 
-\subsubsection{Thiết kế Giao diện Dịch vụ và Quản lý Phiên bản}
+\subsubsection{Thiết kế giao diện dịch vụ và quản lý phiên bản}
 Tại mục \texttt{DESIGN > Interface}, hệ thống áp dụng nguyên lý \textbf{phân tách giao diện dịch vụ theo chiều cung cấp} của kiến trúc SOA \cite{autosar_ap_sws_cm}, tuyệt đối không gộp chung luồng dữ liệu cảm biến đầu vào và lệnh chấp hành đầu ra vào cùng một giao diện. Hệ thống định nghĩa 3 giao diện dịch vụ hướng sự kiện độc lập kèm không gian tên \texttt{namespace} C++ riêng biệt (minh họa hai giao diện điều khiển chuyển động cốt lõi tại Hình~\ref{fig:ch4_paio_if_vehicle_state} và Hình~\ref{fig:ch4_paio_if_vehicle_ctrl}):
 
 \begin{itemize}
@@ -121,7 +120,7 @@ Lưu ý rằng bộ ảnh chụp giao diện PAIO xuyên suốt các bước thi
 
 \subsection{Thiết kế thành phần phần mềm và vòng đời thực thi}
 
-\subsubsection{Mô hình hóa Thành phần Phần mềm và Cổng giao tiếp}
+\subsubsection{Mô hình hóa thành phần phần mềm và cổng giao tiếp}
 Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng được tổ chức theo cấu trúc phân cấp hai mức:
 \begin{enumerate}\emergencystretch 2.5em
     \item \textbf{Khối tổ hợp hệ thống:} Khởi tạo kiểu tổ hợp \texttt{Vehicle\allowbreak Composition\allowbreak Type} cùng thể hiện mẫu \texttt{cp\_VehicleComposition} đóng vai trò khung chứa logic cấp hệ thống để ánh xạ lên nút tính toán phần cứng.
@@ -142,17 +141,16 @@ Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng đư�
     \label{fig:ch4_paio_vfb_pport}
 \end{figure}
 
-\subsubsection{Cấu hình Hành vi Thực thi và Vòng đời Tiến trình (\texttt{AA Internal Behavior})}
+\subsubsection{Cấu hình hành vi thực thi và vòng đời tiến trình (\texttt{AA Internal Behavior})}
 Để phân hệ Execution Management (\texttt{ara::exec}) quản lý được tiến trình ứng dụng theo chuẩn R25-11 \cite{autosar_ap_sws_em}, cấu hình tại thẻ \texttt{AA Internal Behavior > EXECUTION} của \texttt{MpcController\allowbreak AppType} được thiết lập đầy đủ các tham số trong Bảng~\ref{tab:ch4_exec_config} (minh họa tại Hình~\ref{fig:ch4_paio_exec_behavior} và Hình~\ref{fig:ch4_paio_exec_machine}):
 
 \begin{table}[H]
     \centering
-    \caption{Thông số cấu hình thực thi và quản lý vòng đời cho tiến trình \texttt{MpcControllerAppType\_Process}.}
+    \caption{Thông số cấu hình thực thi và quản lý vòng đời cho tiến trình \texttt{MpcController\allowbreak AppType\_\allowbreak Process}.}
     \label{tab:ch4_exec_config}
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
-        \rowcolor{blue!8}
         \textbf{Nhóm thuộc tính}           & \textbf{Giá trị cấu hình trên PAIO}                                                        & \textbf{Ý nghĩa kỹ thuật \& Tác động lúc chạy} \\
         \hline
         \textbf{Executable \& Reporting}   & \texttt{MpcControllerAppType}\newline\texttt{REPORTS-\allowbreak EXECUTION-\allowbreak STATE} & Bắt buộc ứng dụng gọi \texttt{ReportExecution\allowbreak State(kRunning)} để xác nhận sẵn sàng với \texttt{EM}.                                                        \\
@@ -163,7 +161,7 @@ Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng đư�
         \hline
         \textbf{Core Affinity}             & PAIO ARXML: \texttt{Core2 (2)}\newline Runtime JSON: \texttt{[]}                           & Gắn nhân xử lý riêng (\texttt{Core 2}, Hình~\ref{fig:ch4_paio_exec_machine}) theo thiết kế hướng tới target ARM64; trên container SIL \texttt{x86\_64} để trống (\texttt{[]}) để nhân Linux tự điều độ. \\
         \hline
-        \textbf{Startup Config}            & PAIO ARXML: \texttt{1 s}\newline Runtime JSON: \texttt{5.0 s}\newline Policy: \texttt{SCHED\_OTHER} (\texttt{Prio 0}) & Nới giới hạn khởi động/dừng lên $5.0\text{ s}$ trong JSON runtime để bao gồm thời gian nạp bản đồ/OSQP trên Docker; sử dụng \texttt{SCHED\_OTHER} (sẵn sàng chuyển \texttt{SCHED\_FIFO} trên target ARM64).                      \\
+        \textbf{Startup Config}            & PAIO ARXML: \texttt{1 s}\newline Runtime JSON: \texttt{startup 5.0 s}, \texttt{term 1.0 s}\newline Policy: \texttt{SCHED\_OTHER} (\texttt{Prio 0}) & Nới giới hạn khởi động (\texttt{startup-timeout}) lên $5.0\text{ s}$ trong JSON runtime để bao gồm thời gian nạp bản đồ/OSQP trên Docker (giữ \texttt{termination-timeout} ở $1.0\text{ s}$); sử dụng \texttt{SCHED\_OTHER} (sẵn sàng chuyển \texttt{SCHED\_FIFO} trên target ARM64).                      \\
         \hline
         \textbf{Log Config (\texttt{DLT})} & PAIO ARXML: \texttt{MPCC}\newline Runtime JSON/C++: \texttt{MPC\_}\newline Mode: \texttt{CONSOLE} & Định danh luồng nhật ký \texttt{ara::log} trong hệ thống DLT (được chuẩn hóa 4 ký tự \texttt{MPC\_} trong tệp manifest thực thi và mã nguồn C++).                                                           \\
         \hline
@@ -186,12 +184,12 @@ Trong mục \texttt{DESIGN > VFB}, kiến trúc phần mềm ứng dụng đư�
 
 \subsection{Thiết kế hạ tầng mạng và triển khai giao thức SOME/IP (\texttt{System} \& \texttt{COM})}
 
-\subsubsection{Cấu hình Topology Mạng và Ánh xạ Phần cứng}
+\subsubsection{Cấu hình topology mạng và ánh xạ phần cứng}
 Trong mục \texttt{DESIGN > System}, hạ tầng phần cứng của bộ điều khiển trung tâm và kênh truyền thông Ethernet được mô hình hóa như sau (minh họa tại Hình~\ref{fig:ch4_paio_sys_eth_cluster}, Hình~\ref{fig:ch4_paio_sys_eth_endpoint} và Hình~\ref{fig:ch4_paio_sw_mapping}):
 \begin{itemize}\emergencystretch 2.5em
     \item \textbf{Nút tính toán đích và giao diện mạng:} Khởi tạo nút tính toán hiệu năng cao \texttt{RPi5\_HPC}, thuộc loại \texttt{HPC} dành riêng cho Adaptive Platform, gắn bộ điều khiển mạng \texttt{RPi5\_EthController} (\texttt{MAC LAYER TYPE = XGMII}) và cổng kết nối \texttt{RPi5\_\allowbreak EthConnector} nối vào kênh vật lý \texttt{EthernetCluster\_0/\allowbreak PhysicalChannel}.
     \item \textbf{Cấu hình điểm cuối IPv4 và Multicast SD:} Tại thuộc tính \texttt{NETWORK ENDPOINT} của \texttt{RPi5\_\allowbreak EthConnector}, địa chỉ IPv4 thiết kế được đặt ở chế độ tĩnh (\texttt{FIXED}, \texttt{192.168.\allowbreak 1.50}, mặt nạ mạng \texttt{255.255.255.0}) cùng địa chỉ Multicast phục vụ giao thức khám phá dịch vụ SOME/IP-SD tại \texttt{224.244.224.245}, cổng UDP \texttt{30490} \cite{autosar_prs_someipsd}.
-    \item \textbf{Ánh xạ phần mềm lên phần cứng:} Thực hiện ánh xạ nguyên mẫu tổ hợp \texttt{cp\_VehicleComposition} lên nút \texttt{RPi5\_HPC}, xác lập phạm vi triển khai vật lý cho toàn bộ các thành phần ứng dụng bên trong.
+    \item \textbf{Ánh xạ phần mềm lên phần cứng:} Thực hiện ánh xạ nguyên mẫu tổ hợp \texttt{cp\_\allowbreak VehicleComposition} lên nút \texttt{RPi5\_HPC}, xác lập phạm vi triển khai vật lý cho toàn bộ các thành phần ứng dụng bên trong.
 \end{itemize}
 
 \begin{figure}[H]
@@ -215,7 +213,7 @@ Trong mục \texttt{DESIGN > System}, hạ tầng phần cứng của bộ đi�
     \label{fig:ch4_paio_sw_mapping}
 \end{figure}
 
-\subsubsection{Triển khai Thực thể Dịch vụ SOME/IP và Tối ưu Truyền tải UDP}\label{subsec:ch4_someip_udp}
+\subsubsection{Triển khai thực thể dịch vụ SOME/IP và tối ưu truyền tải UDP}\label{subsec:ch4_someip_udp}
 Để bảo đảm tính biến thiên sau biên dịch (\emph{post-build and runtime variance}) \cite{autosar_ap_methodology} và tách biệt hoàn toàn mã nguồn C++ khỏi địa chỉ mạng vật lý, ứng dụng \texttt{MpcController\allowbreak AppType} tham chiếu tới các cổng giao tiếp thông qua ba chuỗi định danh trừu tượng \texttt{ara::core::\allowbreak InstanceSpecifier} \cite{autosar_ap_sws_cm}:
 \begin{itemize}
     \item \texttt{"MpcControllerAppType/AA/RPort\_VehicleMotion"}
@@ -234,7 +232,6 @@ Bảng~\ref{tab:ch4_someip_services} tổng hợp đầy đủ tham số triển
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
-        \rowcolor{blue!8}
         \textbf{Cổng trên SWC \& Vai trò}                                     & \textbf{Service Interface}                          & \textbf{Service ID \& Cổng UDP}                                         & \textbf{Events (PAIO ID / Wire ID) \& Dữ liệu tải}                                                                                                                                                                       \\
         \hline
         \texttt{RPort\_\allowbreak VehicleMotion}\newline(Consumer Proxy)     & \texttt{VehicleState\allowbreak ServiceInterface}   & \texttt{ID = 4096}\newline(\texttt{0x1000})\newline UDP: \texttt{31000} & • \texttt{VehicleStateEvent} (\texttt{1} / \texttt{0x8001}): Trạng thái xe $(x, y, \psi, v)$.\newline• \texttt{TrajectoryEvent} (\texttt{2} / \texttt{0x8002}): Quỹ đạo tham chiếu cục bộ.                               \\

@@ -1,31 +1,21 @@
 \section{Mục tiêu và phạm vi đề tài}
 
 \subsection{Mục tiêu đề tài}
-Đề tài hướng đến xây dựng và kiểm chứng hệ thống điều khiển bám quỹ đạo thời gian thực cho phương tiện tự hành trên nền tảng Adaptive AUTOSAR trong môi trường mô phỏng vòng kín SIL (Giai đoạn 1), tạo cơ sở kỹ thuật định lượng để triển khai lên phần cứng nhúng Raspberry Pi 5 kiến trúc ARM64 ở giai đoạn tiếp theo. Các mục tiêu cụ thể bao gồm:
+Đề tài hướng đến xây dựng và kiểm chứng hệ thống điều khiển bám quỹ đạo thời gian thực cho phương tiện tự hành trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA R25-11) trong môi trường mô phỏng vòng kín SIL (Giai đoạn 1), tạo tiền đề định lượng cho việc triển khai trên phần cứng nhúng kiến trúc ARM (Raspberry Pi 5) ở giai đoạn tiếp theo. Các mục tiêu cụ thể bao gồm:
 \begin{itemize}
-    \item Hiện thực thuật toán Linearized QP-MPC bằng C++20 dựa trên mô hình động học xe đạp, hệ tọa độ Frenet và bộ giải quy hoạch toàn phương OSQP liên kết tĩnh, hỗ trợ warm-start và tiền cấp phát bộ nhớ.
-    \item Tích hợp đầy đủ bài toán bám quỹ đạo, tránh vật cản tĩnh/động, xử lý phong tỏa đường (roadblock) và hệ thống an toàn đa tầng (bao gồm phanh khẩn cấp và watchdog) trên môi trường mô phỏng CARLA Simulator.
-    \item Xây dựng mô hình dịch vụ và đóng gói ứng dụng Adaptive Application (\texttt{MpcControllerAppType}) trên nền tảng PopcornSAR PAIO/PARA R25-11, thiết lập giao tiếp thời gian thực 20 Hz qua \texttt{ara::com} và giao thức SOME/IP với cầu nối CARLA.
-    \item Xác minh độ ổn định vận hành khi chuyển tuyến liên tiếp, tối ưu hành vi khởi hành (tránh vọt lố tốc độ) và kiểm chứng khả năng ứng phó sự cố bằng kịch bản tiêm lỗi (fault injection).
-    \item Đánh giá định lượng hiệu năng tính toán thời gian thực, độ trễ giao tiếp và mức sử dụng tài nguyên của toàn hệ thống trên container PARA \texttt{x86\_64}, làm tiền đề đánh giá biên độ an toàn cho nền tảng nhúng ARM64 ở Giai đoạn 2.
+    \item Nghiên cứu kiến trúc hướng dịch vụ của nền tảng Adaptive AUTOSAR và cơ chế giao tiếp dữ liệu thông qua lớp trung gian \texttt{ara::com} và giao thức SOME/IP.
+    \item Nghiên cứu lý thuyết điều khiển dự báo mô hình MPC, mô hình động học phi tuyến của phương tiện và phương pháp tuyến tính hóa lặp (RTI) nhằm chuyển đổi bài toán tối ưu về dạng giải được theo thời gian thực.
+    \item Hiện thực bộ điều khiển MPC bằng ngôn ngữ C++20 kết hợp bộ giải OSQP liên kết tĩnh có khả năng tối ưu đồng thời góc lái, gia tốc và xử lý ràng buộc tránh va chạm với vật cản tĩnh/động cùng cơ chế dừng an toàn.
+    \item Thiết kế và triển khai ứng dụng Adaptive Application (\texttt{MpcControllerAppType}) trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA), thiết lập luồng trao đổi trạng thái xe, quỹ đạo tham chiếu và thông tin vật cản qua \texttt{ara::com} / SOME/IP ở tần số 20 Hz với môi trường mô phỏng CARLA.
+    \item Kiểm thử toàn diện 12 kịch bản (gồm 10 kịch bản giao thông, tiêm lỗi watchdog và chịu tải chuyển tuyến liên tục), đánh giá độ chính xác bám quỹ đạo cùng khả năng đáp ứng thời gian thực trên container PARA \texttt{x86\_64} làm cơ sở đánh giá biên độ an toàn cho nền tảng ARM64 ở Giai đoạn 2.
 \end{itemize}
 
 \subsection{Phạm vi đề tài}
-Để đảm bảo tính tập trung và khả thi trong khuôn khổ đồ án Giai đoạn 1, phạm vi thực hiện được xác định như sau:
+Để đảm bảo tính tập trung và khả thi trong khuôn khổ đồ án Giai đoạn 1, phạm vi thực hiện được giới hạn như sau:
 \begin{itemize}
-    \item Về thuật toán điều khiển: Tập trung vào bài toán bám quỹ đạo cục bộ và tránh vật cản dựa trên mô hình động học xe đạp, giải bằng phương pháp tuyến tính hóa lặp (RTI QP-MPC) kết hợp bộ giải OSQP viết bằng C++20. Thông tin vật cản trong mô phỏng được trích xuất trong bán kính cảm biến cục bộ từ CARLA API, hành lang mặt đường sử dụng dữ liệu bản đồ OpenDRIVE (pipeline thị giác máy tính cổ điển được phát triển sẵn trong lõi C++20 native nhưng chưa truyền ảnh RGB qua SOME/IP ở giai đoạn này), không đi sâu vào huấn luyện mô hình học sâu.
-    \item Về kiến trúc phần mềm: Thiết kế mô hình ARXML theo chuẩn Adaptive AUTOSAR R25-11 trên PopcornSAR PAIO và triển khai thực thi một ứng dụng điều khiển hợp nhất (\texttt{MpcControllerAppType}) chạy trên runtime PopcornSAR PARA (\texttt{EM}, \texttt{CM}) giao tiếp qua \texttt{ara::com} / SOME/IP UDP với cầu nối CARLA Simulator; chưa bao gồm các dịch vụ chẩn đoán (\texttt{ara::diag}), giám sát sức khỏe nền tảng (\texttt{ara::phm}) hay cập nhật phần mềm từ xa.
-    \item Về môi trường triển khai và đánh giá: Toàn bộ quá trình kiểm thử và đo đạc thực nghiệm trong báo cáo được thực hiện theo mô hình SIL trên máy trạm Ubuntu \texttt{x86\_64} (container Docker \texttt{PARA\_vECU\_26.10.30\_x64} kết nối CARLA Simulator 0.9.15 qua mạng cầu nối nội bộ). Việc biên dịch chéo, đo đạc thực tế trên phần cứng Raspberry Pi 5 (ARM64) và triển khai lên mô hình xe thực địa thuộc phạm vi Giai đoạn 2 của lộ trình phát triển.
-\end{itemize}
-
-\subsection{Bố cục báo cáo}
-Nội dung báo cáo được tổ chức thành năm chương:
-\begin{itemize}
-    \item \textbf{Chương~\ref{chap:intro} -- Mở đầu:} Trình bày bối cảnh, động lực nghiên cứu, bài toán thời gian thực, mục tiêu và phạm vi Giai đoạn 1 của đề tài.
-    \item \textbf{Chương~\ref{chap:theory} -- Cơ sở lý thuyết:} Hệ thống hóa kiến trúc AUTOSAR Adaptive Platform R25-11, phương pháp luận phát triển hướng mô hình, lý thuyết Linearized QP-MPC, mô hình động học xe đạp, hệ tọa độ Frenet và bộ giải quy hoạch toàn phương OSQP.
-    \item \textbf{Chương~\ref{chap:design} -- Kiến trúc hệ thống và phương pháp thiết kế:} Mô tả chi tiết kiến trúc phân tầng trên nút điều khiển, thiết kế ARXML và giao tiếp SOME/IP trên PopcornSAR PAIO, khối tiền xử lý dữ liệu, thiết kế bộ điều khiển MPC và hệ thống an toàn bốn tầng.
-    \item \textbf{Chương~\ref{chap:experiments} -- Triển khai hệ thống, kịch bản kiểm thử và kết quả thực nghiệm:} Trình bày thiết lập môi trường SIL trên Docker PARA -- CARLA, bộ 12 kịch bản xác minh chức năng, đánh giá định lượng hiệu năng thời gian thực, độ trễ SOME/IP và phân tích ổn định vận hành dài hạn.
-    \item \textbf{Chương~\ref{chap:conclusion} -- Kết luận và hướng phát triển:} Đối chiếu kết quả đạt được với năm mục tiêu đề tài, tổng kết các hạn chế kỹ thuật của Giai đoạn 1 và đề xuất lộ trình triển khai lên Raspberry Pi 5 (ARM64) ở Giai đoạn 2.
+    \item Về thuật toán điều khiển: Tập trung vào bài toán bám quỹ đạo cục bộ và tránh vật cản dựa trên mô hình động học xe đạp, giải bằng phương pháp tuyến tính hóa lặp kết hợp bộ giải quy hoạch toàn phương OSQP viết bằng C++20. Hệ thống sử dụng dữ liệu quỹ đạo tham chiếu, biên hành lang bản đồ OpenDRIVE và thông tin vật cản trong bán kính cảm biến cục bộ từ kịch bản mô phỏng CARLA (khối thị giác máy tính cổ điển đã hiện thực trong lõi C++20 native nhưng chưa truyền khung hình RGB qua SOME/IP ở giai đoạn này), không đi sâu vào huấn luyện các mô hình học sâu thị giác máy tính.
+    \item Về kiến trúc phần mềm: Xây dựng ứng dụng Adaptive Application (\texttt{MpcControllerAppType}) vận hành dưới sự quản lý của \texttt{EM} và \texttt{CM}, giao tiếp theo mô hình hướng dịch vụ thông qua \texttt{ara::com} / SOME/IP trên nền UDP với cầu nối mô phỏng CARLA, không bao gồm việc phát triển toàn bộ các mô-đun quản lý chẩn đoán (\texttt{ara::diag}), giám sát sức khỏe nền tảng (\texttt{ara::phm}) hay cập nhật phần mềm từ xa của chuẩn AUTOSAR.
+    \item Về môi trường triển khai và đánh giá: Hệ thống được kiểm thử vòng kín SIL thông qua trình mô phỏng CARLA 0.9.15 và container Docker PopcornSAR PARA (\texttt{x86\_64}) trên máy trạm Ubuntu; việc triển khai thực thi trực tiếp trên phần cứng nhúng Raspberry Pi 5 kiến trúc ARM64 và mô hình xe tự hành thực địa thuộc lộ trình Giai đoạn 2. Các tiêu chí đánh giá tập trung vào sai số bám quỹ đạo, khả năng tránh va chạm an toàn, thời gian giải thuật toán và độ trễ giao tiếp thời gian thực.
 \end{itemize}
 
 Toàn bộ mã nguồn, tệp cấu hình ARXML và kịch bản kiểm thử của đề tài được lưu trữ tại kho mã nguồn GitHub: \href{https://github.com/vinhle275/Carla-Autonomous-MPC}{https://github.com/vinhle275/Carla-Autonomous-MPC}.

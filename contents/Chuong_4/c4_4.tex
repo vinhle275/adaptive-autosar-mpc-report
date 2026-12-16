@@ -110,32 +110,28 @@ Hệ $(7 + 2M_{\max})N$ ràng buộc tuyến tính hai phía $\mathbf{l} \le \ma
 
 \begin{table}[htbp]
     \centering
-    \caption{Bộ giá trị trọng số hàm chi phí QP-MPC, cấu hình OSQP và tham số hình học an toàn (trích từ \texttt{config\_constants.hpp} và \texttt{qp\_solver.hpp}).}
+    \caption{Nguyên tắc phân cấp trọng số hàm chi phí QP-MPC và cấu hình bộ giải OSQP.}
     \label{tab:mpc_weights_cfg}
-    \begin{tabularx}{\textwidth}{lllX}
+    \begin{tabularx}{\textwidth}{ll>{\raggedright\arraybackslash}X}
         \toprule
-        \textbf{Nhóm tham số} & \textbf{Thành phần} & \textbf{Giá trị} & \textbf{Vai trò và nguyên tắc thiết kế} \\
+        Nhóm tham số & Thành phần & Nguyên tắc thiết kế và mức độ ưu tiên \\
         \midrule
-        \multirow{4}{*}{Bám quỹ đạo} & $w_x, w_y$ & $2.0$ & Mức thấp -- dẫn hướng tổng thể, giảm thêm khi phanh dừng \\
-         & $w_v$ & $12.0$ & Mức trung bình -- bám tốc độ, tăng cao khi dừng phong tỏa \\
-         & $w_\theta$ & $120.0$ & Mức cao -- giữ thân xe song song với tiếp tuyến làn đường \\
-         & $w_{\text{lat}}$ & $30.0$ & Mức trung bình cao -- tăng độ cứng bám tâm làn phương ngang \\
+        \multirow{4}{*}{Bám quỹ đạo} & Trọng số tọa độ $w_x, w_y$ & Mức thấp -- Dẫn hướng tổng thể, giảm thêm khi phanh dừng \\
+         & Trọng số vận tốc $w_v$ & Mức trung bình -- Bám tốc độ, tăng rất cao khi dừng phong tỏa \\
+         & Trọng số góc hướng $w_\theta$ & Mức cao -- Giữ thân xe song song với tiếp tuyến làn đường \\
+         & Trọng số lệch ngang $w_{\text{lat}}$ & Mức trung bình cao -- Tăng độ cứng bám tâm làn theo phương ngang \\
         \midrule
-        \multirow{4}{*}{Điều khiển} & $w_\delta$ & $25.0$ & Hạn chế biên độ đánh lái dư thừa \\
-         & $w_a$ & $2.0$ & Giảm tiêu hao năng lượng ga và phanh \\
-         & $w_{\dot{\delta}}$ & $300.0$ & Rất cao -- triệt tiêu dao động vô lăng và bù trễ pha \\
-         & $w_{\dot{a}}$ & $50.0$ & Làm mượt biến thiên gia tốc dọc \\
+        \multirow{4}{*}{Điều khiển} & Trọng số góc lái $w_\delta$ & Mức trung bình -- Hạn chế biên độ đánh lái dư thừa \\
+         & Trọng số gia tốc $w_a$ & Mức thấp -- Giảm tiêu hao năng lượng ga và phanh \\
+         & Trọng số tốc độ lái $w_{\dot{\delta}}$ & Mức rất cao -- Triệt tiêu dao động vô lăng và bù trễ pha \\
+         & Trọng số độ giật $w_{\dot{a}}$ & Mức cao -- Làm mượt biến thiên gia tốc dọc \\
         \midrule
-        \multirow{3}{*}{Biến bù (bậc 2 / 1)} & Mép phải mặt đường & $8000 / 800$ & Hạn chế xe lấn ra ngoài mép phải ($+3.90\text{ m}$) \\
-         & Siêu phẳng vật cản & $20000 / 500$ & Ưu tiên giữ bán kính an toàn $r_{\text{safe}} = 1.35\text{ m}$ khi né \\
-         & Vạch vàng nét liền & $25000 / 2500$ & Cao nhất -- ngăn lấn làn ngược chiều ($-0.45\text{ m}$) \\
+        \multirow{3}{*}{Biến bù nới lỏng} & Phạt biên phải mặt đường & Mức cực cao -- Hạn chế xe lấn ra ngoài lề phải \\
+         & Phạt siêu phẳng vật cản & Cao hơn lề phải -- Ưu tiên giữ khoảng cách an toàn khi né \\
+         & Phạt vạch vàng nét liền & Mức cao nhất -- Ngăn chặn tuyệt đối hành vi lấn làn ngược chiều \\
         \midrule
-        \multirow{2}{*}{Bộ giải OSQP} & $\rho, \sigma, \alpha$ & $0.1,\; 10^{-6},\; 1.6$ & Cân bằng tốc độ hội tụ ADMM và ổn định số học \\
-         & $\text{max\_iter},\; \varepsilon_{\text{abs/rel}}$ & $400,\; 10^{-4}$ & Bật warm-start, adaptive $\rho$ và polishing \\
-        \midrule
-        \multirow{3}{*}{Vật lý \& An toàn} & $N, \Delta t_{\text{MPC}}, L$ & $10,\; 0.10\text{ s},\; 2.875\text{ m}$ & Chân trời $1.0\text{ s}$ (1 vòng RTI); $\delta_{\max} = 70^\circ$, $a \in [-4.1, 10.0]\text{ m/s}^2$ \\
-         & Hành lang \& $s_{\text{req}}$ & $[-0.45, +3.90]\text{ m}$ & $L_f = L_r = 2.40\text{ m}$; ngưỡng lách so le $s_{\text{req}} = 17.3\text{ m}$ \\
-         & Vùng nguy hiểm SAT & $2.4 \times 6.0\text{ m}$ & Thời gian giữ an toàn $\tau_{\text{hold}} = 2.0\text{ s}$; ngưỡng $v \ge 0.2\text{ m/s}$ \\
+        \multirow{2}{*}{Bộ giải OSQP} & Tham số ADMM $\rho, \sigma, \alpha$ & Cân bằng tốc độ hội tụ, ổn định số học và nới lỏng quá mức \\
+         & Tính năng tối ưu thực thi & Bật khởi động ấm, điều chỉnh $\rho$ thích nghi và đánh bóng nghiệm \\
         \bottomrule
     \end{tabularx}
 \end{table}

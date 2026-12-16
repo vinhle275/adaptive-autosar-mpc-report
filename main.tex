@@ -240,11 +240,13 @@ TRÊN NỀN TẢNG ADAPTIVE AUTOSAR}
 \newpage
 
 \cleardoublepage
-\addcontentsline{toc}{section}{\listfigurename}
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
 
 \cleardoublepage
-\addcontentsline{toc}{section}{\listtablename}
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 \newpage
 
@@ -261,7 +263,7 @@ TRÊN NỀN TẢNG ADAPTIVE AUTOSAR}
 \input{contents/Chuong_6/c6_main.tex}
 
 {\emergencystretch 3em
-\printbibliography[title={Tài liệu tham khảo}]
+\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
 }
 
 % \appendix

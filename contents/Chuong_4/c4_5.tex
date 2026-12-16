@@ -49,16 +49,21 @@ Cơ chế phối hợp của bốn tầng an toàn được tóm tắt trong B�
 
 \begin{table}[htbp]
     \centering
-    \caption{Tổng hợp kiến trúc phòng vệ của Hệ thống An toàn bốn tầng.}
+    \caption{Tổng hợp kiến trúc phòng vệ của hệ thống an toàn bốn tầng.}
     \label{tab:safety_layers}
-    \begin{tabularx}{\textwidth}{lllX}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
         \toprule
-        Tầng bảo vệ & Điều kiện kích hoạt & Hành động can thiệp & Mục tiêu kỹ thuật \\
+        \textbf{Tầng bảo vệ} & \textbf{Điều kiện kích hoạt} & \textbf{Hành động can thiệp} & \textbf{Mục tiêu kỹ thuật} \\
         \midrule
-        Tầng 1 (Vùng SAT) & Vật cản di động giao cắt hộp nguy hiểm phía trước & Ngắt ga, phanh tối đa và đưa góc lái về $0$ & Tối đa hóa lực phanh dọc và tránh đánh lái mù sang làn bên \\
-        Tầng 2 (Vạch vàng) & Xe áp sát vạch vàng liền và có vận tốc lệch trái & Chặn dưới góc lái đẩy phải hoặc phanh gấp nếu quá sát & Ngăn xe lấn qua vạch liền sang làn ngược chiều \\
-        Tầng 3 (Chấp hành) & Khởi hành chậm, vào cua tốc độ cao hoặc dừng hẳn & Hạn chế ga đầu, giới hạn phanh trong cua và giữ phanh tĩnh & Chống trượt bánh, chống khóa bánh khi cua và chống trôi xe \\
-        Tầng 4 (Watchdog) & Mất gói lệnh từ tiến trình lõi quá thời gian chờ & Ngắt ga, phanh tối đa và giữ nguyên góc lái cuối cùng & Đưa xe dừng an toàn khi phần mềm lỗi mà không văng đuôi \\
+        Tầng 1 (Vùng SAT) & Vật cản di động ($v \ge 0.2\text{ m/s}$) giao cắt hộp nguy hiểm $2.4 \times 6.0\text{ m}$ & Ngắt ga, phanh tối đa ($-4.1\text{ m/s}^2$), \texttt{reset\_nominal(true)} và đưa lái về $0$ & Tối đa hóa lực phanh dọc và tránh đánh lái mù sang làn bên \\
+        \addlinespace[4pt]
+        Tầng 2 (Vạch vàng) & Xe áp sát vạch vàng liền và có vận tốc lệch trái & Chặn dưới góc lái đẩy phải hoặc phanh gấp nếu quá sát ngưỡng tới hạn & Ngăn xe lấn qua vạch liền sang làn ngược chiều \\
+        \addlinespace[4pt]
+        Tầng 3 (Chấp hành) & Khởi hành chậm, vào cua, giảm tốc nhẹ ($a \ge -0.90\text{ m/s}^2$) hoặc dừng hẳn & Ánh xạ $(\delta, a)$ kèm slew-rate limiter (\texttt{SmoothActuator} trên PARA / \texttt{ActuationMapper} trên native) & Chống trượt/khóa bánh, tránh giật cơ học và chống trôi xe \\
+        \addlinespace[4pt]
+        Tầng 4 (Watchdog) & Mất gói trạng thái tại ECU (Pose Watchdog) hoặc mất gói lệnh tại cầu nối (Control Watchdog) quá 200 ms & Ngắt ga, phanh tối đa và giữ nguyên góc lái hợp lệ cuối cùng; tự phục hồi khi nhận lại gói tin & Đưa xe dừng an toàn khi phần mềm hoặc mạng lỗi mà không văng đuôi \\
         \bottomrule
     \end{tabularx}
 \end{table}

@@ -19,7 +19,6 @@ Khác với Classic Platform (nơi toàn bộ phần mềm được biên dịch
     \renewcommand{\arraystretch}{1.35}
     \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.23\textwidth}|>{\raggedright\arraybackslash}p{0.35\textwidth}|>{\raggedright\arraybackslash}X|}
         \hline
-        \rowcolor{gray!15}
         \textbf{Tiêu chí kỹ thuật}    & \textbf{AUTOSAR Classic Platform}                                   & \textbf{AUTOSAR Adaptive Platform}                                                                                 \\
         \hline
         \textbf{Phần cứng mục tiêu}   & Vi điều khiển nhúng tài nguyên hạn chế (MCU, kiến trúc Cortex-R/M). & Bộ xử lý hiệu năng cao (HPC, SoC đa nhân Cortex-A, x86\_64).                                                       \\
@@ -71,7 +70,7 @@ Trọng tâm của nền tảng Adaptive AUTOSAR là môi trường thực thi \
 
 Trong kiến trúc AUTOSAR Adaptive Platform R25-11, việc quản trị vòng đời phần mềm và trạng thái vận hành toàn cục của nút \texttt{Machine} được phân tách thành hai cụm chức năng có thẩm quyền bổ trợ lẫn nhau: State Management (\texttt{SM}) đóng vai trò bộ phận ra quyết định và Execution Management (\texttt{EM}) đóng vai trò cơ chế thực thi cưỡng chế mức hệ điều hành \cite{autosar_ap_sws_em, autosar_ap_sws_sm}.
 
-\subsubsection{Phân định thực thể thực thi và Ranh giới trách nhiệm giữa \texttt{EM} và POSIX OS}
+\subsubsection{Phân định thực thể thực thi và ranh giới trách nhiệm giữa \texttt{EM} và POSIX OS}
 
 Để ánh xạ chính xác từ mô hình thiết kế sang không gian bộ nhớ thời gian chạy, đặc tả R25-11 phân biệt ba cấp độ thực thể độc lập \cite{autosar_ap_sws_em}: Adaptive Application (AA) là khái niệm logic đại diện cho một chức năng hệ thống; Executable là tệp nhị phân biên dịch từ mã nguồn C++ có duy nhất một điểm nhập \texttt{main()}; và \emph{Modelled Process} là một thể hiện cấu hình của \texttt{Executable} được \texttt{EM} hiện thực hóa thành tiến trình hệ điều hành trên nền POSIX.
 
@@ -82,7 +81,7 @@ Trong quá trình vận hành, ranh giới trách nhiệm giữa \texttt{EM} và
     \item \textbf{Cơ chế xử lý lỗi phi ngoại lệ:} Toàn bộ giao diện API của \texttt{ara::exec} đều trả về kết quả thông qua kiểu chuẩn \texttt{ara::core::Result} thay vì ném ngoại lệ C++, loại bỏ độ trễ bất định của quá trình thu hồi ngăn xếp (\emph{stack unwinding}) \cite{autosar_ap_sws_em}.
 \end{itemize}
 
-\subsubsection{Quy trình khởi động nền tảng và Bàn giao điều phối trạng thái}
+\subsubsection{Quy trình khởi động nền tảng và bàn giao điều phối trạng thái}
 
 Trạng thái vận hành của toàn cỗ máy được quản lý thông qua nhóm chức năng đặc quyền mang tên cố định là \texttt{MachineFG} \cite{autosar_ap_sws_em}. Sơ đồ tuần tự trên Hình~\ref{fig:ch3_startup_sequence} mô tả chuỗi tương tác thời gian thực giữa hệ điều hành, \texttt{EM} và \texttt{SM} từ thời điểm cấp nguồn đến khi hệ thống bước vào trạng thái hoạt động đầu tiên \texttt{StateXYZ} \cite{autosar_ap_sws_em, autosar_ap_sws_sm}:
 
@@ -117,7 +116,7 @@ Dựa trên luồng lệnh cưỡng chế từ trên xuống (\emph{Trigger}, n�
     \item \textbf{Chu trình thu hồi tiến trình (\texttt{FG1:State2} $\rightarrow$ \texttt{FG1:State3}):} Khi chuyển sang \texttt{State3} không còn bao gồm tiến trình này, \texttt{EM} kích hoạt \texttt{Terminate} (\texttt{Running} $\rightarrow$ \texttt{Terminating}) và phát tín hiệu chuẩn POSIX \texttt{SIGTERM}. Thư viện \texttt{ExecutionClient} đón bắt tín hiệu này trên một luồng nền riêng biệt tách khỏi ngữ cảnh ngắt tín hiệu \cite{autosar_ap_sws_em}, giúp ứng dụng chuyển sang \texttt{Terminating}, đóng kết nối \texttt{ara::com}, giải phóng bộ nhớ an toàn và thoát với mã \texttt{EXIT\_SUCCESS}. Khi hệ điều hành xác nhận \texttt{process terminated}, \texttt{EM} thu hồi hoàn toàn tài nguyên về trạng thái \texttt{Terminated} và phản hồi \texttt{return (success)} về cho \texttt{SM}.
 \end{itemize}
 
-\subsubsection{Quy tắc nhóm chức năng và Xử lý sự cố chuyển trạng thái}
+\subsubsection{Quy tắc nhóm chức năng và xử lý sự cố chuyển trạng thái}
 
 Để bảo đảm tính nhất quán và an toàn chức năng trong suốt quá trình điều phối đa tiến trình, đặc tả R25-11 áp đặt các ràng buộc cấu trúc sau \cite{autosar_ap_sws_em}:
 \begin{itemize}
@@ -209,7 +208,7 @@ Mỗi thông điệp SOME/IP được đóng gói bên trong phần tải của 
 SOME/IP-SD vận hành trên một dịch vụ dành riêng có \texttt{Service ID = 0xFFFF}, \texttt{Method ID = 0x8100}, sử dụng địa chỉ UDP Multicast chuẩn \texttt{224.244.224.245} và cổng \texttt{30490} \cite{autosar_prs_someipsd}. Mỗi bản tin SD chứa mảng các mục điều khiển (\emph{Entries}) kèm thông tin địa chỉ mạng (\emph{Options} chứa IPv4/IPv6 Endpoint và số hiệu cổng UDP/TCP):
 
 \begin{enumerate}
-    \item \textbf{Quảng bá và Tìm kiếm dịch vụ:} Phía cung cấp phát bản tin \texttt{OfferService} chứa bộ định danh (\texttt{Service ID}, \texttt{Instance ID}, \texttt{Major/Minor Version}) và thời gian hiệu lực \texttt{TTL} (\emph{Time-To-Live}), trong đó giá trị \texttt{0xFFFFFF} biểu thị hiệu lực vô hạn trong suốt phiên chạy. Phía tiêu thụ có thể chủ động phát bản tin \texttt{FindService} hoặc lắng nghe trực tiếp bản tin \texttt{OfferService}.
+    \item \textbf{Quảng bá và tìm kiếm dịch vụ:} Phía cung cấp phát bản tin \texttt{OfferService} chứa bộ định danh (\texttt{Service ID}, \texttt{Instance ID}, \texttt{Major/Minor Version}) và thời gian hiệu lực \texttt{TTL} (\emph{Time-To-Live}), trong đó giá trị \texttt{0xFFFFFF} biểu thị hiệu lực vô hạn trong suốt phiên chạy. Phía tiêu thụ có thể chủ động phát bản tin \texttt{FindService} hoặc lắng nghe trực tiếp bản tin \texttt{OfferService}.
     \item \textbf{Đăng ký nhóm sự kiện (\emph{Eventgroup Subscription}):} Ngay khi tìm thấy thực thể dịch vụ phù hợp, phía Consumer gửi bản tin \texttt{SubscribeEventgroup} qua Unicast tới địa chỉ Endpoint của Provider. Provider xác nhận bằng bản tin \texttt{SubscribeEventgroupAck} và bắt đầu truyền các gói tin dữ liệu \texttt{NOTIFICATION} (\texttt{Message Type = 0x02}) tới cổng UDP của Consumer.
     \item \textbf{Máy trạng thái định thời 3 pha:} Để tránh hiện tượng nghẽn mạng cục bộ (\emph{broadcast storm}) khi nhiều ECU khởi động đồng thời, cả Server và Client trong SOME/IP-SD đều tuân theo 3 pha định thời: Pha chờ khởi tạo (\emph{Initial Wait Phase}) trì hoãn một khoảng ngẫu nhiên trong đoạn $[\text{initial-delay-min}, \text{initial-delay-max}]$; Pha lặp lại (\emph{Repetition Phase}) gửi lặp lại bản tin theo chu kỳ nhân đôi dựa trên \texttt{repetition-base} và \texttt{repetition-max}; và Pha vận hành chính (\emph{Main Phase}) duy trì quảng bá định kỳ theo tham số \texttt{offer-cyclic}.
 \end{enumerate}

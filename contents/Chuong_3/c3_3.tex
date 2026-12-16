@@ -8,7 +8,6 @@ Tại mỗi thời điểm lấy mẫu thực $t$, xuất phát từ trạng th�
     \min_{X_{1:N},\, U} \; J(X_{0:N}, U) = \underbrace{\Phi(X_N)}_{\text{Chi phí biên}} + \sum_{k=0}^{N-1} \underbrace{\ell(X_k, u_k)}_{\text{Chi phí tức thời}}
     \label{eq:mpc_general_cost}
 \end{equation}
-Trong hiện thực thực tế cho bài toán bám quỹ đạo cục bộ với chân trời ngắn (Chương~\ref{chap:design}), thành phần chi phí biên $\Phi(X_N)$ có thể được lược bỏ khi mục tiêu bám hình học và vận tốc tham chiếu đã được gán trực tiếp dọc theo toàn bộ các bước $k = 0 \dots N-1$.
 thỏa mãn hệ điều kiện ràng buộc:
 \begin{equation}
     \begin{cases}
@@ -22,7 +21,7 @@ thỏa mãn hệ điều kiện ràng buộc:
 trong đó:
 \begin{itemize}
     \item $U = \{u_0, u_1, \dots, u_{N-1}\}$ là chuỗi tín hiệu điều khiển cần tìm trên toàn chân trời dự đoán, và $X_{1:N} = \{X_1, \dots, X_N\}$ là chuỗi trạng thái tương lai tương ứng sinh ra từ mô hình rời rạc $f_d(\cdot)$.
-    \item $\ell(X_k, u_k)$ là \textit{hàm chi phí tức thời} tại bước dự đoán $k$, dùng để phạt sai lệch bám quỹ đạo và mức độ tiêu tốn hoặc biến thiên mạnh của tín hiệu điều khiển.
+    \item $\ell(X_k, u_k)$ là \textit{hàm chi phí tức thời} tại bước dự đoán $k$, dùng để phạt sai lệch bám quỹ đạo và mức độ tiêu tốn hoặc biến thiên mạnh của tín hiệu điều khiển. Lưu ý rằng trong hiện thực thực tế cho bài toán bám quỹ đạo cục bộ với chân trời ngắn (Chương~\ref{chap:design}), thành phần chi phí biên $\Phi(X_N)$ được lược bỏ khi mục tiêu bám hình học và vận tốc tham chiếu đã được gán trực tiếp dọc theo toàn bộ các bước $k = 0 \dots N-1$.
     \item $\Phi(X_N)$ là \textit{hàm chi phí biên} tại bước cuối $N$, giúp định hướng trạng thái cuối chân trời tiến về vùng ổn định dài hạn, tránh hiện tượng điều khiển thiển cận.
     \item $\mathcal{X}_k$ và $\mathcal{U}_k$ lần lượt là tập hợp các giá trị khả thi của trạng thái (như hành lang an toàn, giới hạn vận tốc) và tín hiệu điều khiển (như giới hạn góc lái, gia tốc của cơ cấu chấp hành).
 \end{itemize}
