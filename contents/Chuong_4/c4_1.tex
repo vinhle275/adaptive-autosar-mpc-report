@@ -124,7 +124,7 @@ Tuân thủ góc nhìn logic của chuẩn AUTOSAR Adaptive Platform R25-11 \cit
           \end{itemize}
 \end{enumerate}
 
-\subsection{Luồng vận hành vòng lặp kín 20 Hz}
+\subsection{Luồng vận hành vòng lặp kín chu kỳ 50 ms (20 Hz)}
 
 Toàn bộ hệ thống vận hành theo chu kỳ thời gian thực cố định $\Delta t = 50\text{ ms}$ (tần số $20\text{ Hz}$). Trong mỗi chu kỳ, luồng dữ liệu khép kín diễn ra tuần tự qua 5 khối xử lý như minh họa tại Hình~\ref{fig:ch4_closed_loop_pipeline}:
 
@@ -155,13 +155,13 @@ Toàn bộ hệ thống vận hành theo chu kỳ thời gian thực cố địn
             \draw[arr, color=teal!75!black] (fb.west) -| node[left, font=\tiny, pos=0.75]{Tick $50\text{ ms}$} (b1.south);
         \end{tikzpicture}%
     }
-    \caption{Chu trình xử lý dữ liệu 5 khối trong một chu kỳ vòng lặp kín $20\text{ Hz}$ ($\Delta t = 50\text{ ms}$).}
+    \caption{Chu trình xử lý dữ liệu 5 khối trong một chu kỳ vòng lặp kín 50 ms (20 Hz).}
     \label{fig:ch4_closed_loop_pipeline}
 \end{figure}
 
 \begin{enumerate}
     \item \textbf{Thu thập và truyền dữ liệu từ CARLA Bridge:} Tại mỗi bước mô phỏng đồng bộ $50\text{ ms}$, \texttt{carla\_someip\_bridge.py} đọc vị trí, vận tốc xe tự lái, cập nhật danh sách vật cản trong bán kính $38.0\text{ m}$, truy vấn ranh giới làn đường từ bản đồ OpenDRIVE và gửi hai gói tin SOME/IP tuần tự hóa Big-Endian (\texttt{Service ID 4096} và \texttt{4098}) qua mạng UDP sang ECU.
-    \item \textbf{Đồng bộ đa luồng và giám sát quá hạn tại ECU:} Các hàm callback bất đồng bộ của \texttt{ara::com} cập nhật dữ liệu mới nhất vào bộ đệm thông qua \texttt{GetNewSamples()}. Ở đầu chu kỳ $20\text{ Hz}$, \texttt{StubMpcController} sao chép nhanh bản chụp dữ liệu trong vùng găng ngắn hạn (\texttt{std::mutex}, thời gian giữ khóa $< 10\,\mu\text{s}$) và kiểm tra bộ định thời Pose Watchdog ($200\text{ ms}$).
+    \item \textbf{Đồng bộ đa luồng và giám sát quá hạn tại ECU:} Các hàm callback bất đồng bộ của \texttt{ara::com} cập nhật dữ liệu mới nhất vào bộ đệm thông qua \texttt{GetNewSamples()}. Ở đầu chu kỳ 50 ms, \texttt{StubMpcController} sao chép nhanh bản chụp dữ liệu trong vùng găng ngắn hạn (\texttt{std::mutex}, thời gian giữ khóa $< 10\,\mu\text{s}$) và kiểm tra bộ định thời Pose Watchdog ($200\text{ ms}$).
     \item \textbf{Tiền xử lý không gian Frenet:} Dữ liệu quỹ đạo, hành lang đường và vật cản được chuyển đổi từ hệ tọa độ toàn cục sang hệ tọa độ dọc đường Frenet $(s, d)$ (\texttt{frenet\_\allowbreak utils.hpp}), kết hợp lọc mượt biên vạch vàng liền nét (\texttt{YellowLineDetector}) và tính toán hộp bao định hướng OBB của vật cản (\texttt{ObstacleDetector}).
     \item \textbf{Lập kế hoạch né cục bộ và giải tối ưu QP-MPC:} Bộ lập kế hoạch tìm khe trống an toàn để tạo quỹ đạo tránh né dạng S-Curve, sau đó tuyến tính hóa mô hình động học xe đạp quanh quỹ đạo danh nghĩa trên tầm dự báo $N = 10$ bước ($\Delta t_{\text{mpc}} = 0.10\text{ s}$) và gọi bộ giải ma trận thưa \texttt{OSQP + QDLDL} tìm cặp lệnh điều khiển tối ưu $(\delta, a)$ trong thời gian $0.6\text{--}2.8\text{ ms}$, đáp ứng ngân sách thời gian thực $< 50\text{ ms}$.
     \item \textbf{Kiểm tra an toàn và chấp hành về CARLA:} Lệnh điều khiển đi qua lớp kiểm tra va chạm khẩn cấp SAT (\texttt{EmergencySafetyManager}), lá chắn vạch vàng liền nét và bộ giới hạn độ giật trước khi phát qua dịch vụ \texttt{PPort\_VehicleControl} (\texttt{Service ID 4097}) về cầu nối Python. Tại đây, \texttt{SmoothActuator} với cơ chế \emph{Control Watchdog} ($200\text{ ms}$) làm mượt tín hiệu và gửi cấu trúc \texttt{carla.VehicleControl(throttle, brake, steer)} tác động vào xe trong CARLA.

@@ -1,6 +1,6 @@
 \section{Hướng phát triển trong tương lai}
 
-Để khắc phục trực tiếp các hạn chế đã chỉ ra ở Giai đoạn 1, lộ trình nghiên cứu và hoàn thiện trong \textbf{Giai đoạn 2} cùng giai đoạn mở rộng tiếp theo được định hướng theo các nội dung sau:
+Các hạng mục ưu tiên cho Giai đoạn 2 bao gồm:
 
 \begin{itemize}
     \item \textbf{Triển khai bản địa trên Raspberry Pi 5 (\texttt{ARM64}) và đối chứng hiệu năng:} Biên dịch chéo toàn bộ mã nguồn C++20 với bộ PopcornSAR PARA SDK phiên bản \texttt{aarch64} trên máy trạm rồi nạp tệp thực thi trực tiếp lên hệ điều hành Linux bản địa của Raspberry Pi 5 (không chạy qua Docker nhằm loại bỏ chi phí ảo hóa mạng và nghẽn đọc/ghi thẻ nhớ SD). Bo mạch được nối cáp Ethernet Gigabit trực tiếp tới PC chạy CARLA Simulator để thiết lập testbench Hardware-in-the-Loop (HIL) hai nút vật lý, đồng thời cấu hình chính sách lập lịch thời gian thực \texttt{SCHED\_FIFO} kết hợp cô lập nhân CPU (\texttt{isolcpus}) nhằm triệt tiêu các xung nhiễu hệ điều hành và thực hiện bảng đo đối chứng định lượng giữa kiến trúc \texttt{x86\_64} và \texttt{ARM64}.

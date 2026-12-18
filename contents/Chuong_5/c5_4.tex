@@ -2,7 +2,7 @@
 
 \subsection{Đối chiếu dự báo lý thuyết với kết quả mô phỏng}
 
-Khi đối chiếu trực tiếp tính toán hình học lý thuyết với số liệu chạy vòng kín trên CARLA Simulator, bộ điều khiển tái hiện chính xác cả ngưỡng chuyển trạng thái lẫn biên độ đánh lái mục tiêu:
+Khi đối chiếu trực tiếp tính toán hình học lý thuyết với số liệu chạy vòng kín trên CARLA Simulator, bộ điều khiển tái hiện sát ngưỡng chuyển trạng thái và biên độ đánh lái mục tiêu (sai lệch nhỏ hơn 0.07 m):
 \begin{itemize}
     \item \textbf{Biên độ lách mục tiêu trên \texttt{TC01}:} Vật cản \texttt{S1} đứng tại $d = +0.04\text{ m}$ (mép phải ở $+1.04\text{ m}$), kết hợp khoảng cách đệm chuẩn $1.50\text{ m}$ tạo ra vị trí tâm xe né mục tiêu $d_{\text{target}} = +2.54\text{ m}$. Thực tế mô phỏng ghi nhận $\text{Max}|e_d| = \TcOneMaxLat\text{ m}$, sai lệch chỉ $0.019\text{ m}$ so với dự báo giải tích nhờ lực ràng buộc siêu phẳng kết hợp hàm phạt độ lệch.
     \item \textbf{Ranh giới quyết định staggered roadblock:} Dù cùng đặt hai vật cản so le ở hai bên làn, \texttt{TC01} có khoảng hở ròng $25.0 - 4.80 = 20.2\text{ m} \ge 17.3\text{ m}$ nên xe mở lái S-curve vượt thành công; trong khi \texttt{TC02} giảm khoảng hở ròng xuống $20.0 - 4.80 = 15.2\text{ m} < 17.3\text{ m}$ lập tức khóa cờ roadblock và dừng xe trước \texttt{S1}. Điều này chứng minh bộ kiểm tra hình học phân tách rạch ròi giữa hai chế độ.
@@ -23,7 +23,7 @@ Các giá trị đo được trong Bảng~\ref{tab:st01} chứng minh độ ổn
 \begin{itemize}
     \item \textbf{Thời lượng [s] (35.5--92.3 s):} Tổng thời gian hoàn thành trọn vẹn từng tuyến đường khác nhau (\texttt{TC01} $\rightarrow$ \texttt{TC09a} $\rightarrow$ \texttt{TC10} $\rightarrow$ \texttt{TC09b}) trên cùng một phiên \texttt{para\_mpc\_ce}.
     \item \textbf{Thời gian khởi hành $t_{\text{move}}$ [s] (2.55--2.60 s):} Độ trễ từ lúc cầu nối phát quỹ đạo mới qua SOME/IP đến khi xe bắt đầu lăn bánh ($v > 0.1\text{ m/s}$), giữ đồng đều trên cả bốn lượt nhờ cơ chế đẩy \texttt{TrajectoryEvent} tức thời.
-    \item \textbf{Max $|e_d|$ trong 3 s đầu [m] (0.0001--\StOneMaxLatThreeS{} m):} Sai số bám ngang cực đại ngay sau khi chuyển sang tuyến mới, nhỏ hơn rất nhiều ngưỡng nghiệm thu 0.05 m, chứng tỏ trạng thái bộ giải cũ đã được xóa sạch hoàn toàn.
+    \item \textbf{Max $|e_d|$ trong 3 s đầu [m] (0.0001--\StOneMaxLatThreeS{} m):} Sai số bám ngang cực đại ngay sau khi chuyển sang tuyến mới, chỉ bằng 1\% ngưỡng nghiệm thu 0.05 m, cho thấy trạng thái bộ giải cũ không còn gây trôi quỹ đạo.
     \item \textbf{RMSE $|e_d|$ (no-obs) [m] (0.0012--0.0764 m):} Sai số bám tâm làn trên các đoạn đường thoáng, giữ ổn định và thấp hơn ngưỡng 0.20 m tương đương với các lượt chạy đơn lẻ.
     \item \textbf{Vận tốc $v_{\max} / v_{\text{end}}$ [m/s] (6.87--7.20 / 0.00 m/s):} Cả bốn lượt đều không xảy ra vọt lố khởi hành ($< 10.0\text{ m/s}$) và hãm dừng chính xác ($v_{\text{end}} = 0.00\text{ m/s}$) trong phạm vi $0.64\text{ m}$ tại đích.
 \end{itemize}

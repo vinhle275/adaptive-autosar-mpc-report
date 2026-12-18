@@ -8,7 +8,7 @@ Bên cạnh đó, kiến trúc phần mềm ô tô truyền thống Classic AUTO
 \subsection{Yêu cầu thời gian thực}
 Hệ thống điều khiển phương tiện tự hành đòi hỏi tính đáp ứng thời gian thực nghiêm ngặt:
 \begin{itemize}
-    \item Chu kỳ điều khiển ổn định: Toàn bộ quá trình từ thu thập trạng thái xe, cập nhật vật cản, giải bài toán tối ưu đến xuất lệnh điều khiển phải hoàn tất trong một chu kỳ lấy mẫu cố định (20 Hz, tương ứng 50 ms trong triển khai hiện tại).
+    \item Chu kỳ điều khiển ổn định: Toàn bộ quá trình từ thu thập trạng thái xe, cập nhật vật cản, giải bài toán tối ưu đến xuất lệnh điều khiển phải hoàn tất trong một chu kỳ lấy mẫu cố định (50 ms, tương ứng 20 Hz trong triển khai hiện tại).
     \item Thời gian giải thuật toán thấp: Quá trình tuyến tính hóa lặp và giải quy hoạch toàn phương cần hoàn thành nhanh chóng và ổn định, tránh hiện tượng trễ nhịp ngay cả khi có nhiều vật cản xuất hiện.
     \item Độ trễ giao tiếp tối thiểu: Việc truyền dữ liệu giữa ứng dụng điều khiển và môi trường mô phỏng qua cơ chế \texttt{ara::com} / SOME/IP trên nền UDP phải giảm thiểu chi phí đóng gói dữ liệu để không gây trễ vòng lặp điều khiển.
 \end{itemize}
