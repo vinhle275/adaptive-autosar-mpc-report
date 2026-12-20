@@ -16,11 +16,13 @@ Từ Bảng~\ref{tab:tracking_10tc}, tại toàn bộ các kịch bản có đo�
 \end{figure}
 
 Hình~\ref{fig:tracking_cmp_10tc} so sánh ba chỉ số sai số bám trên toàn bộ 10 kịch bản, làm rõ sự phân tách hành vi giữa các nhóm bài thử:
-\begin{itemize}
-    \item \textbf{Biểu đồ (a) -- $\text{RMSE}|e_d|$:} Toàn bộ các kịch bản có đoạn thoáng (cột xanh) đều thấp hơn ngưỡng chấp nhận 0.20 m (tối đa 0.078 m). Riêng ba cột cam không có đoạn hoàn toàn thoáng nên tính trên toàn tuyến: ở \texttt{TC03} và \texttt{TC08} độ lệch ngang tăng do xe thực hiện quỹ đạo né tránh qua vùng có vật cản; còn ở \texttt{TC02} giá trị $2.641\text{ m}$ bắt nguồn từ việc xe đã chuyển sang $d = +2.93\text{ m}$ để tránh \texttt{S1} trước khi \texttt{S2} vào tầm quét, rồi đứng yên gần 30 s ở trạng thái lệch làn này sau khi kích hoạt roadblock.
-    \item \textbf{Biểu đồ (b) -- $\text{Max}|e_d|$:} Biên độ dịch ngang cực đại ở mọi kịch bản né tránh (\texttt{TC01}, \texttt{TC03}, \texttt{TC05}, \texttt{TC08}--\texttt{TC10}) nằm trong khoảng $2.48$--$3.56\text{ m}$, luôn nhỏ hơn giới hạn hành lang di chuyển hợp lệ bên phải $+3.90\text{ m}$; trong khi nhóm dừng thẳng (\texttt{TC04}, \texttt{TC06}, \texttt{TC07}) giữ $|e_d| \le \TcSevenMaxLat\text{ m}$.
-    \item \textbf{Biểu đồ (c) -- $\text{RMSE}|e_\psi|$:} Sai số góc hướng duy trì $0.02^\circ$--$0.07^\circ$ trên các ca đi thẳng và dừng trước chướng ngại, và dao động trong vùng ổn định $3.60^\circ$--$7.83^\circ$ khi xe đánh lái chuyển làn S-curve hoặc ôm cua.
-\end{itemize}
+
+\textbf{Biểu đồ (a) -- $\text{RMSE}|e_d|$:} Toàn bộ các kịch bản có đoạn thoáng (cột xanh) đều thấp hơn ngưỡng chấp nhận 0.20 m (tối đa 0.078 m). Riêng ba cột cam không có đoạn hoàn toàn thoáng nên tính trên toàn tuyến: ở \texttt{TC03} và \texttt{TC08} độ lệch ngang tăng do xe thực hiện quỹ đạo né tránh qua vùng có vật cản; còn ở \texttt{TC02} giá trị $2.641\text{ m}$ bắt nguồn từ việc xe đã chuyển sang $d = +2.93\text{ m}$ để tránh \texttt{S1} trước khi \texttt{S2} vào tầm quét, rồi đứng yên gần 30 s ở trạng thái lệch làn này sau khi kích hoạt roadblock.
+
+\textbf{Biểu đồ (b) -- $\text{Max}|e_d|$:} Biên độ dịch ngang cực đại ở mọi kịch bản né tránh (\texttt{TC01}, \texttt{TC03}, \texttt{TC05}, \texttt{TC08}--\texttt{TC10}) nằm trong khoảng $2.48$--$3.56\text{ m}$, luôn nhỏ hơn giới hạn hành lang di chuyển hợp lệ bên phải $+3.90\text{ m}$; trong khi nhóm dừng thẳng (\texttt{TC04}, \texttt{TC06}, \texttt{TC07}) giữ $|e_d| \le \TcSevenMaxLat\text{ m}$.
+
+\textbf{Biểu đồ (c) -- $\text{RMSE}|e_\psi|$:} Sai số góc hướng duy trì $0.02^\circ$--$0.07^\circ$ trên các ca đi thẳng và dừng trước chướng ngại, và dao động trong vùng ổn định $3.60^\circ$--$7.83^\circ$ khi xe đánh lái chuyển làn S-curve hoặc ôm cua.
+
 
 \begin{figure}[H]
 \centering
@@ -39,11 +41,13 @@ Quan sát diễn biến theo thời gian trên tuyến tổng hợp 370.8 m ở 
 \end{figure}
 
 Trên Hình~\ref{fig:dyn_tc10}, diễn biến động học theo thời gian trên tuyến \texttt{TC10} (\TcTenTend{} s) thể hiện sự phối hợp ổn định giữa bộ điều khiển QP-MPC và cơ cấu chấp hành qua ba tiểu biểu đồ:
-\begin{itemize}
-    \item \textbf{Biểu đồ trên -- Vận tốc (\texttt{v\_ego} và \texttt{v\_ref}):} Xe tăng tốc êm từ 0 và đạt cực đại \TcTenVmax{} m/s tại $t = 6.30\text{ s}$, không xảy ra vọt lố vượt ngưỡng 10.0 m/s. Nhịp giảm tốc sâu tại $t = 19.9$--$28.4\text{ s}$ ($v < 1.0\text{ m/s}$) là pha chủ động nhường vật cản động \texttt{M1} (9.0 m/s); các dải phẳng quanh 4.25 m/s tương ứng với chế độ tốc độ thận trọng khi chuyển làn né vật cản tĩnh; và đoạn cuối giảm tốc đơn điệu về 0.00 m/s tại đích.
-    \item \textbf{Biểu đồ giữa -- Gia tốc lệnh (\texttt{accel\_cmd}):} Tín hiệu gia tốc biến thiên trơn, không có dao động cao tần; giữ mức dương nhẹ ở các đoạn bám đều 4.25 m/s để bù lực cản lăn trong CARLA và hạ êm về $-0.74\text{ m/s}^2$ khi chốt phanh dừng đích.
-    \item \textbf{Biểu đồ dưới -- Độ giật (\texttt{cmd\_jerk} và \texttt{phys\_jerk}):} Tín hiệu lệnh \texttt{cmd\_jerk} từ ECU PARA nằm gọn trong băng $\pm 4.52\text{ m/s}^3$ ở hầu hết hành trình (chỉ xuất hiện 3 mẫu xung cục bộ tại cầu nối, lớn nhất \TcTenMaxJcmd{} m/s$^3$ tại $t = 20.50\text{ s}$ khi cầu nối gộp hai gói cập nhật bất đồng bộ lúc xe dừng nhường \texttt{M1}). Trong khi đó, \texttt{phys\_jerk} đo từ CARLA có trung vị \TcTenMedJphys{} m/s$^3$ và phân vị P95 bằng \TcTenPnfJphys{} m/s$^3$ (chuyển động êm ở phần lớn hành trình), còn xung nhọn $-\TcTenMaxJphys\text{ m/s}^3$ tại $t = 19.80\text{ s}$ chỉ là bước nhảy rời rạc của PhysX đúng khoảnh khắc xe phanh dừng hẳn trước \texttt{M1}. Đường vẽ \texttt{phys\_jerk} trên Hình~\ref{fig:dyn_tc10} được làm mượt thêm bằng trung bình trượt 5 mẫu từ chuỗi dữ liệu đã lọc EMA ($\alpha = 0.35$) trong CSV để dễ quan sát xu hướng; các chỉ số P95 và Max trong Bảng~\ref{tab:tracking_10tc} được tính trực tiếp từ chuỗi EMA gốc.
-\end{itemize}
+
+\textbf{Biểu đồ trên -- Vận tốc (\texttt{v\_ego} và \texttt{v\_ref}):} Xe tăng tốc êm từ 0 và đạt cực đại \TcTenVmax{} m/s tại $t = 6.30\text{ s}$, không xảy ra vọt lố vượt ngưỡng 10.0 m/s. Nhịp giảm tốc sâu tại $t = 19.9$--$28.4\text{ s}$ ($v < 1.0\text{ m/s}$) là pha chủ động nhường vật cản động \texttt{M1} (9.0 m/s); các dải phẳng quanh 4.25 m/s tương ứng với chế độ tốc độ thận trọng khi chuyển làn né vật cản tĩnh; và đoạn cuối giảm tốc đơn điệu về 0.00 m/s tại đích.
+
+\textbf{Biểu đồ giữa -- Gia tốc lệnh (\texttt{accel\_cmd}):} Tín hiệu gia tốc biến thiên trơn, không có dao động cao tần; giữ mức dương nhẹ ở các đoạn bám đều 4.25 m/s để bù lực cản lăn trong CARLA và hạ êm về $-0.74\text{ m/s}^2$ khi chốt phanh dừng đích.
+
+\textbf{Biểu đồ dưới -- Độ giật (\texttt{cmd\_jerk} và \texttt{phys\_jerk}):} Tín hiệu lệnh \texttt{cmd\_jerk} từ ECU PARA nằm gọn trong băng $\pm 4.52\text{ m/s}^3$ ở hầu hết hành trình (chỉ xuất hiện 3 mẫu xung cục bộ tại cầu nối, lớn nhất \TcTenMaxJcmd{} m/s$^3$ tại $t = 20.50\text{ s}$ khi cầu nối gộp hai gói cập nhật bất đồng bộ lúc xe dừng nhường \texttt{M1}). Trong khi đó, \texttt{phys\_jerk} đo từ CARLA có trung vị \TcTenMedJphys{} m/s$^3$ và phân vị P95 bằng \TcTenPnfJphys{} m/s$^3$ (chuyển động êm ở phần lớn hành trình), còn xung nhọn $-\TcTenMaxJphys\text{ m/s}^3$ tại $t = 19.80\text{ s}$ chỉ là bước nhảy rời rạc của PhysX đúng khoảnh khắc xe phanh dừng hẳn trước \texttt{M1}. Đường vẽ \texttt{phys\_jerk} trên Hình~\ref{fig:dyn_tc10} được làm mượt thêm bằng trung bình trượt 5 mẫu từ chuỗi dữ liệu đã lọc EMA ($\alpha = 0.35$) trong CSV để dễ quan sát xu hướng; các chỉ số P95 và Max trong Bảng~\ref{tab:tracking_10tc} được tính trực tiếp từ chuỗi EMA gốc.
+
 
 \subsection{Thời gian phản hồi hệ thống và đáp ứng an toàn}
 
@@ -67,15 +71,20 @@ Bảng~\ref{tab:rt_10tc} tổng hợp toàn bộ số liệu định thời nộ
 \input{contents/Chuong_5/generated_tab_rt_10tc.tex}
 
 Các cột giá trị trong Bảng~\ref{tab:rt_10tc} phản ánh trực tiếp hiệu năng thời gian thực của tiến trình \texttt{MpcControllerAppType} ở chu kỳ 50.0 ms (20 Hz):
-\begin{itemize}
-    \item \textbf{Mẫu QP:} Số chu kỳ thực tế có kích hoạt bộ giải OSQP trong mỗi kịch bản (ví dụ \texttt{TC02} chỉ cần 152 mẫu do sau khi dừng roadblock xe giữ phanh tĩnh, còn \texttt{TC10} nặng nhất với 1803 mẫu).
-    \item \textbf{Mean/p99 \texttt{solve\_ms}:} Thời gian giải riêng bài toán tối ưu QP bằng OSQP, đạt trung bình \MetricSolveMeanMin{}--\MetricSolveMeanMax{} ms và phân vị p99 tối đa \MetricSolvePnnMax{} ms (\texttt{TC09}), thấp hơn ngưỡng 50.0 ms hơn 30 lần (phân vị p99 chỉ chiếm tối đa 3.3\% chu kỳ).
-    \item \textbf{Mean/p99 \texttt{compute\_ms}:} Tổng thời gian thực thi trọn một chu kỳ \texttt{ControlLoop} (từ nhận bản tin \texttt{ara::com}, tuyến tính hóa Frenet, nhận thức vật cản, kiểm tra va chạm SAT, giải QP đến xuất lệnh), đạt trung bình \MetricCompMeanMin{}--\MetricCompMeanMax{} ms và p99 tối đa \MetricCompPnnMax{} ms. Lưu ý ngoại lệ \texttt{p99 = 14.814 ms} tại \texttt{TC02}: trong log thực đo chỉ có đúng 2 mẫu ngoại lai vượt 5 ms (mẫu khởi tạo đầu tiên \texttt{idx = 0} và một xung lập lịch OS \texttt{idx = 69}), nhưng do \texttt{TC02} dừng roadblock sớm nên chỉ có tổng cộng 152 mẫu QP khiến phân vị p99 rơi đúng vào mẫu lớn thứ hai; cả 9 kịch bản còn lại đều có \texttt{max compute\_ms} nằm gọn trong khoảng $1.19$--$3.86\text{ ms}$.
-    \item \textbf{Mean \texttt{qp\_iter}:} Số vòng lặp hội tụ trung bình của bộ giải OSQP (\MetricQpIterMeanMin{}--\MetricQpIterMeanMax{} vòng), giữ ở mức thấp nhờ kỹ thuật \textit{warm-start} và cập nhật ma trận thưa CSC tại chỗ.
-    \item \textbf{p99 $|\text{jitter}|$ [ms]:} Độ lệch chu kỳ thực thi thực tế so với mốc chuẩn 50.0 ms, ổn định quanh \MetricJitterPnnMin{}--\MetricJitterPnnMax{} ms ($\approx 0.4\%$ chu kỳ).
-    \item \textbf{p99 \texttt{cmd\_age} [ms]:} Thời gian trễ cập nhật lệnh SOME/IP đo tại cầu nối CARLA (\MetricCmdAgePnnMin{}--\MetricCmdAgePnnMax{} ms), nhỏ hơn ngưỡng watchdog 200 ms khoảng 4 lần.
-    \item \textbf{Deadline miss:} Số chu kỳ vượt quá hạn mức 50.0 ms; toàn bộ 10 kịch bản đều đạt \MetricTotalDeadlineMiss{}/\MetricTotalCycles{} (\MetricDeadlineMissPct{}).
-\end{itemize}
+
+\textbf{Mẫu QP:} Số chu kỳ thực tế có kích hoạt bộ giải OSQP trong mỗi kịch bản (ví dụ \texttt{TC02} chỉ cần 152 mẫu do sau khi dừng roadblock xe giữ phanh tĩnh, còn \texttt{TC10} nặng nhất với 1803 mẫu).
+
+\textbf{Mean/p99 \texttt{solve\_ms}:} Thời gian giải riêng bài toán tối ưu QP bằng OSQP, đạt trung bình \MetricSolveMeanMin{}--\MetricSolveMeanMax{} ms và phân vị p99 tối đa \MetricSolvePnnMax{} ms (\texttt{TC09}), thấp hơn ngưỡng 50.0 ms hơn 30 lần (phân vị p99 chỉ chiếm tối đa 3.3\% chu kỳ).
+
+\textbf{Mean/p99 \texttt{compute\_ms}:} Tổng thời gian thực thi trọn một chu kỳ \texttt{ControlLoop} (từ nhận bản tin \texttt{ara::com}, tuyến tính hóa Frenet, nhận thức vật cản, kiểm tra va chạm SAT, giải QP đến xuất lệnh), đạt trung bình \MetricCompMeanMin{}--\MetricCompMeanMax{} ms và p99 tối đa \MetricCompPnnMax{} ms. Lưu ý ngoại lệ \texttt{p99 = 14.814 ms} tại \texttt{TC02}: trong log thực đo chỉ có đúng 2 mẫu ngoại lai vượt 5 ms (mẫu khởi tạo đầu tiên \texttt{idx = 0} và một xung lập lịch OS \texttt{idx = 69}), nhưng do \texttt{TC02} dừng roadblock sớm nên chỉ có tổng cộng 152 mẫu QP khiến phân vị p99 rơi đúng vào mẫu lớn thứ hai; cả 9 kịch bản còn lại đều có \texttt{max compute\_ms} nằm gọn trong khoảng $1.19$--$3.86\text{ ms}$.
+
+\textbf{Mean \texttt{qp\_iter}:} Số vòng lặp hội tụ trung bình của bộ giải OSQP (\MetricQpIterMeanMin{}--\MetricQpIterMeanMax{} vòng), giữ ở mức thấp nhờ kỹ thuật \textit{warm-start} và cập nhật ma trận thưa CSC tại chỗ.
+
+\textbf{p99 $|\text{jitter}|$ [ms]:} Độ lệch chu kỳ thực thi thực tế so với mốc chuẩn 50.0 ms, ổn định quanh \MetricJitterPnnMin{}--\MetricJitterPnnMax{} ms ($\approx 0.4\%$ chu kỳ).
+
+\textbf{p99 \texttt{cmd\_age} [ms]:} Thời gian trễ cập nhật lệnh SOME/IP đo tại cầu nối CARLA (\MetricCmdAgePnnMin{}--\MetricCmdAgePnnMax{} ms), nhỏ hơn ngưỡng watchdog 200 ms khoảng 4 lần.
+
+\textbf{Deadline miss:} Số chu kỳ vượt quá hạn mức 50.0 ms; toàn bộ 10 kịch bản đều đạt \MetricTotalDeadlineMiss{}/\MetricTotalCycles{} (\MetricDeadlineMissPct{}).
 
 Trên Hình~\ref{fig:rt_hist}, phân bố thống kê qua toàn bộ 10 kịch bản cho thấy giá trị đỉnh cực đại (\textit{worst-case}) của \texttt{solve\_ms} và \texttt{compute\_ms} lần lượt chỉ đạt \MetricSolveAbsMax{} ms và \MetricCompAbsMax{} ms, cho thấy bộ giải OSQP duy trì thời gian giải thấp và ổn định ở đa số chu kỳ nhờ tiền cấp phát bộ nhớ tĩnh và warm-start (chỉ phát sinh 2 xung ngoại lai trên \texttt{TC02} do lập lịch OS).
 

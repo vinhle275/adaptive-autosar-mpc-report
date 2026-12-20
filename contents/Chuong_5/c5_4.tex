@@ -3,15 +3,17 @@
 \subsection{Đối chiếu dự báo lý thuyết với kết quả mô phỏng}
 
 Khi đối chiếu trực tiếp tính toán hình học lý thuyết với số liệu chạy vòng kín trên CARLA Simulator, bộ điều khiển tái hiện sát ngưỡng chuyển trạng thái và biên độ đánh lái mục tiêu (sai lệch nhỏ hơn 0.07 m):
-\begin{itemize}
-    \item \textbf{Biên độ lách mục tiêu trên \texttt{TC01}:} Vật cản \texttt{S1} đứng tại $d = +0.04\text{ m}$ (mép phải ở $+1.04\text{ m}$), kết hợp khoảng cách đệm chuẩn $1.50\text{ m}$ tạo ra vị trí tâm xe né mục tiêu $d_{\text{target}} = +2.54\text{ m}$. Thực tế mô phỏng ghi nhận $\text{Max}|e_d| = \TcOneMaxLat\text{ m}$, sai lệch chỉ $0.019\text{ m}$ so với dự báo giải tích nhờ lực ràng buộc siêu phẳng kết hợp hàm phạt độ lệch.
-    \item \textbf{Ranh giới quyết định staggered roadblock:} Dù cùng đặt hai vật cản so le ở hai bên làn, \texttt{TC01} có khoảng hở ròng $25.0 - 4.80 = 20.2\text{ m} \ge 17.3\text{ m}$ nên xe mở lái S-curve vượt thành công; trong khi \texttt{TC02} giảm khoảng hở ròng xuống $20.0 - 4.80 = 15.2\text{ m} < 17.3\text{ m}$ lập tức khóa cờ roadblock và dừng xe trước \texttt{S1}. Điều này chứng minh bộ kiểm tra hình học phân tách rạch ròi giữa hai chế độ.
-    \item \textbf{Mức lệch lớn nhất khi né lệch làn (\texttt{TC03}, \texttt{TC08}):} Ở \texttt{TC03} (\texttt{S4} đặt tại $d = +1.12\text{ m}$, mép phải $+2.12\text{ m}$), biên độ né cộng dồn $2.12 + 1.50 = +3.62\text{ m}$ khớp với thực đo $\text{Max}|e_d| = \TcThreeMaxLat\text{ m}$ mà vẫn giữ lọt bên trong hành lang phải $+3.90\text{ m}$. Tương tự trên \texttt{TC08}, xe vượt xe chậm \texttt{M1} với đỉnh lệch ngang \TcEightMaxLat{} m mà không vượt mép đường.
-\end{itemize}
+
+\textbf{Biên độ lách mục tiêu trên \texttt{TC01}:} Vật cản \texttt{S1} đứng tại $d = +0.04\text{ m}$ (mép phải ở $+1.04\text{ m}$), kết hợp khoảng cách đệm chuẩn $1.50\text{ m}$ tạo ra vị trí tâm xe né mục tiêu $d_{\text{target}} = +2.54\text{ m}$. Thực tế mô phỏng ghi nhận $\text{Max}|e_d| = \TcOneMaxLat\text{ m}$, sai lệch chỉ $0.019\text{ m}$ so với dự báo giải tích nhờ lực ràng buộc siêu phẳng kết hợp hàm phạt độ lệch.
+
+\textbf{Ranh giới quyết định staggered roadblock:} Dù cùng đặt hai vật cản so le ở hai bên làn, \texttt{TC01} có khoảng hở ròng $25.0 - 4.80 = 20.2\text{ m} \ge 17.3\text{ m}$ nên xe mở lái S-curve vượt thành công; trong khi \texttt{TC02} giảm khoảng hở ròng xuống $20.0 - 4.80 = 15.2\text{ m} < 17.3\text{ m}$ lập tức khóa cờ roadblock và dừng xe trước \texttt{S1}. Điều này chứng minh bộ kiểm tra hình học phân tách rạch ròi giữa hai chế độ.
+
+\textbf{Mức lệch lớn nhất khi né lệch làn (\texttt{TC03}, \texttt{TC08}):} Ở \texttt{TC03} (\texttt{S4} đặt tại $d = +1.12\text{ m}$, mép phải $+2.12\text{ m}$), biên độ né cộng dồn $2.12 + 1.50 = +3.62\text{ m}$ khớp với thực đo $\text{Max}|e_d| = \TcThreeMaxLat\text{ m}$ mà vẫn giữ lọt bên trong hành lang phải $+3.90\text{ m}$. Tương tự trên \texttt{TC08}, xe vượt xe chậm \texttt{M1} với đỉnh lệch ngang \TcEightMaxLat{} m mà không vượt mép đường.
+
 
 \subsection{Phân tích sai khác giữa độ giật lệnh và độ giật vật lý}
 
-Một đặc điểm cần phân tích rõ trong Bảng~\ref{tab:tracking_10tc} là độ chênh lệch lớn giữa cực đại độ giật lệnh điều khiển (\texttt{Max $|j_{\text{cmd}}|$} $\le 4.51$--\TcNineMaxJcmd{} m/s$^3$ ở Mode 1) và cực đại độ giật vật lý thân xe (\texttt{Max $|j_{\text{phys}}|$} $= \MetricPhysJerkMin$--$\MetricPhysJerkMax\text{ m/s}^3$). Sự chênh lệch này không xuất phát từ dao động của bộ giải QP-MPC mà do mô hình đáp ứng động lực học của phương tiện Unreal/CARLA tại bước lấy mẫu $0.05\text{ s}$: khi chuyển giữa trạng thái đứng yên ($a_{\text{phys}} = 0$) sang pha nhả phanh/bắt đầu truyền lực, hoặc khi lực phanh dừng hẳn đưa gia tốc đột ngột từ âm về $0\text{ m/s}^2$ chỉ trong 1--2 bước $\Delta t = 0.05\text{ s}$, phép sai phân hữu hạn $\Delta a_{\text{phys}} / 0.05\text{ s}$ tạo ra xung nhọn cục bộ trên $100\text{ m/s}^3$. Bằng chứng là ngay trên kịch bản dài nhất \texttt{TC10}, trung vị của $|j_{\text{phys}}|$ chỉ đạt $\TcTenMedJphys\text{ m/s}^3$ và phân vị P95 bằng $\TcTenPnfJphys\text{ m/s}^3$, khẳng định 95\% thời lượng di chuyển có độ êm cơ học thấp và ổn định.
+Một đặc điểm cần phân tích rõ trong Bảng~\ref{tab:tracking_10tc} là độ chênh lệch lớn giữa cực đại độ giật lệnh điều khiển (\texttt{Max $|j_{\text{cmd}}|$} $= 4.51$--\TcTenMaxJcmd{} m/s$^3$ ở Mode 1) và cực đại độ giật vật lý thân xe (\texttt{Max $|j_{\text{phys}}|$} $= \MetricPhysJerkMin$--$\MetricPhysJerkMax\text{ m/s}^3$). Sự chênh lệch này không xuất phát từ dao động của bộ giải QP-MPC mà do mô hình đáp ứng động lực học của phương tiện Unreal/CARLA tại bước lấy mẫu $0.05\text{ s}$: khi chuyển giữa trạng thái đứng yên ($a_{\text{phys}} = 0$) sang pha nhả phanh/bắt đầu truyền lực, hoặc khi lực phanh dừng hẳn đưa gia tốc đột ngột từ âm về $0\text{ m/s}^2$ chỉ trong 1--2 bước $\Delta t = 0.05\text{ s}$, phép sai phân hữu hạn $\Delta a_{\text{phys}} / 0.05\text{ s}$ tạo ra xung nhọn cục bộ trên $100\text{ m/s}^3$. Bằng chứng là ngay trên kịch bản dài nhất \texttt{TC10}, trung vị của $|j_{\text{phys}}|$ chỉ đạt $\TcTenMedJphys\text{ m/s}^3$ và phân vị P95 bằng $\TcTenPnfJphys\text{ m/s}^3$, khẳng định 95\% thời lượng di chuyển có độ êm cơ học thấp và ổn định.
 
 \subsection{Đánh giá độ ổn định chuyển kịch bản liên tục không khởi động lại}
 
@@ -20,11 +22,15 @@ Bảng~\ref{tab:st01} trình bày kết quả kiểm thử chịu tải \texttt{
 \input{contents/Chuong_5/generated_tab_st01.tex}
 
 Các giá trị đo được trong Bảng~\ref{tab:st01} chứng minh độ ổn định của bộ điều khiển khi chuyển kịch bản liên tục qua từng chỉ số cụ thể:
-\begin{itemize}
-    \item \textbf{Thời lượng [s] (35.5--92.3 s):} Tổng thời gian hoàn thành trọn vẹn từng tuyến đường khác nhau (\texttt{TC01} $\rightarrow$ \texttt{TC09a} $\rightarrow$ \texttt{TC10} $\rightarrow$ \texttt{TC09b}) trên cùng một phiên \texttt{para\_mpc\_ce}.
-    \item \textbf{Thời gian khởi hành $t_{\text{move}}$ [s] (2.55--2.60 s):} Độ trễ từ lúc cầu nối phát quỹ đạo mới qua SOME/IP đến khi xe bắt đầu lăn bánh ($v > 0.1\text{ m/s}$), giữ đồng đều trên cả bốn lượt nhờ cơ chế đẩy \texttt{TrajectoryEvent} tức thời.
-    \item \textbf{Max $|e_d|$ trong 3 s đầu [m] (0.0001--\StOneMaxLatThreeS{} m):} Sai số bám ngang cực đại ngay sau khi chuyển sang tuyến mới, chỉ bằng 1\% ngưỡng nghiệm thu 0.05 m, cho thấy trạng thái bộ giải cũ không còn gây trôi quỹ đạo.
-    \item \textbf{RMSE $|e_d|$ (no-obs) [m] (0.0012--0.0764 m):} Sai số bám tâm làn trên các đoạn đường thoáng, giữ ổn định và thấp hơn ngưỡng 0.20 m tương đương với các lượt chạy đơn lẻ.
-    \item \textbf{Vận tốc $v_{\max} / v_{\text{end}}$ [m/s] (6.87--7.20 / 0.00 m/s):} Cả bốn lượt đều không xảy ra vọt lố khởi hành ($< 10.0\text{ m/s}$) và hãm dừng chính xác ($v_{\text{end}} = 0.00\text{ m/s}$) trong phạm vi $0.64\text{ m}$ tại đích.
-\end{itemize}
+
+\textbf{Thời lượng [s] (35.5--92.3 s):} Tổng thời gian hoàn thành trọn vẹn từng tuyến đường khác nhau (\texttt{TC01} $\rightarrow$ \texttt{TC09a} $\rightarrow$ \texttt{TC10} $\rightarrow$ \texttt{TC09b}) trên cùng một phiên \texttt{para\_mpc\_ce}.
+
+\textbf{Thời gian khởi hành $t_{\text{move}}$ [s] (2.55--2.60 s):} Độ trễ từ lúc cầu nối phát quỹ đạo mới qua SOME/IP đến khi xe bắt đầu lăn bánh ($v > 0.1\text{ m/s}$), giữ đồng đều trên cả bốn lượt nhờ cơ chế đẩy \texttt{TrajectoryEvent} tức thời.
+
+\textbf{Max $|e_d|$ trong 3 s đầu [m] (0.0001--\StOneMaxLatThreeS{} m):} Sai số bám ngang cực đại ngay sau khi chuyển sang tuyến mới, chỉ bằng 1\% ngưỡng nghiệm thu 0.05 m, cho thấy trạng thái bộ giải cũ không còn gây trôi quỹ đạo.
+
+\textbf{RMSE $|e_d|$ (no-obs) [m] (0.0012--0.0764 m):} Sai số bám tâm làn trên các đoạn đường thoáng, giữ ổn định và thấp hơn ngưỡng 0.20 m tương đương với các lượt chạy đơn lẻ.
+
+\textbf{Vận tốc $v_{\max} / v_{\text{end}}$ [m/s] (6.87--7.20 / 0.00 m/s):} Cả bốn lượt đều không xảy ra vọt lố khởi hành ($< 10.0\text{ m/s}$) và hãm dừng chính xác ($v_{\text{end}} = 0.00\text{ m/s}$) trong phạm vi $0.64\text{ m}$ tại đích.
+
 Trên toàn phiên chạy dài hơn 5 phút với \StOneTotalCycles{} chu kỳ (gồm \StOneQpSamples{} chu kỳ giải QP), hệ thống tiếp tục đạt \StOneDeadlineMiss{} lần trễ hạn ($0.00\%$), không ghi nhận suy giảm hiệu năng hay tích lũy trạng thái lỗi khi chuyển kịch bản liên tục trên Adaptive AUTOSAR.

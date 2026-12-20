@@ -31,13 +31,13 @@ trong đó $\delta_{\text{base}}$ và $\delta_{\text{cap}}$ lần lượt là m�
 \subsection{Tầng ba: Giám sát watchdog hai lớp và kiểm tra giới hạn tín hiệu}
 Tầng bảo vệ cuối cùng được thiết kế lấy cảm hứng từ nguyên lý an toàn dự phòng (fail-safe) của tiêu chuẩn ISO 26262 \cite{iso26262_2018}, triển khai thành hai lớp giám sát watchdog độc lập cùng ngưỡng quá hạn 200 ms: (1) \textbf{Pose Watchdog} tại ECU (\texttt{StubMpcController}), theo dõi thời gian trễ của gói trạng thái \texttt{VehicleStateEvent} và tự phát lệnh phanh khẩn cấp ($-4.1\text{ m/s}^2$) nếu mất dữ liệu trạng thái xe; và (2) \textbf{Control Watchdog} tại cầu nối \texttt{carla\_someip\_bridge.py}, liên tục đo khoảng thời gian kể từ gói lệnh \texttt{ControlCommandEvent} hợp lệ cuối cùng. Nếu quá 200 ms không có gói lệnh mới, cầu nối xác định bộ điều khiển trung tâm đã bị treo hoặc gián đoạn mạng, từ đó lập tức ngắt ga và kích hoạt phanh khẩn cấp toàn phần (\texttt{throttle = 0.0, brake = 1.0}).
 
-Điểm khác biệt quan trọng giữa Tầng 4 và Tầng 1 nằm ở cách xử lý góc lái. Trong khi Tầng 1 chủ động đưa lái về $0$ để phanh thẳng trước vật cản trực diện, Tầng 4 lại \textbf{giữ nguyên góc lái hợp lệ cuối cùng}. Lý do là sự cố treo phần mềm có thể xảy ra bất ngờ đúng lúc xe đang ôm cua; nếu trả vô lăng đột ngột về $0$, xe sẽ chịu xung lực ngang bất thường dẫn đến văng đuôi và mất kiểm soát hướng. Khi luồng gói tin hợp lệ được khôi phục trong ngưỡng 200 ms, watchdog tự động nhả trạng thái can thiệp để trả quyền điều khiển về MPC. Trước khi gửi xuống xe, toàn bộ tín hiệu ga, phanh và lái đều được kiểm tra và kẹp trong miền giá trị hợp lệ của cơ cấu chấp hành.
+Điểm khác biệt quan trọng giữa Tầng 3 và Tầng 1 nằm ở cách xử lý góc lái. Trong khi Tầng 1 chủ động đưa lái về $0$ để phanh thẳng trước vật cản trực diện, Tầng 3 lại \textbf{giữ nguyên góc lái hợp lệ cuối cùng}. Lý do là sự cố treo phần mềm có thể xảy ra bất ngờ đúng lúc xe đang ôm cua; nếu trả vô lăng đột ngột về $0$, xe sẽ chịu xung lực ngang bất thường dẫn đến văng đuôi và mất kiểm soát hướng. Khi luồng gói tin hợp lệ được khôi phục trong ngưỡng 200 ms, watchdog tự động nhả trạng thái can thiệp để trả quyền điều khiển về MPC. Trước khi gửi xuống xe, toàn bộ tín hiệu ga, phanh và lái đều được kiểm tra và kẹp trong miền giá trị hợp lệ của cơ cấu chấp hành.
 
-Cơ chế phối hợp của bốn tầng an toàn được tóm tắt trong Bảng~\ref{tab:safety_layers} và sơ đồ chuyển đổi trạng thái ở Hình~\ref{fig:safety_fsm}.
+Cơ chế phối hợp của ba tầng an toàn được tóm tắt trong Bảng~\ref{tab:safety_layers} và sơ đồ chuyển đổi trạng thái ở Hình~\ref{fig:safety_fsm}.
 
 \begin{table}[H]
     \centering
-    \caption{Tổng hợp kiến trúc phòng vệ của hệ thống an toàn bốn tầng.}
+    \caption{Tổng hợp kiến trúc phòng vệ của hệ thống an toàn ba tầng.}
     \label{tab:safety_layers}
     \small
     \renewcommand{\arraystretch}{1.25}
