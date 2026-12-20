@@ -1,6 +1,6 @@
 \section{Triển khai môi trường mô phỏng SIL trên Docker và cấu hình PARA runtime}
 
-Chương này trình bày quá trình triển khai bộ điều khiển QP-MPC trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA R25-11) \cite{autosar_ap_exp_arch} theo mô hình phân tán 2 ECU trong môi trường Software-in-the-Loop (SIL), phương pháp đo lường tiêu chuẩn cùng kết quả kiểm thử toàn diện trên 12 kịch bản trong CARLA Simulator 0.9.15 \cite{dosovitskiy2017carla}.
+Chương này trình bày quá trình triển khai bộ điều khiển QP-MPC trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA R25-11) \cite{autosar_ap_exp_arch} theo mô hình phân tán 2 ECU trong môi trường Software-in-the-Loop (SIL), phương pháp đo lường tiêu chuẩn cùng kết quả kiểm thử trên 12 kịch bản trong CARLA Simulator 0.9.15 \cite{dosovitskiy2017carla}.
 
 \subsection{Môi trường phần mềm, công cụ và cấu hình xây dựng}
 
@@ -25,13 +25,13 @@ Môi trường container & Docker, mạng tĩnh \texttt{para\_net} (\texttt{192.
 \end{adjustbox}
 \end{table}
 
-Ứng dụng điều khiển \texttt{MpcControllerAppType} được sinh khung mã nguồn từ mô hình cấu hình ARXML trên công cụ PopcornSAR PAIO, sau đó tích hợp với các mô-đun tính toán C++20 và biên dịch ở chế độ tối ưu hóa \texttt{Release} (\texttt{-O3 -DNDEBUG}). Khi môi trường runtime Adaptive AUTOSAR được khởi động, cụm chức năng Execution Management (\texttt{EM}) quản lý vòng đời tiến trình ứng dụng, đồng thời Communication Management (\texttt{CM}) thiết lập tầng truyền thông để ứng dụng đăng ký cung cấp dịch vụ điều khiển (\texttt{4097}) và tìm kiếm hai dịch vụ đầu vào (\texttt{4096}, \texttt{4098}) trước khi bước vào vòng lặp điều khiển 20 Hz.
+Ứng dụng điều khiển \texttt{MpcControllerAppType} được sinh khung mã nguồn từ mô hình cấu hình ARXML trên công cụ PopcornSAR PAIO, sau đó tích hợp với các mô-đun tính toán C++20 và biên dịch ở chế độ tối ưu hóa \texttt{Release} (\texttt{-O3 -DNDEBUG}). Khi môi trường runtime Adaptive AUTOSAR được khởi động, cụm chức năng Execution Management (\texttt{EM}) quản lý vòng đời tiến trình ứng dụng, đồng thời Communication Management (\texttt{CM}) thiết lập tầng truyền thông để ứng dụng đăng ký cung cấp dịch vụ điều khiển (\texttt{4097}) và tìm kiếm hai dịch vụ đầu vào (\texttt{4096}, \texttt{4098}) trước khi bước vào vòng lặp điều khiển chu kỳ 50 ms (20 Hz).
 
 \subsection{Kiến trúc triển khai testbench 2 ECU và giao tiếp SOME/IP}
 
 Hệ thống kiểm thử phân tách thành hai nút độc lập trên cùng máy tính: nút mô phỏng đặt trên máy host và nút điều khiển Adaptive AUTOSAR đóng gói trong container, trao đổi bản tin theo giao thức SOME/IP trên nền UDP. Cấu trúc phân tách qua IP tĩnh phản ánh sát mô hình kết nối giữa máy tính chạy CARLA Simulator và bo mạch nhúng Raspberry Pi 5 (ARM64) qua Ethernet ở Giai đoạn 2, giúp giữ nguyên cấu trúc truyền thông khi chuyển giao sang phần cứng thật.
 
-Trên máy host Ubuntu (\texttt{192.168.65.1}), CARLA Simulator mở cổng RPC \texttt{2000}, chạy đồng bộ ở tần số 20 Hz (bước vật lý 0.05 s). Cầu nối \texttt{carla\_\allowbreak someip\_\allowbreak bridge.py} kết nối tới CARLA qua Python API, hiển thị giao diện Cockpit Pygame và thực hiện SOME/IP-SD qua địa chỉ multicast \texttt{224.244.224.245:30490}. Ở phía đối diện, container \texttt{para\_mpc\_ce} (\texttt{192.168.65.7}) đóng vai trò ECU điều khiển trung tâm chạy nền tảng Adaptive AUTOSAR. Ba dịch vụ SOME/IP vận hành song song theo mô hình publish/subscribe: dịch vụ \texttt{VehicleStateService} (ID \texttt{4096}, UDP \texttt{31000}) truyền trạng thái xe và quỹ đạo tham chiếu; \texttt{PerceptionService} (ID \texttt{4098}, UDP \texttt{31001}) cung cấp danh sách vật cản cùng giới hạn hành lang đường; và \texttt{VehicleControlService} (ID \texttt{4097}, UDP \texttt{32000}) trả lệnh góc lái, gia tốc về cầu nối mô phỏng (Hình~\ref{fig:arch_2ecu}).
+Trên máy host Ubuntu (\texttt{192.168.65.1}), CARLA Simulator mở cổng RPC \texttt{2000}, chạy đồng bộ với chu kỳ 50 ms (20 Hz). Cầu nối \texttt{carla\_\allowbreak someip\_\allowbreak bridge.py} kết nối tới CARLA qua Python API, hiển thị giao diện Cockpit Pygame và thực hiện SOME/IP-SD qua địa chỉ multicast \texttt{224.244.224.245:30490}. Ở phía đối diện, container \texttt{para\_mpc\_ce} (\texttt{192.168.65.7}) đóng vai trò ECU điều khiển trung tâm chạy nền tảng Adaptive AUTOSAR. Ba dịch vụ SOME/IP vận hành song song theo mô hình publish/subscribe: dịch vụ \texttt{VehicleStateService} (ID \texttt{4096}, UDP \texttt{31000}) truyền trạng thái xe và quỹ đạo tham chiếu; \texttt{PerceptionService} (ID \texttt{4098}, UDP \texttt{31001}) cung cấp danh sách vật cản cùng giới hạn hành lang đường; và \texttt{VehicleControlService} (ID \texttt{4097}, UDP \texttt{32000}) trả lệnh góc lái, gia tốc về cầu nối mô phỏng (Hình~\ref{fig:arch_2ecu}).
 
 \begin{figure}[H]
 \centering
@@ -44,7 +44,7 @@ Trên máy host Ubuntu (\texttt{192.168.65.1}), CARLA Simulator mở cổng RPC 
     \node[box, minimum height=1.5cm] (para) at (11.8, 3.4) {\textbf{\texttt{MpcControllerAppType}}\\QP-MPC C++20 + OSQP v1.0.0\\Logging tmpfs (\texttt{/tmp/})};
     \node[box] (emcm) at (11.8, 0) {\textbf{PopcornSAR PARA R25-11}\\\texttt{EM} + \texttt{CM} (\texttt{ara::exec}, \texttt{ara::com})\\IP: \texttt{192.168.65.7}};
 
-    \draw[<->, thick] (carla) -- node[right=2pt, font=\footnotesize] {Python API (20 Hz)} (bridge);
+    \draw[<->, thick] (carla) -- node[right=2pt, font=\footnotesize] {Python API (50 ms)} (bridge);
     \draw[<->, thick] (para) -- node[right=2pt, font=\footnotesize] {Quản lý vòng đời \& IPC} (emcm);
     \draw[->, thick] ([yshift=26pt]bridge.east) -- node[above=0.5pt, font=\footnotesize] {\texttt{4096}: [pose, traj]} ([yshift=26pt]emcm.west);
     \draw[->, thick] ([yshift=9pt]bridge.east) -- node[above=0.5pt, font=\footnotesize] {\texttt{4098}: [obstacles, corridor]} ([yshift=9pt]emcm.west);
@@ -67,10 +67,10 @@ Trên máy host Ubuntu (\texttt{192.168.65.1}), CARLA Simulator mở cổng RPC 
     \item \textbf{Độ chính xác bám quỹ đạo:} Gồm sai số bám ngang hiệu dụng (Root Mean Square Error) $\text{RMSE}|e_d| = \sqrt{\frac{1}{N_{\text{clr}}}\sum_{k \in \mathcal{K}_{\text{clr}}} e_{d,k}^2}$ đo trên các đoạn thoáng không có vật cản trong tầm quét (\texttt{obs\_count = 0}) để tách riêng sai số bám thuần túy khỏi đoạn chủ động đánh lái; biên độ lệch ngang cực đại $\text{Max}|e_d| = \max_k |e_{d,k}|$ phản ánh độ lệch khi né; và sai số góc hướng $\text{RMSE}|e_\psi| = \sqrt{\frac{1}{N}\sum_{k=1}^{N} e_{\psi,k}^2}$.
     \item \textbf{Độ êm chuyển động và giới hạn động học:} Độ giật lệnh tại bước $k$ là $j_{\text{cmd},k} = (a_{\text{cmd},k} - a_{\text{cmd},k-1}) / \Delta t$ với $\Delta t = 0.05\text{ s}$; độ giật vật lý thân xe $j_{\text{phys},k}$ được tính từ đạo hàm gia tốc đo trên CARLA qua bộ lọc EMA ($\alpha = 0.35$) và thống kê thêm phân vị P95 nhằm phản ánh độ êm xuyên suốt hành trình bên cạnh giá trị đỉnh nhất thời.
     \item \textbf{Thời gian phản hồi và trễ cập nhật lệnh:} Thời gian trễ khởi hành $t_{\text{move}}$ là mốc đầu tiên xe đạt $v_{\text{ego}} > 0.1\text{ m/s}$ kể từ khi cầu nối sẵn sàng; thời gian trễ cập nhật lệnh \texttt{cmd\_age\_ms} là khoảng thời gian từ lúc cầu nối nhận bản tin \texttt{4097} gần nhất tới thời điểm áp lệnh điều khiển lên CARLA; cùng thời gian phản ứng phanh khẩn Mode 2 và thời gian hãm dừng của cơ chế watchdog.
-    \item \textbf{Tính thời gian thực (20 Hz):} Gồm thời gian giải OSQP (\texttt{solve\_ms}), tổng thời gian xử lý một chu kỳ (\texttt{compute\_ms}), độ lệch chu kỳ thực thi $|\text{jitter}_k| = |\Delta t_{\text{cycle},k} - 50.0\text{ ms}|$ và tỷ lệ trễ hạn (deadline miss) khi \texttt{compute\_ms} hoặc chu kỳ vượt ngưỡng kiểm soát.
+    \item \textbf{Tính thời gian thực (chu kỳ 50 ms):} Gồm thời gian giải OSQP (\texttt{solve\_ms}), tổng thời gian xử lý một chu kỳ (\texttt{compute\_ms}), độ lệch chu kỳ thực thi $|\text{jitter}_k| = |\Delta t_{\text{cycle},k} - 50.0\text{ ms}|$ và tỷ lệ trễ hạn (deadline miss) khi \texttt{compute\_ms} hoặc chu kỳ vượt ngưỡng kiểm soát.
 \end{itemize}
 
-Cơ sở lựa chọn các ngưỡng nghiệm thu trong Bảng~\ref{tab:pass_criteria} được xác định từ hình học phương tiện, động học chuyển làn S-curve và ràng buộc hệ thống nhúng thời gian thực 20 Hz.
+Cơ sở lựa chọn các ngưỡng nghiệm thu trong Bảng~\ref{tab:pass_criteria} được xác định từ hình học phương tiện, động học chuyển làn S-curve và ràng buộc hệ thống nhúng thời gian thực chu kỳ 50 ms.
 
 \begin{table}[H]
 \centering
@@ -83,7 +83,7 @@ Cơ sở lựa chọn các ngưỡng nghiệm thu trong Bảng~\ref{tab:pass_cri
 \textbf{Tiêu chí} & \textbf{Ngưỡng đạt} & \textbf{Cơ sở kỹ thuật lựa chọn} \\
 \midrule
 Bán kính an toàn $r_{\text{clearance}}$ & $1.35\text{ m}$ & Bằng nửa bề rộng xe ego ($1.00\text{ m}$) cộng đệm sườn ($0.35\text{ m}$); khi né cộng thêm đệm $0.15\text{ m}$ để tâm xe cách mép vật cản đúng $1.50\text{ m}$. \\
-Hành lang pháp lý $[d_{\min}, d_{\max}]$ & $[-0.45, +3.90]\text{ m}$ & Đường 4 làn (mỗi làn $3.50\text{ m}$, xe ở tim Làn 3 tại $d=0$): vạch vàng trái tại $-1.75\text{ m}$ ($-1.75 + 1.30 = -0.45\text{ m}$) và mép phải Làn 4 tại $+5.25\text{ m}$ ($5.25 - 1.35 = +3.90\text{ m}$). \\
+Hành lang di chuyển hợp lệ $[d_{\min}, d_{\max}]$ & $[-0.45, +3.90]\text{ m}$ & Đường 4 làn (mỗi làn $3.50\text{ m}$, xe ở tim Làn 3 tại $d=0$): vạch vàng trái tại $-1.75\text{ m}$ ($-1.75 + 1.30 = -0.45\text{ m}$) và mép phải Làn 4 tại $+5.25\text{ m}$ ($5.25 - 1.35 = +3.90\text{ m}$). \\
 Khoảng hở so le $s_{\text{req}}$ & $17.3\text{ m}$ & Tính từ công thức $s_{\text{req}} = (L_f + L_r + d_{\text{margin}}) + \max(7.5,\, 4.0|\Delta d|) = (2.40 + 2.40 + 2.50) + 4.0 \times 2.50 = 17.3\text{ m}$ ứng với độ dịch ngang S-curve chuẩn $\Delta d = 2.50\text{ m}$. \\
 Sai số bám đoạn thoáng & $\text{RMSE}|e_d| \le 0.20\text{ m}$ & Đảm bảo xe giữ tâm làn ổn định với biên dự phòng lớn hơn $1.15\text{ m}$ so với hành lang $[-0.45, +3.90]\text{ m}$. \\
 Giới hạn vận tốc & $v_{\max} \le 10.3\text{ m/s}$ & Vận tốc tham chiếu đô thị $10.0\text{ m/s}$ ($36\text{ km/h}$) kèm biên sai số $+3\%$, dùng để kiểm soát và loại bỏ vọt lố khởi hành. \\

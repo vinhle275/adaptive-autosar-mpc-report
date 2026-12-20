@@ -1,7 +1,6 @@
 \section{Thiết kế hệ thống an toàn}
 
-Trong vận hành thực tế, bộ điều khiển MPC có thể gặp các tình huống vượt ngoài khả năng phản ứng của bài toán tối ưu như vật cản lao tới đột ngột ở cự ly gần, xe trôi sát vạch phân làn, lực phanh làm mất độ bám khi ôm cua hoặc tiến trình tính toán bị treo. Vì vậy, hệ thống an toàn được thiết kế theo cấu trúc phòng vệ bốn tầng độc lập, bao phủ từ tầng quyết định điều khiển đến tầng giao tiếp chấp hành.
-
+Trong vận hành thực tế, bộ điều khiển MPC có thể gặp các tình huống vượt ngoài khả năng phản ứng của bài toán tối ưu hóa như vật cản lao tới đột ngột ở cự ly gần, xe trôi sát vạch phân làn ngược chiều, hoặc tiến trình tính toán và đường truyền mạng bị gián đoạn. Vì vậy, hệ thống an toàn được thiết kế theo cấu trúc phòng vệ ba tầng độc lập, bao phủ từ tầng giám sát va chạm tại bộ điều khiển lõi đến tầng giám sát tín hiệu ở cầu nối chấp hành.
 \subsection{Tầng một: Phanh khẩn cấp theo vùng nguy hiểm phía trước}
 Hệ thống thiết lập một vùng hộp chữ nhật giám sát ngay phía trước cản trước xe, luôn xoay theo hướng chuyển động của thân xe. Ở mỗi chu kỳ, bộ giám sát dùng Định lý trục phân tách (SAT) để kiểm tra giao cắt hai chiều giữa vùng nguy hiểm $A$ và hộp bao OBB của các vật cản di động $B$ trên bốn trục pháp tuyến $\mathbf{n}_k$ ($k \in \{1, 2, 3, 4\}$) song song với các cạnh của hai hộp. Hai hộp tách rời nhau khi tồn tại ít nhất một trục mà hình chiếu của chúng không chồng lấn:
 \begin{equation}
@@ -29,18 +28,7 @@ Khi khoảng cách lọt vào vùng cảnh báo $[d_{\text{crit}}, d_{\text{warn
 \end{equation}
 trong đó $\delta_{\text{base}}$ và $\delta_{\text{cap}}$ lần lượt là mức đẩy lái tối thiểu và tối đa, còn $k_{\text{steer}}$ là hệ số tỷ lệ đẩy lái. Nếu xe vẫn tiếp tục tiến sâu qua ngưỡng tới hạn $d_{\text{crit}}$ với tốc độ lệch ngang lớn hoặc đang trong trạng thái phong tỏa đường, khiên bảo vệ lập tức ngắt ga, kích hoạt phanh khẩn cấp toàn phần và giữ góc lái đẩy nhẹ sang phải để ngăn xe lấn sang làn ngược chiều.
 
-\subsection{Tầng ba: Bộ chuyển đổi lệnh chấp hành bảo vệ động học lốp}
-Bộ điều khiển MPC chỉ xuất ra góc lái bánh trước $\delta$ và gia tốc dọc mong muốn $a$. Trong kiến trúc C++20 native (\texttt{ActuationMapper}), quá trình chuyển đổi hai đại lượng này thành tín hiệu bàn đạp ga, bàn đạp phanh và vô lăng chuẩn hóa áp dụng bốn quy tắc vật lý sau:
-\begin{itemize}
-    \item Chống trượt bánh khi khởi hành: Ở dải tốc độ rất thấp lúc mới lăn bánh, gia tốc tiến bị giới hạn để bánh xe dẫn động không bị quay trượt trên mặt đường.
-    \item Chống khóa bánh khi ôm cua: Khi góc lái lớn trong lúc vào cua, nếu xe chỉ cần giảm tốc nhẹ, hệ thống ngắt ga cho xe trôi tự nhiên thay vì đạp phanh. Nếu cần giảm tốc mạnh hơn trong cua, lực phanh vẫn bị giới hạn ở mức vừa phải để bánh trước giữ được độ bám ngang dẫn hướng.
-    \item Đệm phanh êm ở tốc độ thấp: Khi xe di chuyển chậm với yêu cầu hãm nhẹ, lực phanh được giữ trong vùng dịu để xe dừng lại mượt mà, tránh khựng giật.
-    \item Giữ phanh tĩnh chống trôi: Khi xe đã dừng hẳn trước vật cản phong tỏa đường, hệ thống duy trì một mức phanh giữ cố định và giữ thẳng lái để xe không bị trôi dốc.
-\end{itemize}
-
-Trong triển khai Adaptive AUTOSAR Giai đoạn 1, tiến trình \texttt{MpcControllerAppType} truyền trực tiếp cặp $(\delta, a)$ qua dịch vụ \texttt{VehicleControlService} (\texttt{4097}) tới lớp \texttt{SmoothActuator} bên phía cầu nối \texttt{carla\_someip\_bridge.py}. Lớp này chuyển đổi $(\delta, a)$ sang tín hiệu ga/phanh/lái chuẩn hóa kèm bộ giới hạn tốc độ biến thiên (slew-rate limiter) cho từng kênh chấp hành và nhánh trôi tự nhiên khi $a \ge -0.90\text{ m/s}^2$ để tránh giật cơ học trong CARLA.
-
-\subsection{Tầng bốn: Giám sát watchdog hai lớp và kiểm tra giới hạn tín hiệu}
+\subsection{Tầng ba: Giám sát watchdog hai lớp và kiểm tra giới hạn tín hiệu}
 Tầng bảo vệ cuối cùng được thiết kế lấy cảm hứng từ nguyên lý an toàn dự phòng (fail-safe) của tiêu chuẩn ISO 26262 \cite{iso26262_2018}, triển khai thành hai lớp giám sát watchdog độc lập cùng ngưỡng quá hạn 200 ms: (1) \textbf{Pose Watchdog} tại ECU (\texttt{StubMpcController}), theo dõi thời gian trễ của gói trạng thái \texttt{VehicleStateEvent} và tự phát lệnh phanh khẩn cấp ($-4.1\text{ m/s}^2$) nếu mất dữ liệu trạng thái xe; và (2) \textbf{Control Watchdog} tại cầu nối \texttt{carla\_someip\_bridge.py}, liên tục đo khoảng thời gian kể từ gói lệnh \texttt{ControlCommandEvent} hợp lệ cuối cùng. Nếu quá 200 ms không có gói lệnh mới, cầu nối xác định bộ điều khiển trung tâm đã bị treo hoặc gián đoạn mạng, từ đó lập tức ngắt ga và kích hoạt phanh khẩn cấp toàn phần (\texttt{throttle = 0.0, brake = 1.0}).
 
 Điểm khác biệt quan trọng giữa Tầng 4 và Tầng 1 nằm ở cách xử lý góc lái. Trong khi Tầng 1 chủ động đưa lái về $0$ để phanh thẳng trước vật cản trực diện, Tầng 4 lại \textbf{giữ nguyên góc lái hợp lệ cuối cùng}. Lý do là sự cố treo phần mềm có thể xảy ra bất ngờ đúng lúc xe đang ôm cua; nếu trả vô lăng đột ngột về $0$, xe sẽ chịu xung lực ngang bất thường dẫn đến văng đuôi và mất kiểm soát hướng. Khi luồng gói tin hợp lệ được khôi phục trong ngưỡng 200 ms, watchdog tự động nhả trạng thái can thiệp để trả quyền điều khiển về MPC. Trước khi gửi xuống xe, toàn bộ tín hiệu ga, phanh và lái đều được kiểm tra và kẹp trong miền giá trị hợp lệ của cơ cấu chấp hành.
@@ -61,9 +49,7 @@ Cơ chế phối hợp của bốn tầng an toàn được tóm tắt trong B�
         \addlinespace[4pt]
         Tầng 2 (Vạch vàng) & Xe áp sát vạch vàng liền và có vận tốc lệch trái & Chặn dưới góc lái đẩy phải hoặc phanh gấp nếu quá sát ngưỡng tới hạn & Ngăn xe lấn qua vạch liền sang làn ngược chiều \\
         \addlinespace[4pt]
-        Tầng 3 (Chấp hành) & Khởi hành chậm, vào cua, giảm tốc nhẹ ($a \ge -0.90\text{ m/s}^2$) hoặc dừng hẳn & Ánh xạ $(\delta, a)$ kèm slew-rate limiter (\texttt{SmoothActuator} trên PARA / \texttt{ActuationMapper} trên native) & Chống trượt/khóa bánh, tránh giật cơ học và chống trôi xe \\
-        \addlinespace[4pt]
-        Tầng 4 (Watchdog) & Mất gói trạng thái tại ECU (Pose Watchdog) hoặc mất gói lệnh tại cầu nối (Control Watchdog) quá 200 ms & Ngắt ga, phanh tối đa và giữ nguyên góc lái hợp lệ cuối cùng; tự phục hồi khi nhận lại gói tin & Đưa xe dừng an toàn khi phần mềm hoặc mạng lỗi mà không văng đuôi \\
+        Tầng 3 (Watchdog) & Mất gói trạng thái tại ECU (Pose Watchdog) hoặc mất gói lệnh tại cầu nối (Control Watchdog) quá 200 ms & Ngắt ga, phanh tối đa và giữ nguyên góc lái hợp lệ cuối cùng; tự phục hồi khi nhận lại gói tin & Đưa xe dừng an toàn khi phần mềm hoặc mạng lỗi mà không văng đuôi \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -103,7 +89,7 @@ Cơ chế phối hợp của bốn tầng an toàn được tóm tắt trong B�
         \node[font=\footnotesize, align=left, color=green!50!black, anchor=west] at ([xshift=1.35cm, yshift=1.8cm]wd.east) {Nhận lại gói tin\\hợp lệ ($\le 200\text{ ms}$)};
     \end{tikzpicture}%
     }
-    \caption{Máy trạng thái chuyển đổi chế độ của Hệ thống An toàn bốn tầng.}
+    \caption{Máy trạng thái chuyển đổi chế độ của Hệ thống An toàn ba tầng.}
     \label{fig:safety_fsm}
 \end{figure}
 

@@ -61,7 +61,7 @@ Thiết lập hàm Lagrangian tăng cường với tham số chính quy hóa $\s
 \paragraph{Phân tích nhân tử thưa trực tiếp QDLDL và lưu trữ CSC}
 Do $\sigma > 0$ và $\rho_i > 0$, ma trận hệ số KKT ở vế trái của~\eqref{eq:osqp_kkt_system} là ma trận đối xứng chuẩn xác định. Tính chất này bảo đảm luôn tồn tại phân tích nhân tử $K = L D L^T$, với $L$ là ma trận tam giác dưới đơn vị và $D$ là ma trận đường chéo không suy biến, mà không cần xoay trục động.
 
-OSQP sử dụng bộ giải tuyến tính thưa trực tiếp QDLDL thao tác trên định dạng nén cột thưa CSC chỉ lưu phần tam giác trên của $P$ và toàn bộ $A$, kết hợp thuật toán sắp xếp thứ tự AMD để giảm lượng phần tử khác không phát sinh. Điểm then chốt tạo nên hiệu năng vượt trội của OSQP là ma trận KKT không đổi trong suốt các vòng lặp ADMM khi $\rho$ cố định: phân tích ký hiệu và phân tích nhân tử số $LDL^T$ chỉ cần thực hiện một lần duy nhất ở pha thiết lập, mỗi bước lặp tiếp theo chỉ thực hiện phép thế tiến và thế lùi với độ phức tạp $O(\text{nnz}(L))$.
+OSQP sử dụng bộ giải tuyến tính thưa trực tiếp QDLDL thao tác trên định dạng nén cột thưa CSC chỉ lưu phần tam giác trên của $P$ và toàn bộ $A$, kết hợp thuật toán sắp xếp thứ tự AMD để giảm lượng phần tử khác không phát sinh. Ưu điểm chính của OSQP là ma trận KKT không đổi trong suốt các vòng lặp ADMM khi $\rho$ cố định: phân tích ký hiệu và phân tích nhân tử số $LDL^T$ chỉ cần thực hiện một lần duy nhất ở pha thiết lập, mỗi bước lặp tiếp theo chỉ thực hiện phép thế tiến và thế lùi với độ phức tạp $O(\text{nnz}(L))$.
 
 \paragraph{Tiền điều kiện hóa Ruiz và điều chỉnh tham số $\rho$ thích nghi}
 \begin{itemize}

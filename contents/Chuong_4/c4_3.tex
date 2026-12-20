@@ -1,10 +1,10 @@
 
 \section{Thiết kế khối thu thập và tiền xử lý dữ liệu}
 
-Trong chu kỳ điều khiển 20 Hz ($\Delta t = 50\text{ ms}$) của vòng lặp kín Adaptive AUTOSAR, hệ thống tiếp nhận đồng thời dữ liệu động học của phương tiện, thông tin hành lang mặt đường và danh sách các đối tượng xung quanh. Quá trình thu thập và tiền xử lý thực hiện hai nhiệm vụ chính: xác định hành lang di chuyển hợp lệ (kết hợp cơ chế nhận diện vạch kẻ đường bằng thị giác máy tính cổ điển cùng nhánh dự phòng bản đồ số OpenDRIVE) và định vị, theo dõi trạng thái vật cản trong hệ tọa độ Frenet $(s, d)$.
+Trong chu kỳ điều khiển 50 ms của vòng lặp kín Adaptive AUTOSAR, hệ thống tiếp nhận đồng thời dữ liệu động học của phương tiện, thông tin hành lang mặt đường và danh sách các đối tượng xung quanh. Quá trình thu thập và tiền xử lý thực hiện hai nhiệm vụ chính: xác định hành lang di chuyển hợp lệ (kết hợp cơ chế nhận diện vạch kẻ đường bằng thị giác máy tính cổ điển cùng nhánh dự phòng bản đồ số OpenDRIVE) và định vị, theo dõi trạng thái vật cản trong hệ tọa độ Frenet $(s, d)$.
 
 \subsection{Nhận diện vạch kẻ đường và xác định hành lang di chuyển}
-Lõi thuật toán C++20 (\texttt{YellowLineDetector}) tích hợp đầy đủ chuỗi xử lý ảnh từ luồng khung hình màu RGB của camera gắn tại mũi xe để xác định biên hành lang hợp lệ. Lưu ý rằng chuỗi xử lý thị giác máy tính dưới đây đã được hiện thực hoàn chỉnh trong thư viện \texttt{libs/perception\_core} (và vận hành trực tiếp ở phiên bản C++20 native); tuy nhiên, trong triển khai Adaptive AUTOSAR Giai đoạn 1 trên container PARA, do kênh truyền khung hình RGB qua \texttt{SOME/IP-TP} chưa được tích hợp, hàm \texttt{detect\_from\_rgb\_image} được gọi với con trỏ ảnh rỗng (\texttt{nullptr}) để tự động rẽ nhánh sang \texttt{detect\_from\_features}, sử dụng trực tiếp nguồn biên hành lang từ bản đồ số OpenDRIVE (\texttt{CorridorEvent} kết hợp bộ nhớ đệm \texttt{opendrive\_corridor\_cache.csv}) kèm cơ chế giữ trễ $\tau_{\text{hold}}$ và bảo toàn biên qua giao lộ.
+Lõi thuật toán C++ (\texttt{YellowLineDetector}) tích hợp đầy đủ chuỗi xử lý ảnh từ luồng khung hình màu RGB của camera gắn tại mũi xe để xác định biên hành lang hợp lệ. Lưu ý rằng chuỗi xử lý thị giác máy tính dưới đây đã được hiện thực hoàn chỉnh trong thư viện \texttt{libs/perception\_core}; tuy nhiên, trong triển khai Adaptive AUTOSAR Giai đoạn 1 trên container PARA, do kênh truyền khung hình RGB qua \texttt{SOME/IP-TP} chưa được tích hợp, hàm \texttt{detect\_from\_rgb\_image} được gọi với con trỏ ảnh rỗng (\texttt{nullptr}) để tự động rẽ nhánh sang \texttt{detect\_from\_features}, sử dụng trực tiếp nguồn biên hành lang từ bản đồ số OpenDRIVE (\texttt{CorridorEvent} kết hợp bộ nhớ đệm \texttt{opendrive\_corridor\_cache.csv}) kèm cơ chế giữ trễ $\tau_{\text{hold}}$ và bảo toàn biên qua giao lộ.
 
 Khi vận hành ở chế độ có khung hình RGB, trước khi trích xuất đặc trưng, hệ thống kiểm tra độ lệch góc hướng $|\Delta\psi|$ giữa thân xe và tiếp tuyến quỹ đạo tham chiếu. Nếu $|\Delta\psi| > \Delta\psi_{\max}$, giả thiết mặt phẳng đường song song với trục ngang camera bị vi phạm làm phép chiếu bị biến dạng. Khi đó, kết quả thị giác được bỏ qua để chuyển sang nhánh dự phòng từ bản đồ số.
 
@@ -127,8 +127,8 @@ Luồng xử lý tổng hợp cùng các nhánh logic rẽ nhánh của toàn b�
         \draw[arrow] (vel) -- (mem);
 
         % Hợp nhất đầu ra
-        \draw[arrow] (ema.east) -| ([xshift=-0.7cm]out.west) -- ([yshift=12pt]out.west);
-        \draw[arrow] (mem.east) -| ([xshift=-0.7cm]out.west) -- ([yshift=-12pt]out.west);
+        \draw[arrow] (ema.east) -| ([xshift=-0.7cm]out.west) -- ([yshift=0pt]out.west);
+        \draw[arrow] (mem.east) -| ([xshift=-0.7cm]out.west) -- ([yshift=-0pt]out.west);
     \end{tikzpicture}%
     }
     \caption{Sơ đồ khối chi tiết và các nhánh logic xử lý của Khối Thu thập và Tiền xử lý Dữ liệu.}

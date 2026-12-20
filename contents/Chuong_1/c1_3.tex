@@ -1,21 +1,51 @@
+% \section{Mục tiêu và phạm vi đề tài}
+
+% \subsection{Mục tiêu đề tài}
+% Đề tài hướng đến xây dựng và kiểm chứng hệ thống điều khiển bám quỹ đạo thời gian thực cho phương tiện tự hành trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA R25-11) trong môi trường mô phỏng vòng kín SIL (Giai đoạn 1), tạo tiền đề định lượng cho việc triển khai trên phần cứng nhúng kiến trúc ARM (Raspberry Pi 5) ở giai đoạn tiếp theo. Các mục tiêu cụ thể bao gồm:
+% \begin{itemize}
+%     \item Nghiên cứu kiến trúc hướng dịch vụ của nền tảng Adaptive AUTOSAR và cơ chế giao tiếp dữ liệu thông qua lớp trung gian \texttt{ara::com} và giao thức SOME/IP.
+%     \item Nghiên cứu lý thuyết điều khiển dự báo mô hình MPC, mô hình động học phi tuyến của phương tiện và phương pháp tuyến tính hóa lặp (RTI) nhằm chuyển đổi bài toán tối ưu về dạng giải được theo thời gian thực.
+%     \item Hiện thực bộ điều khiển MPC bằng ngôn ngữ C++20 kết hợp bộ giải OSQP liên kết tĩnh có khả năng tối ưu đồng thời góc lái, gia tốc và xử lý ràng buộc tránh va chạm với vật cản tĩnh/động cùng cơ chế dừng an toàn.
+%     \item Thiết kế và triển khai ứng dụng Adaptive Application (\texttt{MpcControllerAppType}) trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA), thiết lập luồng trao đổi trạng thái xe, quỹ đạo tham chiếu và thông tin vật cản qua \texttt{ara::com} / SOME/IP ở tần số 20 Hz với môi trường mô phỏng CARLA.
+%     \item Kiểm thử toàn diện 12 kịch bản (gồm 10 kịch bản giao thông, tiêm lỗi watchdog và chịu tải chuyển tuyến liên tục), đánh giá độ chính xác bám quỹ đạo cùng khả năng đáp ứng thời gian thực trên container PARA \texttt{x86\_64} làm cơ sở đánh giá biên độ an toàn cho nền tảng ARM64 ở Giai đoạn 2.
+% \end{itemize}
+
+% \subsection{Phạm vi đề tài}
+% Để đảm bảo tính tập trung và khả thi trong khuôn khổ đồ án Giai đoạn 1, phạm vi thực hiện được giới hạn như sau:
+% \begin{itemize}
+%     \item Về thuật toán điều khiển: Tập trung vào bài toán bám quỹ đạo cục bộ và tránh vật cản dựa trên mô hình động học xe đạp, giải bằng phương pháp tuyến tính hóa lặp kết hợp bộ giải quy hoạch toàn phương OSQP viết bằng C++20. Hệ thống sử dụng dữ liệu quỹ đạo tham chiếu, biên hành lang bản đồ OpenDRIVE và thông tin vật cản trong bán kính cảm biến cục bộ từ kịch bản mô phỏng CARLA (khối thị giác máy tính cổ điển đã hiện thực trong lõi C++20 native nhưng chưa truyền khung hình RGB qua SOME/IP ở giai đoạn này), không đi sâu vào huấn luyện các mô hình học sâu thị giác máy tính.
+%     \item Về kiến trúc phần mềm: Xây dựng ứng dụng Adaptive Application (\texttt{MpcControllerAppType}) vận hành dưới sự quản lý của \texttt{EM} và \texttt{CM}, giao tiếp theo mô hình hướng dịch vụ thông qua \texttt{ara::com} / SOME/IP trên nền UDP với cầu nối mô phỏng CARLA, không bao gồm việc phát triển toàn bộ các mô-đun quản lý chẩn đoán (\texttt{ara::diag}), giám sát sức khỏe nền tảng (\texttt{ara::phm}) hay cập nhật phần mềm từ xa của chuẩn AUTOSAR.
+%     \item Về môi trường triển khai và đánh giá: Hệ thống được kiểm thử vòng kín SIL thông qua trình mô phỏng CARLA 0.9.15 và container Docker PopcornSAR PARA (\texttt{x86\_64}) trên máy trạm Ubuntu; việc triển khai thực thi trực tiếp trên phần cứng nhúng Raspberry Pi 5 kiến trúc ARM64 và mô hình xe tự hành thực địa thuộc lộ trình Giai đoạn 2. Các tiêu chí đánh giá tập trung vào sai số bám quỹ đạo, khả năng tránh va chạm an toàn, thời gian giải thuật toán và độ trễ giao tiếp thời gian thực.
+% \end{itemize}
+
 \section{Mục tiêu và phạm vi đề tài}
 
 \subsection{Mục tiêu đề tài}
-Đề tài hướng đến xây dựng và kiểm chứng hệ thống điều khiển bám quỹ đạo thời gian thực cho phương tiện tự hành trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA R25-11) trong môi trường mô phỏng vòng kín SIL (Giai đoạn 1), tạo tiền đề định lượng cho việc triển khai trên phần cứng nhúng kiến trúc ARM (Raspberry Pi 5) ở giai đoạn tiếp theo. Các mục tiêu cụ thể bao gồm:
-\begin{itemize}
-    \item Nghiên cứu kiến trúc hướng dịch vụ của nền tảng Adaptive AUTOSAR và cơ chế giao tiếp dữ liệu thông qua lớp trung gian \texttt{ara::com} và giao thức SOME/IP.
-    \item Nghiên cứu lý thuyết điều khiển dự báo mô hình MPC, mô hình động học phi tuyến của phương tiện và phương pháp tuyến tính hóa lặp (RTI) nhằm chuyển đổi bài toán tối ưu về dạng giải được theo thời gian thực.
-    \item Hiện thực bộ điều khiển MPC bằng ngôn ngữ C++20 kết hợp bộ giải OSQP liên kết tĩnh có khả năng tối ưu đồng thời góc lái, gia tốc và xử lý ràng buộc tránh va chạm với vật cản tĩnh/động cùng cơ chế dừng an toàn.
-    \item Thiết kế và triển khai ứng dụng Adaptive Application (\texttt{MpcControllerAppType}) trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA), thiết lập luồng trao đổi trạng thái xe, quỹ đạo tham chiếu và thông tin vật cản qua \texttt{ara::com} / SOME/IP ở tần số 20 Hz với môi trường mô phỏng CARLA.
-    \item Kiểm thử toàn diện 12 kịch bản (gồm 10 kịch bản giao thông, tiêm lỗi watchdog và chịu tải chuyển tuyến liên tục), đánh giá độ chính xác bám quỹ đạo cùng khả năng đáp ứng thời gian thực trên container PARA \texttt{x86\_64} làm cơ sở đánh giá biên độ an toàn cho nền tảng ARM64 ở Giai đoạn 2.
-\end{itemize}
+
+Đề tài hướng đến mục tiêu tổng quát là nghiên cứu, thiết kế và hiện thực hóa một bộ điều khiển dự báo mô hình (Model Predictive Control -- MPC) bám quỹ đạo tích hợp tránh va chạm theo thời gian thực cho phương tiện tự hành trên nền tảng chuẩn hóa Adaptive AUTOSAR. Hệ thống được lập trình bằng ngôn ngữ C++, giao tiếp theo kiến trúc hướng dịch vụ thông qua \texttt{ara::com}/\texttt{SOME/IP} và triển khai kiểm chứng trên môi trường mô phỏng CARLA cũng như nền tảng phần cứng nhúng kiến trúc ARM (Raspberry Pi 5) sau này.
+
+Để hoàn thành mục tiêu tổng quát nêu trên, đề tài đặt ra các mục tiêu cụ thể sau:
+\begin{enumerate}
+    \item \textbf{Nghiên cứu nền tảng Adaptive AUTOSAR và kiến trúc hướng dịch vụ:} Làm rõ cấu trúc phần mềm của Adaptive AUTOSAR, mô hình vận hành của các ứng dụng thích ứng (Adaptive Applications) trên hệ điều hành chuẩn POSIX, và cơ chế giao tiếp hướng dịch vụ (Service-Oriented Architecture -- SOA) thông qua giao diện \texttt{ara::com} và giao thức \texttt{SOME/IP}.
+    
+    \item \textbf{Xây dựng cơ sở lý thuyết MPC và kỹ thuật tuyến tính hóa lặp:} Nghiên cứu lý thuyết điều khiển dự báo mô hình, thiết lập mô hình động học phi tuyến của phương tiện tự hành và áp dụng phương pháp tuyến tính hóa lặp nhằm chuyển đổi bài toán tối ưu phi tuyến về chuỗi bài toán tối ưu lồi giải được trong khung thời gian thực.
+    
+    \item \textbf{Hiện thực thuật toán MPC đa mục tiêu bằng C++:} Lập trình hoàn chỉnh bộ điều khiển MPC bám quỹ đạo bằng C++, thực hiện tối ưu đồng thời hai đại lượng điều khiển là góc lái và gia tốc, đồng thời tích hợp các ràng buộc vật lý của xe và ràng buộc an toàn nhằm tránh va chạm vật cản.
+
+    \item \textbf{Thiết kế hệ thống Adaptive Applications và triển khai thử nghiệm:} Xây dựng các Adaptive Application chức năng trên Adaptive AUTOSAR, thiết lập cơ chế trao đổi thông tin trạng thái xe, quỹ đạo tham chiếu và vật cản qua \texttt{ara::com}/\texttt{SOME/IP}, sau đó triển khai chạy thử nghiệm trên mô phỏng CARLA và Raspberry Pi 5 sau này.
+    
+    \item \textbf{Kiểm thử và đánh giá hiệu năng trong mô phỏng CARLA và sau này là nền tảng ARM:} Thiết kế các kịch bản kiểm thử bám quỹ đạo và tránh vật cản; đánh giá định lượng độ chính xác bám quỹ đạo cùng khả năng đáp ứng thời gian thực trong mô phỏng CARLA và ARM cho sau này.
+\end{enumerate}
 
 \subsection{Phạm vi đề tài}
-Để đảm bảo tính tập trung và khả thi trong khuôn khổ đồ án Giai đoạn 1, phạm vi thực hiện được giới hạn như sau:
-\begin{itemize}
-    \item Về thuật toán điều khiển: Tập trung vào bài toán bám quỹ đạo cục bộ và tránh vật cản dựa trên mô hình động học xe đạp, giải bằng phương pháp tuyến tính hóa lặp kết hợp bộ giải quy hoạch toàn phương OSQP viết bằng C++20. Hệ thống sử dụng dữ liệu quỹ đạo tham chiếu, biên hành lang bản đồ OpenDRIVE và thông tin vật cản trong bán kính cảm biến cục bộ từ kịch bản mô phỏng CARLA (khối thị giác máy tính cổ điển đã hiện thực trong lõi C++20 native nhưng chưa truyền khung hình RGB qua SOME/IP ở giai đoạn này), không đi sâu vào huấn luyện các mô hình học sâu thị giác máy tính.
-    \item Về kiến trúc phần mềm: Xây dựng ứng dụng Adaptive Application (\texttt{MpcControllerAppType}) vận hành dưới sự quản lý của \texttt{EM} và \texttt{CM}, giao tiếp theo mô hình hướng dịch vụ thông qua \texttt{ara::com} / SOME/IP trên nền UDP với cầu nối mô phỏng CARLA, không bao gồm việc phát triển toàn bộ các mô-đun quản lý chẩn đoán (\texttt{ara::diag}), giám sát sức khỏe nền tảng (\texttt{ara::phm}) hay cập nhật phần mềm từ xa của chuẩn AUTOSAR.
-    \item Về môi trường triển khai và đánh giá: Hệ thống được kiểm thử vòng kín SIL thông qua trình mô phỏng CARLA 0.9.15 và container Docker PopcornSAR PARA (\texttt{x86\_64}) trên máy trạm Ubuntu; việc triển khai thực thi trực tiếp trên phần cứng nhúng Raspberry Pi 5 kiến trúc ARM64 và mô hình xe tự hành thực địa thuộc lộ trình Giai đoạn 2. Các tiêu chí đánh giá tập trung vào sai số bám quỹ đạo, khả năng tránh va chạm an toàn, thời gian giải thuật toán và độ trễ giao tiếp thời gian thực.
-\end{itemize}
 
-Toàn bộ mã nguồn, tệp cấu hình ARXML và kịch bản kiểm thử của đề tài được lưu trữ tại kho mã nguồn GitHub: \href{https://github.com/vinhle275/Carla-Autonomous-MPC}{https://github.com/vinhle275/Carla-Autonomous-MPC}.
+Nhằm đảm bảo chiều sâu kỹ thuật và tính khả thi trong khuôn khổ đồ án, phạm vi nghiên cứu và triển khai của đề tài được xác định cụ thể trên bốn khía cạnh sau:
+\begin{itemize}
+    \item \textbf{Về mô hình và thuật toán điều khiển:} Đề tài tập trung vào tầng điều khiển chuyển động trong mặt phẳng hai chiều, thực hiện bám quỹ đạo và điều chỉnh cục bộ để tránh vật cản bằng mô hình động học phi tuyến kết hợp tuyến tính hóa lặp. Đề tài không mở rộng sang mô hình động lực học thân xe ba chiều phức tạp (hệ thống treo, biến dạng lốp trong điều kiện mặt đường trơn trượt cực đoan) cũng như tầng điều khiển cơ cấu chấp hành mức thấp (phanh ABS, điều khiển mô-men động cơ).
+    
+    \item \textbf{Về dữ liệu đầu vào của hệ thống:} Thông tin trạng thái phương tiện (tọa độ, góc hướng, vận tốc), quỹ đạo tham chiếu toàn cục và danh sách vật cản được giả định đã xác định trước và cung cấp từ môi trường mô phỏng CARLA hoặc module giả lập. Các bài toán nhận thức môi trường từ cảm biến (Camera, LiDAR, Radar), định vị (Localization/SLAM) và hoạch định đường đi toàn cục (Global Path Planning) nằm ngoài phạm vi đề tài.
+    
+    \item \textbf{Về nền tảng Adaptive AUTOSAR:} Hệ thống tập trung khai thác cụm chức năng truyền thông \texttt{ara::com} với giao thức \texttt{SOME/IP} để trao đổi dữ liệu giữa các Adaptive Application. Các cụm chức năng nâng cao khác của chuẩn Adaptive AUTOSAR như chẩn đoán (\texttt{ara::diag}), cập nhật phần mềm (\texttt{ara::ucm}), bảo mật mật mã (\texttt{ara::crypto}) và đánh giá chứng nhận an toàn chức năng không thuộc phạm vi triển khai.
+    
+    \item \textbf{Về môi trường kiểm thử và đánh giá:} Quá trình triển khai và kiểm chứng được thực hiện trên môi trường mô phỏng CARLA ở giai đoạn 1 và phần cứng nhúng Raspberry Pi 5 ở giai đoạn 2 nhằm đánh giá chất lượng điều khiển và đáp ứng thời gian thực.
+\end{itemize}

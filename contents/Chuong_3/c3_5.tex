@@ -1,89 +1,69 @@
-\section{Hệ tọa độ Frenet và cơ sở hình học biểu diễn môi trường}
 
-\subsection{Phép chiếu tọa độ Frenet}
-Trong bài toán bám đường cong và né tránh vật cản, việc thiết lập ràng buộc biên làn đường trực tiếp trong hệ tọa độ Descartes $(x, y)$ gặp khó khăn do biên đường biến thiên phi tuyến theo độ cong. Chuyển sang hệ tọa độ Frenet $(s, d)$ gắn với đường cong tham chiếu cho phép tách độc lập chuyển động dọc theo tim đường $s$ và chuyển động lệch ngang vuông góc với tim đường $d$.
 
-Tại điểm chiếu tham chiếu $\mathbf{p}_{\text{ref}} = [x_{\text{ref}}, y_{\text{ref}}]^T$ có góc tiếp tuyến $\theta_{\text{ref}}$ và độ dài cung cơ sở $s_{\text{base}}$, cơ sở trực chuẩn cục bộ gồm véc-tơ tiếp tuyến $\mathbf{t}$ và véc-tơ pháp tuyến $\mathbf{n}$ hướng sang phải theo quy ước hệ tọa độ tay trái được xác định bởi:
+\subsection{Nguyên lý tổng quát của MPC}\label{subsec:mpc_general_principle}
+Điều khiển dự báo theo mô hình (MPC) là phương pháp điều khiển tối ưu theo thời gian rời rạc, sử dụng mô hình toán học của đối tượng để dự báo diễn biến tương lai và tìm ra chuỗi tín hiệu điều khiển tối ưu trong một cửa sổ thời gian hữu hạn. Khác với các bộ điều khiển kinh điển như PID hay LQR, MPC cho phép tối ưu hóa đồng thời nhiều mục tiêu (bám quỹ đạo, tiết kiệm năng lượng, độ êm dịu) trong khi vẫn tôn trọng nghiêm ngặt các giới hạn vật lý của hệ thống.
+
+Tại mỗi thời điểm lấy mẫu thực $t$, xuất phát từ trạng thái đo lường (hoặc ước lượng) hiện tại $X(t)$, bộ điều khiển giải một bài toán tối ưu hóa có ràng buộc trên chân trời dự đoán gồm $N$ bước ($k = 0, 1, \dots, N-1$):
 \begin{equation}
-    \mathbf{t} = \begin{bmatrix} \cos(\theta_{\text{ref}}) \\ \sin(\theta_{\text{ref}}) \end{bmatrix}, \qquad
-    \mathbf{n} = \begin{bmatrix} -\sin(\theta_{\text{ref}}) \\ \cos(\theta_{\text{ref}}) \end{bmatrix}
-    \label{eq:frenet_basis}
+    \min_{X_{1:N},\, U} \; J(X_{0:N}, U) = \underbrace{\Phi(X_N)}_{\text{Chi phí biên}} + \sum_{k=0}^{N-1} \underbrace{\ell(X_k, u_k)}_{\text{Chi phí tức thời}}
+    \label{eq:mpc_general_cost}
 \end{equation}
-Tọa độ Frenet $(s, d)$ của một điểm $\mathbf{p} = [x, y]^T$ bất kỳ trong lân cận điểm tham chiếu được xấp xỉ tuyến tính bởi:
+thỏa mãn hệ điều kiện ràng buộc:
 \begin{equation}
-    s = s_{\text{base}} + \mathbf{t}^T (\mathbf{p} - \mathbf{p}_{\text{ref}}), \qquad
-    d = \mathbf{n}^T (\mathbf{p} - \mathbf{p}_{\text{ref}})
-    \label{eq:frenet_projection}
+    \begin{cases}
+        X_0 = X(t), & \text{(Điều kiện đầu)} \\[4pt]
+        X_{k+1} = f_d(X_k, u_k), \quad k = 0, \dots, N-1, & \text{(Mô hình động học)} \\[4pt]
+        X_k \in \mathcal{X}_k, \quad k = 1, \dots, N, & \text{(Ràng buộc trạng thái)} \\[4pt]
+        u_k \in \mathcal{U}_k, \quad k = 0, \dots, N-1, & \text{(Ràng buộc điều khiển)}
+    \end{cases}
+    \label{eq:mpc_general_constraints}
 \end{equation}
-Với cách định nghĩa này, $d > 0$ biểu diễn độ lệch về phía bên phải tim đường, $d < 0$ biểu diễn độ lệch về phía bên trái, và hành lang di chuyển hợp lệ của xe được biểu diễn gọn dưới dạng bất đẳng thức khoảng $d_{\text{road,min}}(s) \le d(s) \le d_{\text{road,max}}(s)$.
+trong đó:
+\begin{itemize}
+    \item $U = \{u_0, u_1, \dots, u_{N-1}\}$ là chuỗi tín hiệu điều khiển cần tìm trên toàn chân trời dự đoán, và $X_{1:N} = \{X_1, \dots, X_N\}$ là chuỗi trạng thái tương lai tương ứng sinh ra từ mô hình rời rạc $f_d(\cdot)$.
+    \item $\ell(X_k, u_k)$ là \textit{hàm chi phí tức thời} tại bước dự đoán $k$, dùng để phạt sai lệch bám quỹ đạo và mức độ tiêu tốn hoặc biến thiên mạnh của tín hiệu điều khiển. Lưu ý rằng trong hiện thực thực tế cho bài toán bám quỹ đạo cục bộ với chân trời ngắn, thành phần chi phí biên $\Phi(X_N)$ được lược bỏ khi mục tiêu bám hình học và vận tốc tham chiếu đã được gán trực tiếp dọc theo toàn bộ các bước $k = 0 \dots N-1$.
+    \item $\Phi(X_N)$ là \textit{hàm chi phí biên} tại bước cuối $N$, giúp định hướng trạng thái cuối chân trời tiến về vùng ổn định dài hạn, tránh hiện tượng điều khiển thiển cận.
+    \item $\mathcal{X}_k$ và $\mathcal{U}_k$ lần lượt là tập hợp các giá trị khả thi của trạng thái (như hành lang an toàn, giới hạn vận tốc) và tín hiệu điều khiển (như giới hạn góc lái, gia tốc của cơ cấu chấp hành).
+\end{itemize}
 
-\subsection{Nguyên lý biến đổi phối cảnh nghịch}
-Để chiếu thông tin vạch kẻ đường từ ảnh camera hai chiều $(u, v)$ xuống mặt phẳng mặt đường làm cơ sở xác định biên hành lang trong không gian $(s, d)$, lý thuyết biến đổi phối cảnh nghịch IPM được sử dụng dựa trên mô hình camera lỗ kim và giả thiết mặt đường phẳng cục bộ tại $Z = 0$.
+Bộ điều khiển vận hành theo nguyên lý \textit{cửa sổ trượt} (receding horizon): mặc dù nghiệm của bài toán~\eqref{eq:mpc_general_cost}--\eqref{eq:mpc_general_constraints} cho ra toàn bộ chuỗi điều khiển tối ưu $U^* = \{u_0^*, u_1^*, \dots, u_{N-1}^*\}$, hệ thống chỉ thực thi duy nhất phần tử đầu tiên $u_0^*$ tại thời điểm $t$. Sang chu kỳ trích mẫu tiếp theo $t + T_s$ (với $T_s$ là chu kỳ trích mẫu điều khiển vòng ngoài), bộ điều khiển cập nhật trạng thái thực tế mới $X(t + T_s)$, tịnh tiến cửa sổ dự đoán thêm một bước và lặp lại toàn bộ quá trình tối ưu hóa. Cơ chế phản hồi vòng kín này giúp hệ thống liên tục hiệu chỉnh sai lệch mô hình và kháng nhiễu từ môi trường.
+\subsection{Tuyến tính hóa lặp}
+Khi mô hình động học $f_d(X_k, u_k)$ mang tính phi tuyến như mô hình chuyển động của phương tiện cơ giới chứa các hàm lượng giác, bài toán~\eqref{eq:mpc_general_cost}--\eqref{eq:mpc_general_constraints} trở thành bài toán quy hoạch phi tuyến. Việc giải trực tiếp bài toán quy hoạch phi tuyến thường không lồi, khó đảm bảo tìm được nghiệm cực tiểu toàn cục và đòi hỏi thời gian tính toán lớn, không phù hợp với các ứng dụng thời gian thực ở tần số điều khiển cao.
 
-Xét hệ trục tọa độ camera với trục $X_c$ hướng tới dọc theo quang trục, trục $Y_c$ hướng sang phải và trục $Z_c$ hướng xuống. Camera được lắp đặt ở độ cao $z_c$ so với mặt đường, cách điểm quy chiếu thân xe một đoạn $x_c$ theo phương dọc, chúc xuống một góc pitch $\theta_p > 0$, có tiêu cự quy đổi theo điểm ảnh $f$ và quang tâm $(c_u, c_v)$. Một tia nhìn xuất phát từ điểm ảnh $(u, v)$ được biểu diễn trong hệ camera bởi véc-tơ $\mathbf{r}_c = [1,\, (u - c_u)/f,\, (v - c_v)/f]^T$. Tác động ma trận quay góc pitch $R_y(\theta_p)$ để đưa tia nhìn từ hệ camera về hệ quy chiếu mặt đường với $X_g$ hướng tới, $Y_g$ hướng phải và $Z_g$ hướng xuống:
+Để khắc phục nhược điểm này, phương pháp MPC tuyến tính hóa lặp xấp xỉ hóa mô hình phi tuyến bằng một chuỗi các hệ tuyến tính thay đổi theo thời gian dọc theo một quỹ đạo danh định $\{\bar{X}_k, \bar{u}_k\}$. Tại mỗi bước dự đoán $k \in \{0, \dots, N-1\}$, thực hiện khai triển Taylor bậc nhất của $f_d(X_k, u_k)$ quanh điểm $(\bar{X}_k, \bar{u}_k)$:
 \begin{equation}
-    \mathbf{r}_g = \begin{bmatrix} r_x \\ r_y \\ r_z \end{bmatrix} = R_y(\theta_p)\,\mathbf{r}_c =
-    \begin{bmatrix}
-        \cos\theta_p & 0 & -\sin\theta_p \\
-        0 & 1 & 0 \\
-        \sin\theta_p & 0 & \cos\theta_p
-    \end{bmatrix}
-    \begin{bmatrix}
-        1 \\ (u - c_u)/f \\ (v - c_v)/f
-    \end{bmatrix}
-    \label{eq:ipm_rotation}
+    X_{k+1} \approx f_d(\bar{X}_k, \bar{u}_k) + A_k (X_k - \bar{X}_k) + B_k (u_k - \bar{u}_k) = A_k X_k + B_k u_k + d_k
+    \label{eq:sl_mpc_taylor}
 \end{equation}
-Giao điểm của tia nhìn với mặt phẳng mặt đường, ứng với điều kiện thành phần hướng xuống $r_z > 0$, xác định hệ số tỷ lệ $\lambda = z_c / r_z$. Từ đó khôi phục trực tiếp tọa độ mặt phẳng thực $(X_{\text{ground}}, Y_{\text{ground}})$ phục vụ tạo ảnh quan sát từ trên cao:
+trong đó $A_k \in \mathbb{R}^{n_x \times n_x}$ và $B_k \in \mathbb{R}^{n_x \times n_u}$ là các ma trận Jacobian theo trạng thái và điều khiển, còn $d_k \in \mathbb{R}^{n_x}$ là véc-tơ sai số dư affine:
 \begin{equation}
-    X_{\text{ground}} = x_c + \lambda\, r_x, \qquad Y_{\text{ground}} = \lambda\, r_y
-    \label{eq:ipm_ground}
-\end{equation}
-
-\subsection{Hàm bao mượt S-Curve và siêu phẳng phân tách}
-Trong bài toán né vật cản trên không gian quy hoạch toàn phương lồi, miền không gian trống bị chia tách bởi vật cản là một miền không lồi. Để dẫn hướng bộ điều khiển đi vào khe trống hợp lệ và bảo toàn tính lồi của bài toán tối ưu, hai cơ chế toán học được kết hợp:
-\begin{enumerate}
-    \item Định hình quỹ đạo chuyển làn mượt S-Curve: Sử dụng hàm bao Raised-Cosine $w(s) \in [0, 1]$ trên các đoạn tiếp cận $[s_{\text{app}}, s_{\text{hold,start}}]$, giữ làn $[s_{\text{hold,start}}, s_{\text{hold,end}}]$ và trả lái $[s_{\text{hold,end}}, s_{\text{ret}}]$:
-    \begin{equation}
-        w(s) = \begin{cases}
-            0, & s < s_{\text{app}} \text{ hoặc } s > s_{\text{ret}} \\
-            \dfrac{1}{2}\left(1 - \cos\!\left(\pi\,\dfrac{s - s_{\text{app}}}{s_{\text{hold,start}} - s_{\text{app}}}\right)\right), & s_{\text{app}} \le s < s_{\text{hold,start}} \\
-            1, & s_{\text{hold,start}} \le s \le s_{\text{hold,end}} \\
-            \dfrac{1}{2}\left(1 + \cos\!\left(\pi\,\dfrac{s - s_{\text{hold,end}}}{s_{\text{ret}} - s_{\text{hold,end}}}\right)\right), & s_{\text{hold,end}} < s \le s_{\text{ret}}
-        \end{cases}
-        \label{eq:scurve_envelope}
-    \end{equation}
-    Hàm $w(s)$ khả vi liên tục cấp $C^1$ tại các điểm nối, giúp tạo độ dịch chuyển ngang $d_{\text{shift}}(s) = w(s)\,d_{\text{target}}$ trơn mượt mà không gây xung kích góc lái.
-
-    \item Ràng buộc siêu phẳng phân tách: Sau khi xác định hướng vượt $s_{\text{pass}} \in \{+1, -1\}$, vùng cấm của vật cản thứ $m$ được chuyển thành một bất đẳng thức tuyến tính có biến bù mềm không âm $\varepsilon_{\text{obs},m,k} \ge 0$, định nghĩa nửa không gian lồi an toàn theo tọa độ ngang Frenet \cite{werling2010frenet}:
-    \begin{equation}
-        s_{\text{pass}} \cdot d_k + \varepsilon_{\text{obs},m,k} \ge s_{\text{pass}} \cdot d_{\text{obs,bound}} + r_{\text{safe}}
-        \label{eq:separating_hyperplane}
-    \end{equation}
-    trong đó $d_{\text{obs,bound}} = d_{\max}$ khi vượt phải ($s_{\text{pass}} = +1$) và $d_{\text{obs,bound}} = d_{\min}$ khi vượt trái ($s_{\text{pass}} = -1$), còn $r_{\text{safe}} = 1.35\text{ m}$ là bán kính đệm an toàn bao gồm nửa bề rộng thân xe ($1.00\text{ m}$) và đệm sườn ($0.35\text{ m}$).
-\end{enumerate}
-
-\subsection{Định lý trục phân tách}
-Để kiểm tra va chạm hình học chính xác giữa hai đối tượng biểu diễn bởi hộp giới hạn có hướng OBB trong không gian hai chiều, đồ án sử dụng Định lý trục phân tách SAT.
-
-Phát biểu định lý: Hai tập đa giác lồi $A$ và $B$ trong $\mathbb{R}^2$ không giao nhau khi và chỉ khi tồn tại ít nhất một trục $\mathbf{a} \in \mathbb{R}^2$ sao cho hình chiếu trực giao của $A$ và $B$ lên trục $\mathbf{a}$ là hai đoạn thẳng tách rời nhau.
-
-Đối với hai hình chữ nhật có hướng $A$ với góc hướng $\theta_A$ và $B$ với góc hướng $\theta_B$, nhờ tính đối xứng song song của các cạnh, chỉ cần kiểm tra tối đa $4$ trục pháp tuyến đơn vị ứng với hai cặp cạnh trực giao của $A$ và $B$:
-\begin{equation}
-    \mathcal{U} = \left\{
-        \begin{bmatrix} \cos\theta_A \\ \sin\theta_A \end{bmatrix},\;
-        \begin{bmatrix} -\sin\theta_A \\ \cos\theta_A \end{bmatrix},\;
-        \begin{bmatrix} \cos\theta_B \\ \sin\theta_B \end{bmatrix},\;
-        \begin{bmatrix} -\sin\theta_B \\ \cos\theta_B \end{bmatrix}
-    \right\}
-    \label{eq:sat_axes}
-\end{equation}
-Trên mỗi trục $\mathbf{u} \in \mathcal{U}$, khoảng chiếu của đa giác được tính từ các đỉnh $\{\mathbf{c}_i\}$ bởi $[p_{\min}, p_{\max}] = [\min_i (\mathbf{c}_i^T \mathbf{u}),\, \max_i (\mathbf{c}_i^T \mathbf{u})]$. Hai hộp giao cắt khi và chỉ khi các khoảng chiếu chồng lấn nhau trên tất cả $4$ trục:
-\begin{equation}
-    \left(p_{A,\max}(\mathbf{u}) \ge p_{B,\min}(\mathbf{u})\right) \land \left(p_{B,\max}(\mathbf{u}) \ge p_{A,\min}(\mathbf{u})\right), \qquad \forall \mathbf{u} \in \mathcal{U}
-    \label{eq:sat_overlap}
+    A_k = \left.\frac{\partial f_d}{\partial X}\right|_{(\bar{X}_k, \bar{u}_k)}, \qquad
+    B_k = \left.\frac{\partial f_d}{\partial u}\right|_{(\bar{X}_k, \bar{u}_k)}, \qquad
+    d_k = f_d(\bar{X}_k, \bar{u}_k) - \left(A_k \bar{X}_k + B_k \bar{u}_k\right)
+    \label{eq:sl_mpc_jacobians}
 \end{equation}
 
+Theo phương pháp tuyến tính hóa lặp chuẩn, tại một chu kỳ lấy mẫu, bài toán con dạng tuyến tính toàn phương có thể được giải lặp lại nhiều lần bằng cách cập nhật $(\bar{X}, \bar{u}) \leftarrow (X^*, U^*)$ sau mỗi vòng lặp cho đến khi sai khác giữa hai lần lặp liên tiếp hội tụ. Tuy nhiên, trong điều khiển thời gian thực, chiến lược lặp thời gian thực RTI thường được áp dụng: chỉ thực hiện một bước tuyến tính hóa và giải đúng một bài toán quy hoạch toàn phương tại mỗi chu kỳ lấy mẫu $T_s$, sau đó dịch chuyển nghiệm tối ưu thu được sang bước kế tiếp để làm quỹ đạo danh định cho chu kỳ sau. Nhờ tính liên tục theo thời gian của hệ vật lý, quỹ đạo danh định nhanh chóng bám sát nghiệm tối ưu phi tuyến chỉ sau vài chu kỳ điều khiển với chi phí tính toán thấp và ổn định.
 
-% ==============================================================================
-% SECTION 4: BÀI TOÁN QUY HOẠCH TOÀN PHƯƠNG VÀ BỘ GIẢI OSQP
-% ==============================================================================
+\subsection{Cô đặc không gian trạng thái}
+Thay vì để bộ giải tối ưu phải xử lý đồng thời cả chuỗi trạng thái $X_{1:N}$ lẫn chuỗi điều khiển $U = [u_0^T, u_1^T, \dots, u_{N-1}^T]^T \in \mathbb{R}^{N n_u}$ thông qua $N$ phương trình ràng buộc động học, kỹ thuật \textit{cô đặc} (condensing) thế trực tiếp mô hình tuyến tính hóa~\eqref{eq:sl_mpc_taylor} từ bước đầu $X_0$ dọc theo toàn bộ chân trời dự đoán. Nhờ đó, mọi trạng thái tương lai $X_k$ đều biểu diễn được dưới dạng hàm affine chỉ phụ thuộc vào $U$:
+\begin{equation}
+    X_k(U) = c_k + S_k U, \qquad k = 0, 1, \dots, N
+    \label{eq:mpc_condensed_state}
+\end{equation}
+trong đó hai thành phần được tính truy hồi từ điều kiện đầu $c_0 = X_0$ và $S_0 = 0_{n_x \times N n_u}$ theo công thức:
+\begin{equation}
+    c_{k+1} = A_k c_k + d_k, \qquad S_{k+1} = A_k S_k + \tilde{B}_k, \qquad k = 0, \dots, N-1
+    \label{eq:mpc_condensed_recursion}
+\end{equation}
+Ý nghĩa của các đại lượng trong~\eqref{eq:mpc_condensed_state}--\eqref{eq:mpc_condensed_recursion} như sau:
+\begin{itemize}
+    \item $c_k \in \mathbb{R}^{n_x}$ là \textit{đáp ứng tự do} của hệ thống tại bước $k$ (trạng thái xe tự trôi đi từ $X_0$ dưới tác động của các số hạng bù $d_0, \dots, d_{k-1}$ khi không có tín hiệu điều khiển, tức $U = 0$).
+    \item $S_k \in \mathbb{R}^{n_x \times N n_u}$ là \textit{ma trận độ nhạy điều khiển}, phản ánh mức độ ảnh hưởng của từng tín hiệu điều khiển trong chuỗi $U$ lên trạng thái $X_k$.
+    \item $\tilde{B}_k \in \mathbb{R}^{n_x \times N n_u}$ là ma trận khối mở rộng dùng để trích xuất đúng tín hiệu $u_k$ từ véc-tơ gộp $U$ (sao cho $\tilde{B}_k U = B_k u_k$), có cấu trúc gồm $N$ khối kích thước $n_x \times n_u$:
+    \begin{equation*}
+        \tilde{B}_k = \big[\underbrace{0, \dots, 0}_{k\text{ khối}},\; B_k,\; \underbrace{0, \dots, 0}_{N-1-k\text{ khối}}\big]
+    \end{equation*}
+\end{itemize}
+
+Bằng phép biến đổi này, toàn bộ $N n_x$ biến trạng thái $X_{1:N}$ và $N n_x$ phương trình ràng buộc đẳng thức động học được khử hoàn toàn khỏi bài toán tối ưu. Bài toán quy hoạch toàn phương (QP) chỉ còn lại $N n_u$ biến quyết định chính là chuỗi điều khiển $U$, giúp giảm đáng kể kích thước ma trận và rút ngắn thời gian giải trong thời gian thực.
