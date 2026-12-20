@@ -18,7 +18,7 @@ Tọa độ Frenet $(s, d)$ của một điểm $\mathbf{p} = [x, y]^T$ bất k�
 \end{equation}
 Với cách định nghĩa này, $d > 0$ biểu diễn độ lệch về phía bên phải tim đường, $d < 0$ biểu diễn độ lệch về phía bên trái, và hành lang di chuyển hợp lệ của xe được biểu diễn gọn dưới dạng bất đẳng thức khoảng $d_{\text{road,min}}(s) \le d(s) \le d_{\text{road,max}}(s)$.
 
-\subsection{Nguyên lý biến đổi phối cảnh nghịch}
+\subsection{Nguyên lý biến đổi phối cảnh nghịch (Inverse Perspective Mapping - IPM)}
 Để chiếu thông tin vạch kẻ đường từ ảnh camera hai chiều $(u, v)$ xuống mặt phẳng mặt đường làm cơ sở xác định biên hành lang trong không gian $(s, d)$, lý thuyết biến đổi phối cảnh nghịch IPM được sử dụng dựa trên mô hình camera lỗ kim và giả thiết mặt đường phẳng cục bộ tại $Z = 0$.
 
 Xét hệ trục tọa độ camera với trục $X_c$ hướng tới dọc theo quang trục, trục $Y_c$ hướng sang phải và trục $Z_c$ hướng xuống. Camera được lắp đặt ở độ cao $z_c$ so với mặt đường, cách điểm quy chiếu thân xe một đoạn $x_c$ theo phương dọc, chúc xuống một góc pitch $\theta_p > 0$, có tiêu cự quy đổi theo điểm ảnh $f$ và quang tâm $(c_u, c_v)$. Một tia nhìn xuất phát từ điểm ảnh $(u, v)$ được biểu diễn trong hệ camera bởi véc-tơ $\mathbf{r}_c = [1,\, (u - c_u)/f,\, (v - c_v)/f]^T$. Tác động ma trận quay góc pitch $R_y(\theta_p)$ để đưa tia nhìn từ hệ camera về hệ quy chiếu mặt đường với $X_g$ hướng tới, $Y_g$ hướng phải và $Z_g$ hướng xuống:
@@ -63,7 +63,7 @@ Trong bài toán né vật cản trên không gian quy hoạch toàn phương l�
     trong đó $d_{\text{obs,bound}} = d_{\max}$ khi vượt phải ($s_{\text{pass}} = +1$) và $d_{\text{obs,bound}} = d_{\min}$ khi vượt trái ($s_{\text{pass}} = -1$), còn $r_{\text{safe}} = 1.35\text{ m}$ là bán kính đệm an toàn bao gồm nửa bề rộng thân xe ($1.00\text{ m}$) và đệm sườn ($0.35\text{ m}$).
 \end{enumerate}
 
-\subsection{Định lý trục phân tách}
+\subsection{Định lý trục phân tách (Separating Axis Theorem - SAT)}
 Để kiểm tra va chạm hình học chính xác giữa hai đối tượng biểu diễn bởi hộp giới hạn có hướng OBB trong không gian hai chiều, đồ án sử dụng Định lý trục phân tách SAT.
 
 Phát biểu định lý: Hai tập đa giác lồi $A$ và $B$ trong $\mathbb{R}^2$ không giao nhau khi và chỉ khi tồn tại ít nhất một trục $\mathbf{a} \in \mathbb{R}^2$ sao cho hình chiếu trực giao của $A$ và $B$ lên trục $\mathbf{a}$ là hai đoạn thẳng tách rời nhau.
