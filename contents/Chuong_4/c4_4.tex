@@ -41,7 +41,7 @@ Việc đưa trực tiếp danh sách vật cản và quỹ đạo gốc vào m�
         \draw[arrow] (d2) -- node[right, font=\scriptsize] {Có} (g3);
         \draw[arrow] (d2) -- node[above, font=\scriptsize] {Không} (fb);
 
-        % Nhánh dừng phong tỏa nhập vào trước Giai đoạn 3
+        % Nhánh dừng Roadblock Stop nhập vào trước Giai đoạn 3
         \draw[arrow] (rb.south) |- ([yshift=14pt]g3.north) -- (g3.north);
 
         % Hồi tiếp nét đứt Warm-start từ Giai đoạn 3 lên Giai đoạn 2
@@ -62,7 +62,7 @@ Tiếp theo là lựa chọn khe trống và giữ nhất quán hướng né. Kh
 Cuối cùng là xử lý tình huống không thể vượt. Khi rơi vào một trong bốn kịch bản gồm: có vật cản di động cắt ngang đường, toàn bộ bề rộng hành lang bị bít kín, hai vật cản xếp so le quá gần nhau không đủ không gian dọc để lách qua, hoặc mũi xe đã áp sát quá gần không kịp đánh lái thoát khỏi khoảng chắn, hệ thống kích hoạt chế độ Roadblock Stop. Mục tiêu lúc này là dừng êm trước vật cản một khoảng cách an toàn, kết hợp nhả bớt lực phanh ở dải tốc độ thấp và chốt giữ phanh tĩnh khi xe dừng hẳn để tránh giật hoặc trôi xe.
 
 \subsection{Giai đoạn 2: Hàm chi phí, hệ ràng buộc và giải tối ưu QP-MPC}
-Từ đường dẫn cục bộ $(x_k^{\text{mod}}, y_k^{\text{mod}}, \theta_k^{\text{mod}})$ và hồ sơ tốc độ $v_k^{\text{ref}}$, mô hình động học xe được tuyến tính hóa quanh quỹ đạo danh định và cô đặc trạng thái để đưa về bài toán quy hoạch toàn phương lồi theo véc-tơ biến quyết định $\mathbf{z}$:
+Từ đường dẫn cục bộ $(x_k^{\text{mod}}, y_k^{\text{mod}}, \theta_k^{\text{mod}})$ và hồ sơ tốc độ $v_k^{\text{ref}}$, mô hình động học xe được tuyến tính hóa quanh quỹ đạo danh định và rút gọn trạng thái để đưa về bài toán quy hoạch toàn phương lồi theo véc-tơ biến quyết định $\mathbf{z}$:
 \begin{equation}
     \min_{\mathbf{z}} \; J(\mathbf{z}) = \frac{1}{2}\mathbf{z}^T\mathbf{P}\mathbf{z} + \mathbf{q}^T\mathbf{z} \qquad \text{với điều kiện} \qquad \mathbf{l} \le \mathbf{A}\mathbf{z} \le \mathbf{u}
     \label{eq:qp_mpc_formulation}

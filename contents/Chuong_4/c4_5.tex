@@ -26,10 +26,10 @@ Khi khoảng cách lọt vào vùng cảnh báo $[d_{\text{crit}}, d_{\text{warn
     \delta_{\min}(d_{\text{yellow}}) = \text{clip}\!\left(\delta_{\text{base}} + k_{\text{steer}}\,(d_{\text{warn}} - d_{\text{yellow}}),\; \delta_{\text{base}},\; \delta_{\text{cap}}\right)
     \label{eq:yellow_shield_interp}
 \end{equation}
-trong đó $\delta_{\text{base}}$ và $\delta_{\text{cap}}$ lần lượt là mức đẩy lái tối thiểu và tối đa, còn $k_{\text{steer}}$ là hệ số tỷ lệ đẩy lái. Nếu xe vẫn tiếp tục tiến sâu qua ngưỡng tới hạn $d_{\text{crit}}$ với tốc độ lệch ngang lớn hoặc đang trong trạng thái phong tỏa đường, khiên bảo vệ lập tức ngắt ga, kích hoạt phanh khẩn cấp toàn phần và giữ góc lái đẩy nhẹ sang phải để ngăn xe lấn sang làn ngược chiều.
+trong đó $\delta_{\text{base}}$ và $\delta_{\text{cap}}$ lần lượt là mức đẩy lái tối thiểu và tối đa, còn $k_{\text{steer}}$ là hệ số tỷ lệ đẩy lái. Nếu xe vẫn tiếp tục tiến sâu qua ngưỡng tới hạn $d_{\text{crit}}$ với tốc độ lệch ngang lớn hoặc đang trong trạng thái Roadblock Stop, lớp bảo vệ vạch vàng lập tức ngắt ga, kích hoạt phanh khẩn cấp toàn phần và giữ góc lái đẩy nhẹ sang phải để ngăn xe lấn sang làn ngược chiều.
 
 \subsection{Tầng ba: Giám sát watchdog hai lớp và kiểm tra giới hạn tín hiệu}
-Tầng bảo vệ cuối cùng được thiết kế lấy cảm hứng từ nguyên lý an toàn dự phòng (fail-safe) của tiêu chuẩn ISO 26262 \cite{iso26262_2018}, triển khai thành hai lớp giám sát watchdog độc lập cùng ngưỡng quá hạn 200 ms: (1) \textbf{Pose Watchdog} tại ECU (\texttt{StubMpcController}), theo dõi thời gian trễ của gói trạng thái \texttt{VehicleStateEvent} và tự phát lệnh phanh khẩn cấp ($-4.1\text{ m/s}^2$) nếu mất dữ liệu trạng thái xe; và (2) \textbf{Control Watchdog} tại cầu nối \texttt{carla\_someip\_bridge.py}, liên tục đo khoảng thời gian kể từ gói lệnh \texttt{ControlCommandEvent} hợp lệ cuối cùng. Nếu quá 200 ms không có gói lệnh mới, cầu nối xác định bộ điều khiển trung tâm đã bị treo hoặc gián đoạn mạng, từ đó lập tức ngắt ga và kích hoạt phanh khẩn cấp toàn phần (\texttt{throttle = 0.0, brake = 1.0}).
+Tầng bảo vệ cuối cùng được thiết kế lấy cảm hứng từ nguyên lý an toàn dự phòng (fail-safe) của tiêu chuẩn ISO 26262 \cite{iso26262_2018}, triển khai thành hai lớp giám sát watchdog độc lập cùng ngưỡng quá hạn 200 ms: (1) \textbf{Pose Watchdog} tại ECU (\texttt{StubMpcController}), theo dõi thời gian trễ của gói trạng thái \texttt{VehicleStateEvent} và tự phát lệnh phanh khẩn cấp ($-4.1\text{ m/s}^2$) nếu mất dữ liệu trạng thái xe; và (2) \textbf{Control Watchdog} tại cầu nối \texttt{carla\_someip\_bridge.py}, liên tục đo khoảng thời gian kể từ gói lệnh \texttt{controlCommandEvent} hợp lệ cuối cùng. Nếu quá 200 ms không có gói lệnh mới, cầu nối xác định bộ điều khiển trung tâm đã bị treo hoặc gián đoạn mạng, từ đó lập tức ngắt ga và kích hoạt phanh khẩn cấp toàn phần (\texttt{throttle = 0.0, brake = 1.0}).
 
 Điểm khác biệt quan trọng giữa Tầng 3 và Tầng 1 nằm ở cách xử lý góc lái. Trong khi Tầng 1 chủ động đưa lái về $0$ để phanh thẳng trước vật cản trực diện, Tầng 3 lại \textbf{giữ nguyên góc lái hợp lệ cuối cùng}. Lý do là sự cố treo phần mềm có thể xảy ra bất ngờ đúng lúc xe đang ôm cua; nếu trả vô lăng đột ngột về $0$, xe sẽ chịu xung lực ngang bất thường dẫn đến văng đuôi và mất kiểm soát hướng. Khi luồng gói tin hợp lệ được khôi phục trong ngưỡng 200 ms, watchdog tự động nhả trạng thái can thiệp để trả quyền điều khiển về MPC. Trước khi gửi xuống xe, toàn bộ tín hiệu ga, phanh và lái đều được kiểm tra và kẹp trong miền giá trị hợp lệ của cơ cấu chấp hành.
 
@@ -63,21 +63,21 @@ Cơ chế phối hợp của ba tầng an toàn được tóm tắt trong Bảng
         trans/.style={-{Stealth[scale=1.2]}, thick, font=\footnotesize, align=center},
         lbl/.style={font=\footnotesize, align=center, fill=white, inner sep=1.5pt, rounded corners=2pt}
     ]
-        \node[state, fill=green!10] (m1) {Chế độ Bình thường\\Bám quỹ đạo và né vật cản\\Điều khiển MPC và Khiên vạch vàng};
+        \node[state, fill=green!10] (m1) {Chế độ Bình thường\\Bám quỹ đạo và né vật cản\\Điều khiển MPC và Lớp bảo vệ vạch vàng};
         \node[state, fill=yellow!18, right=4.4cm of m1] (rb) {Chế độ Roadblock Stop\\Giảm tốc êm trước rào chắn\\Giữ phanh tĩnh chống trôi};
         \node[state, fill=red!12, below=3.6cm of m1] (m2) {Chế độ Phanh Khẩn cấp SAT\\Vật cản động vào vùng nguy hiểm\\Ngắt ga, phanh tối đa, lái về $0$};
         \node[state, fill=purple!12, below=3.6cm of rb] (wd) {Trạng thái An toàn Watchdog\\Mất tín hiệu từ tiến trình lõi\\Ngắt ga, phanh tối đa, giữ góc lái cuối};
 
-        % Giữa Bình thường và Phong tỏa
-        \draw[trans] ([yshift=10pt]m1.east) -- node[above, yshift=2pt] {Phát hiện phong tỏa\\hoặc vật cản cắt ngang} ([yshift=10pt]rb.west);
+        % Giữa Bình thường và Roadblock Stop
+        \draw[trans] ([yshift=10pt]m1.east) -- node[above, yshift=2pt] {Chặn đường hoàn toàn\\hoặc vật cản cắt ngang} ([yshift=10pt]rb.west);
         \draw[trans] ([yshift=-10pt]rb.west) -- node[below, yshift=-2pt] {Hành lang thông thoáng\\và mở khóa dừng} ([yshift=-10pt]m1.east);
 
         % Giữa Bình thường và SAT
         \draw[trans] ([xshift=-18pt]m1.south) -- node[left, xshift=-2pt] {Vật cản động vào\\vùng nguy hiểm SAT} ([xshift=-18pt]m2.north);
         \draw[trans] ([xshift=18pt]m2.north) -- node[right, xshift=2pt] {Vùng nguy hiểm trống\\liên tục đủ thời gian giữ} ([xshift=18pt]m1.south);
 
-        % Từ Phong tỏa sang SAT
-        \draw[trans] ([xshift=-15pt]rb.south west) -- node[lbl, sloped, above, pos=0.22] {Giao cắt SAT} ([xshift=15pt]m2.north east);
+        % Từ Roadblock Stop sang SAT
+        \draw[trans] ([xshift=-15pt]rb.south west) -- node[lbl, sloped, below, pos=0.25] {Giao cắt SAT} ([xshift=15pt]m2.north east);
 
         % Các nhánh chuyển sang Watchdog khi mất tín hiệu
         \draw[trans, dashed, color=purple!80!black] ([xshift=15pt]m1.south east) -- node[lbl, sloped, below, text=purple!80!black, pos=0.72] {Mất tín hiệu quá ngưỡng} ([xshift=-15pt]wd.north west);

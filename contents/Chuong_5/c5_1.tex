@@ -1,6 +1,6 @@
 \section{Triển khai môi trường mô phỏng SIL trên Docker và cấu hình PARA runtime}
 
-Chương này trình bày quá trình triển khai bộ điều khiển QP-MPC trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA R25-11) \cite{autosar_ap_exp_arch} theo mô hình phân tán 2 ECU trong môi trường Software-in-the-Loop (SIL), phương pháp đo lường tiêu chuẩn cùng kết quả kiểm thử trên 12 kịch bản trong CARLA Simulator 0.9.15 \cite{dosovitskiy2017carla}.
+Chương này trình bày quá trình triển khai bộ điều khiển QP-MPC trên nền tảng Adaptive AUTOSAR (PopcornSAR PARA, tuân thủ AUTOSAR R25-11) \cite{autosar_ap_exp_arch} theo mô hình phân tán 2 ECU trong môi trường Software-in-the-Loop (SIL), phương pháp đo lường tiêu chuẩn cùng kết quả kiểm thử trên 12 kịch bản trong CARLA Simulator 0.9.15 \cite{dosovitskiy2017carla}.
 
 \subsection{Môi trường phần mềm, công cụ và cấu hình xây dựng}
 
@@ -17,10 +17,11 @@ Hệ thống kiểm thử vòng kín SIL mô phỏng 2 ECU được thiết lậ
 \textbf{Thành phần} & \textbf{Phần mềm / Công cụ} \\
 \hline
 Bộ mô phỏng vật lý & CARLA Simulator 0.9.15 (Python 3.10.22) \\ \hline
-Nền tảng Adaptive AUTOSAR & PopcornSAR \texttt{PARA\_vECU\_26.10.30\_x64} (AUTOSAR R25-11) \\ \hline
+Công cụ mô hình hóa & PopcornSAR PAIO v1.0.1 Enterprise (tuân thủ AUTOSAR R25-11) \\ \hline
+Nền tảng Adaptive AUTOSAR & PopcornSAR PARA (tuân thủ AUTOSAR R25-11) \\ \hline
 Trình biên dịch và công cụ build & GCC 13.3.0, CMake 3.28.3, chuẩn C++20 (\texttt{-O3 -DNDEBUG}) \\ \hline
 Bộ giải tối ưu QP & OSQP v1.0.0 C99 liên kết tĩnh (\texttt{av\_osqp\_static}) \\ \hline
-Môi trường container & Docker, mạng tĩnh \texttt{para\_net} (\texttt{192.168.65.0/24}) \\ \hline
+Môi trường container & Docker image \texttt{PARA\_vECU\_26.10.30\_x64}, container \texttt{para\_mpc\_ce}, mạng \texttt{para\_net} (\texttt{192.168.65.0/24}) \\ \hline
 \end{tabular}
 \end{adjustbox}
 \end{table}
@@ -42,7 +43,7 @@ Trên máy host Ubuntu (\texttt{192.168.65.1}), CARLA Simulator mở cổng RPC 
     \node[box, minimum height=1.5cm] (carla) at (0, 3.4) {\textbf{CARLA Simulator 0.9.15}\\Vật lý xe \& OpenDRIVE (\texttt{:2000})};
     \node[box] (bridge) at (0, 0) {\textbf{\texttt{carla\_someip\_bridge.py}}\\Cockpit HUD + watchdog 200 ms\\IP: \texttt{192.168.65.1:33000}};
     \node[box, minimum height=1.5cm] (para) at (11.8, 3.4) {\textbf{\texttt{MpcControllerAppType}}\\QP-MPC C++20 + OSQP v1.0.0\\Logging tmpfs (\texttt{/tmp/})};
-    \node[box] (emcm) at (11.8, 0) {\textbf{PopcornSAR PARA R25-11}\\\texttt{EM} + \texttt{CM} (\texttt{ara::exec}, \texttt{ara::com})\\IP: \texttt{192.168.65.7}};
+    \node[box] (emcm) at (11.8, 0) {\textbf{PopcornSAR PARA (AUTOSAR R25-11)}\\\texttt{EM} + \texttt{CM} (\texttt{ara::exec}, \texttt{ara::com})\\IP: \texttt{192.168.65.7}};
 
     \draw[<->, thick] (carla) -- node[right=2pt, font=\footnotesize] {Python API (50 ms)} (bridge);
     \draw[<->, thick] (para) -- node[right=2pt, font=\footnotesize] {Quản lý vòng đời \& IPC} (emcm);

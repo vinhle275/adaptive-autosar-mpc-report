@@ -28,9 +28,9 @@ Bảng~\ref{tab:ch3_spem_terms} hệ thống hóa 6 thuật ngữ kỹ thuật c
         \hline
         \texttt{Bottom-up approach} & Luồng tích hợp từ thành phần ứng dụng đã phát triển sẵn lên hệ thống chung: \texttt{SWC binary} $\rightarrow$ \texttt{Software Cluster} $\rightarrow$ \texttt{System}.                                                                        \\
         \hline
-        \texttt{Function Group}     & Thực thể mô hình hóa máy trạng thái điều phối vòng đời tập hợp \texttt{Processes} có liên kết vận hành; ở bước cấu hình, mỗi tiến trình chỉ định trạng thái tham gia tương ứng.                                                                        \\
+        \texttt{Function Group}     & Nhóm chức năng (\emph{Function Group}) điều phối vòng đời tập hợp \texttt{Processes} có liên kết vận hành; ở bước cấu hình, mỗi tiến trình chỉ định trạng thái tham gia tương ứng. \\
         \hline
-        \texttt{Instance Specifier} & Biểu diễn chuỗi ký tự rút gọn trích xuất từ tham chiếu \texttt{InstanceRef} (\texttt{atpuriDef}) trong mô hình ARXML, giúp mã nguồn C++ tách biệt khỏi cây đường dẫn thiết kế và cấu hình triển khai mạng.          \\
+        \texttt{Instance Specifier} & Biểu diễn chuỗi ký tự rút gọn trích xuất từ tham chiếu \texttt{InstanceRef} (\texttt{atpUriDef}) trong mô hình ARXML, giúp mã nguồn C++ tách biệt khỏi cây đường dẫn thiết kế và cấu hình triển khai mạng. \\
         \hline
         \texttt{Software Cluster}   & Đơn vị đóng gói và triển khai cơ sở trên Adaptive Platform, gom nhóm các \texttt{Executables}, cấu hình Manifest và tài nguyên liên quan trước khi ánh xạ xuống \texttt{Machine}.                                                       \\
         \hline
@@ -39,7 +39,7 @@ Bảng~\ref{tab:ch3_spem_terms} hệ thống hóa 6 thuật ngữ kỹ thuật c
 
 Bên cạnh đó, đặc tả R25-11 ghi nhận tại mục phạm vi mở rằng chi tiết chuẩn hóa định dạng gói triển khai của giai đoạn tích hợp cụm phần mềm và đóng gói cập nhật vẫn được mở cho các nhà cung cấp công cụ tự hoàn thiện \cite{autosar_ap_methodology}. Điều này giải thích cơ sở kỹ thuật cho việc các bộ công cụ thương mại tuân thủ nghiêm ngặt lược đồ \texttt{.arxml} ở giai đoạn thiết kế mô hình nhưng sử dụng định dạng cấu hình \texttt{JSON Manifest} và cấu trúc thư mục thực thi riêng ở giai đoạn triển khai thời điểm chạy.
 
-\subsection{Nguyên lý tách biệt Design -- Deployment và tính biến thiên lúc chạy}
+\subsection{Nguyên lý tách biệt Design -- Deployment và tính biến thiên sau biên dịch}
 
 Khác với Classic AUTOSAR, ranh giới giữa thiết kế logic độc lập phần cứng (\emph{Hardware-Independent Design}) và cấu hình triển khai máy đích (\emph{Target Integration \& Deployment}) trên Adaptive Platform có sự giao thoa chặt chẽ theo 5 mô hình luồng công việc, minh họa tại Hình~\ref{fig:ch3_design_vs_deployment} \cite{autosar_ap_methodology}:
 
@@ -52,7 +52,7 @@ Khác với Classic AUTOSAR, ranh giới giữa thiết kế logic độc lập 
             arr/.style={-{Stealth[length=2.2mm]}, thick, color=teal!75!black}
             ]
             \node[item] (d1) at (0,0) {Thiết kế cấu trúc nội bộ SWC, thuật toán điều khiển độc lập phần cứng.};
-            \node[item, below=0.38cm of d1] (d2) {Ví dụ \texttt{ServiceInterface}: định nghĩa hợp đồng logic và quy định cấu trúc gói tin mạng.};
+            \node[item, below=0.38cm of d1] (d2) {Ví dụ \texttt{ServiceInterface}: đặc tả giao diện logic và quy định cấu trúc gói tin mạng.};
             \node[item, below=0.38cm of d2] (d3) {Địa chỉ IP, cổng giao vận UDP/TCP, ánh xạ phần cứng trên \texttt{Machine}.};
             \node[item, below=0.38cm of d3] (d4) {\textbf{(4a)} Sao chép dữ liệu thiết kế (ví dụ \texttt{Application ID} cho hệ thống ghi nhật ký DLT).\\\textbf{(4b)} Trích xuất cấu trúc thành \texttt{Instance Specifier} cho cổng giao tiếp C++.};
             \node[item, below=0.38cm of d4] (d5) {\texttt{Process} trong Execution Manifest (Deployment) đối ứng trực tiếp với \texttt{Process Design} trong \texttt{AA Internal Behavior} (Design).};
@@ -83,7 +83,7 @@ Toàn bộ quy trình phương pháp luận được tổ chức thành 11 gói 
     \label{fig:ch3_spem_packages}
 \end{figure}
 
-Từ cấu trúc phân tách này, chuẩn R25-11 bảo đảm thuộc tính biến thiên thời điểm chạy (\emph{post-build and runtime variance}) \cite{autosar_ap_methodology}: trong khi các phần tử thuộc pha thiết kế (kiểu dữ liệu, cấu trúc giao diện dịch vụ, định danh cổng) bị khóa cứng muộn nhất ở bước sinh mã hoặc tiền biên dịch, toàn bộ các tham số thuộc tệp Manifest (địa chỉ IP, cổng UDP, chu kỳ khám phá dịch vụ SD, trạng thái khởi chạy tiến trình) đều có thể điều chỉnh linh hoạt sau biên dịch mà không cần biên dịch lại mã nhị phân C++.
+Từ cấu trúc phân tách này, chuẩn R25-11 bảo đảm tính biến thiên sau biên dịch và lúc khởi chạy (\emph{post-build / startup-time variability}) \cite{autosar_ap_methodology}: trong khi các phần tử thuộc pha thiết kế (kiểu dữ liệu, cấu trúc giao diện dịch vụ, định danh cổng) bị khóa cứng muộn nhất ở bước sinh mã hoặc tiền biên dịch, toàn bộ các tham số thuộc tệp Manifest (địa chỉ IP, cổng UDP, chu kỳ khám phá dịch vụ SD, trạng thái khởi chạy tiến trình) đều có thể điều chỉnh sau biên dịch và nạp lúc khởi chạy (không thay đổi nóng giữa chu kỳ thực thi) mà không cần biên dịch lại mã nhị phân C++.
 
 \subsection{Phân rã kiến trúc toàn xe và hợp tác phát triển phần mềm}
 
@@ -91,7 +91,7 @@ Từ cấu trúc phân tách này, chuẩn R25-11 bảo đảm thuộc tính bi�
 Ở giai đoạn kiến trúc tổng thể, quá trình cụ thể hóa hệ thống diễn ra theo mô hình phễu 3 tầng trừu tượng (Hình~\ref{fig:ch3_three_tier_funnel}) \cite{autosar_ap_methodology}:
 \begin{enumerate}
     \item \textbf{Tầng 1 -- \emph{Function Architecture}:} Mô tả mạng lưới các chức năng cấp phương tiện và các khối chức năng con hoàn toàn độc lập với công nghệ AUTOSAR và phần cứng.
-    \item \textbf{Tầng 2 -- \emph{Abstract Platform Specification}:} Ánh xạ các khối chức năng thành các thành phần trừu tượng (\texttt{abstract SWC}) giao tiếp qua các cổng trừu tượng phân loại theo ngữ nghĩa dữ liệu gồm \emph{Commands} (tương ứng lời gọi Method), \emph{Indications} (tương ứng sự kiện Event) và \emph{Attributes} (tương ứng thuộc tính Field). Tầng này có thể được rút gọn linh hoạt khi hợp đồng dữ liệu đầu vào/ra của hệ thống đã xác định rõ.
+    \item \textbf{Tầng 2 -- \emph{Abstract Platform Specification}:} Ánh xạ các khối chức năng thành các thành phần trừu tượng (\texttt{abstract SWC}) giao tiếp qua các cổng trừu tượng phân loại theo ngữ nghĩa dữ liệu gồm \emph{Commands} (tương ứng lời gọi Method), \emph{Indications} (tương ứng sự kiện Event) và \emph{Attributes} (tương ứng thuộc tính Field). Tầng này có thể được rút gọn linh hoạt khi giao diện dữ liệu đầu vào/ra của hệ thống đã xác định rõ.
     \item \textbf{Tầng 3 -- \emph{Vehicle Software Architecture}:} Phân bổ từng thành phần phần mềm về đúng miền thực thi trên kiến trúc cụ thể (Hình~\ref{fig:ch3_three_tier_funnel}), bao gồm \texttt{adaptive SWC} (giao tiếp hướng dịch vụ SOME/IP/DDS), thực thể ngoại vi \texttt{non-AUTOSAR SWC} (giao tiếp qua biên truyền thông ngoài), cùng các \texttt{classic SWC} hướng tín hiệu truyền thống trên các kiến trúc xe hỗn hợp. Để nhiều nhóm kỹ sư phát triển song song, kiến trúc toàn xe hỗ trợ trích xuất góc nhìn độc lập theo miền nền tảng như AP View.
 \end{enumerate}
 
@@ -106,7 +106,7 @@ Từ cấu trúc phân tách này, chuẩn R25-11 bảo đảm thuộc tính bi�
 Ở giai đoạn hiện thực phần mềm, quá trình lập trình bắt đầu từ bộ tệp tiêu đề sinh tự động (\emph{Adaptive Software Generated Items}) chứa lớp Service Proxy và Service Skeleton. Tùy thuộc vào việc nhóm phát triển thuật toán có được cung cấp trước cấu hình biên dịch hay không, đặc tả R25-11 quy định hai mô hình hợp tác bàn giao mã (minh họa tại Hình~\ref{fig:ch3_impl_branches}) \cite{autosar_ap_methodology}:
 \begin{itemize}
     \item \textbf{Nhánh 1 -- Có sẵn cấu hình biên dịch:} Lập trình viên ứng dụng biên dịch trực tiếp mã nguồn cùng bộ thư viện SDK của nền tảng và bàn giao mã đối tượng đã biên dịch (\texttt{.o/.a}) cho nhóm tích hợp.
-    \item \textbf{Nhánh 2 -- Độc lập cấu hình biên dịch:} Lập trình viên phát triển lõi thuật toán hoàn toàn độc lập với bộ công cụ SDK và bàn giao mã nguồn thuần. Kiến trúc sư tích hợp sẽ xây dựng lớp chuyển đổi giao tiếp, hàm khởi chạy chính \texttt{main()} và cấu hình hệ thống biên dịch để liên kết toàn bộ thành tệp nhị phân thực thi hoàn chỉnh.
+    \item \textbf{Nhánh 2 -- Độc lập cấu hình biên dịch / SDK:} Lập trình viên phát triển lõi thuật toán hoàn toàn độc lập với bộ công cụ SDK và bàn giao mã nguồn thuần. Kiến trúc sư tích hợp sẽ xây dựng lớp chuyển đổi giao tiếp, hàm khởi chạy chính \texttt{main()} và cấu hình hệ thống biên dịch để liên kết toàn bộ thành tệp nhị phân thực thi hoàn chỉnh.
 \end{itemize}
 
 \begin{figure}[H]
@@ -185,14 +185,14 @@ Xuyên suốt các công đoạn thiết kế hạ tầng mạng, giao diện d�
 \subsubsection{Cơ chế ánh xạ 2 bước qua SW Black-Box và tích hợp \texttt{SoftwareCluster}}
 Trên Adaptive Platform, việc đóng gói các thành phần ứng dụng vào đơn vị triển khai cơ sở gọi là \texttt{Software\allowbreak Cluster} là bắt buộc trước khi ánh xạ lên máy đích \texttt{Machine} \cite{autosar_ap_methodology}. Để gắn kết các thực thể dịch vụ mạng (\texttt{Provided/\allowbreak Required\allowbreak Service\allowbreak Instance}) tới đúng cổng giao tiếp bên trong tiến trình hệ điều hành, mô hình cụm phần mềm sử dụng khung vỏ trừu tượng SW Black-Box (\emph{Black box of contained SW}) thông qua quy trình ánh xạ hai bước (Hình~\ref{fig:ch3_blackbox_mapping}):
 \begin{enumerate}
-    \item \textbf{Bước 1:} Liên kết các thực thể dịch vụ mạng đã cấu hình thông số giao vận vào các cổng ủy quyền (\emph{delegation ports}) trên đường biên của SW Black-Box.
-    \item \textbf{Bước 2:} Ánh xạ các cổng ủy quyền này vào cổng thực tế (\texttt{Port Proto\allowbreak type}) bên trong từng \texttt{Executable}, đồng thời gắn kết trực tiếp với bản đại diện tiến trình \texttt{Process Design} tương ứng.
+    \item \textbf{Bước 1:} Liên kết các thực thể dịch vụ mạng đã cấu hình thông số giao vận vào các \emph{delegation ports} trên đường biên của SW Black-Box.
+    \item \textbf{Bước 2:} Ánh xạ các \emph{delegation ports} này vào cổng thực tế (\texttt{Port Proto\allowbreak type}) bên trong từng \texttt{Executable}, đồng thời gắn kết trực tiếp với bản đại diện tiến trình \texttt{Process Design} tương ứng.
 \end{enumerate}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.92\textwidth]{pictures/AUTOSAR_Spec/Figure_2_25_BlackBoxMapping.png}
-    \caption{Cơ chế ánh xạ dịch vụ 2 bước thông qua các cổng ủy quyền của SW Black-Box \cite{autosar_ap_methodology}.}
+    \caption{Cơ chế ánh xạ dịch vụ 2 bước thông qua các \emph{delegation ports} của SW Black-Box \cite{autosar_ap_methodology}.}
     \label{fig:ch3_blackbox_mapping}
 \end{figure}
 
