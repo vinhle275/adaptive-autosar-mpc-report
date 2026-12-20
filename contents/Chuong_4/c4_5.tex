@@ -15,10 +15,10 @@ trong đó $\mathcal{C}_A$ và $\mathcal{C}_B$ là tập bốn đỉnh góc củ
 Bộ giám sát chuyển đổi giữa hai chế độ theo cơ chế giữ trễ an toàn:
 \begin{itemize}
     \item Ở chế độ bình thường, bộ điều khiển MPC trực tiếp lái xe. Ngay khi phát hiện vật cản di động xâm phạm vùng nguy hiểm, hệ thống lập tức chuyển sang chế độ phanh khẩn cấp.
-    \item Ở chế độ phanh khẩn cấp, hệ thống ngắt toàn bộ ga, đạp phanh cực đại, đặt lại quỹ đạo danh nghĩa của MPC (\texttt{reset\_nominal(true)} -- vẫn bảo toàn chuỗi né vật cản tĩnh đã xác lập) và đưa góc lái về $0$. Việc trả lái thẳng nhằm dồn toàn bộ độ bám của lốp cho lực phanh dọc trục bánh xe và tránh đánh lái mù sang làn bên cạnh khi chưa có quỹ đạo né hợp lệ. Hệ thống chỉ quay lại chế độ bình thường sau khi vùng nguy hiểm hoàn toàn thông thoáng liên tục trong một khoảng thời gian giữ an toàn, giúp xe không bị đóng nhả phanh giật cục quanh mép vùng giám sát.
+    \item Ở chế độ phanh khẩn cấp, hệ thống ngắt toàn bộ ga, đạp phanh cực đại, đặt lại quỹ đạo danh nghĩa của MPC (\texttt{reset\_nominal(true)} -- vẫn bảo toàn chuỗi né vật cản tĩnh đã xác lập) và đưa góc lái về $0$. Việc trả lái thẳng nhằm dồn toàn bộ độ bám của lốp cho lực phanh dọc trục bánh xe và tránh đánh lái thiếu kiểm soát sang làn bên cạnh khi chưa có quỹ đạo né hợp lệ. Hệ thống chỉ quay lại chế độ bình thường sau khi vùng nguy hiểm hoàn toàn thông thoáng liên tục trong một khoảng thời gian giữ an toàn, giúp xe không bị đóng nhả phanh giật cục quanh mép vùng giám sát.
 \end{itemize}
 
-\subsection{Tầng hai: Khiên bảo vệ vạch vàng nét liền}
+\subsection{Tầng hai: Lớp bảo vệ vạch vàng nét liền}
 Khi xe vận hành ở chế độ bình thường dọc theo vạch vàng nét liền phân chia chiều xe chạy, một lớp bảo vệ độc lập sẽ theo dõi khoảng cách ngang $d_{\text{yellow}}$ từ thân xe tới vạch vàng và vận tốc lệch ngang hướng về phía vạch.
 
 Khi khoảng cách lọt vào vùng cảnh báo $[d_{\text{crit}}, d_{\text{warn}}]$ kèm xu hướng tiến về phía vạch vàng, hệ thống tính một ngưỡng chặn dưới góc lái tăng tuyến tính theo độ sâu áp sát để đẩy nhẹ xe về làn phải:
@@ -41,16 +41,16 @@ Cơ chế phối hợp của ba tầng an toàn được tóm tắt trong Bảng
     \label{tab:safety_layers}
     \small
     \renewcommand{\arraystretch}{1.25}
-    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-        \toprule
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
         \textbf{Tầng bảo vệ} & \textbf{Điều kiện kích hoạt} & \textbf{Hành động can thiệp} & \textbf{Mục tiêu kỹ thuật} \\
-        \midrule
-        Tầng 1 (Vùng SAT) & Vật cản di động ($v \ge 0.2\text{ m/s}$) giao cắt hộp nguy hiểm $2.4 \times 6.0\text{ m}$ & Ngắt ga, phanh tối đa ($-4.1\text{ m/s}^2$), \texttt{reset\_nominal(true)} và đưa lái về $0$ & Tối đa hóa lực phanh dọc và tránh đánh lái mù sang làn bên \\
-        \addlinespace[4pt]
+        \hline
+        Tầng 1 (Vùng SAT) & Vật cản di động ($v \ge 0.2\text{ m/s}$) giao cắt hộp nguy hiểm $2.4 \times 6.0\text{ m}$ & Ngắt ga, phanh tối đa ($-4.1\text{ m/s}^2$), \texttt{reset\_nominal(true)} và đưa lái về $0$ & Tối đa hóa lực phanh dọc và tránh đánh lái thiếu kiểm soát sang làn bên \\
+        \hline
         Tầng 2 (Vạch vàng) & Xe áp sát vạch vàng liền và có vận tốc lệch trái & Chặn dưới góc lái đẩy phải hoặc phanh gấp nếu quá sát ngưỡng tới hạn & Ngăn xe lấn qua vạch liền sang làn ngược chiều \\
-        \addlinespace[4pt]
+        \hline
         Tầng 3 (Watchdog) & Mất gói trạng thái tại ECU (Pose Watchdog) hoặc mất gói lệnh tại cầu nối (Control Watchdog) quá 200 ms & Ngắt ga, phanh tối đa và giữ nguyên góc lái hợp lệ cuối cùng; tự phục hồi khi nhận lại gói tin & Đưa xe dừng an toàn khi phần mềm hoặc mạng lỗi mà không văng đuôi \\
-        \bottomrule
+        \hline
     \end{tabularx}
 \end{table}
 
@@ -64,7 +64,7 @@ Cơ chế phối hợp của ba tầng an toàn được tóm tắt trong Bảng
         lbl/.style={font=\footnotesize, align=center, fill=white, inner sep=1.5pt, rounded corners=2pt}
     ]
         \node[state, fill=green!10] (m1) {Chế độ Bình thường\\Bám quỹ đạo và né vật cản\\Điều khiển MPC và Khiên vạch vàng};
-        \node[state, fill=yellow!18, right=4.4cm of m1] (rb) {Chế độ Dừng Phong tỏa đường\\Giảm tốc êm trước rào chắn\\Giữ phanh tĩnh chống trôi};
+        \node[state, fill=yellow!18, right=4.4cm of m1] (rb) {Chế độ Roadblock Stop\\Giảm tốc êm trước rào chắn\\Giữ phanh tĩnh chống trôi};
         \node[state, fill=red!12, below=3.6cm of m1] (m2) {Chế độ Phanh Khẩn cấp SAT\\Vật cản động vào vùng nguy hiểm\\Ngắt ga, phanh tối đa, lái về $0$};
         \node[state, fill=purple!12, below=3.6cm of rb] (wd) {Trạng thái An toàn Watchdog\\Mất tín hiệu từ tiến trình lõi\\Ngắt ga, phanh tối đa, giữ góc lái cuối};
 

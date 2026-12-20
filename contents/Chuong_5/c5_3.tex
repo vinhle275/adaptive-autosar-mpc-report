@@ -55,7 +55,9 @@ Thời gian phản hồi của hệ thống phân tán 2 ECU được đánh gi�
 
 Trên toàn bộ 10 kịch bản, thời gian trễ cập nhật lệnh điều khiển nhận từ dịch vụ \texttt{4097} đạt giá trị trung bình từ \MetricCmdAgeMeanMin{} đến \MetricCmdAgeMeanMax{} ms, phân vị p99 nằm trong khoảng \MetricCmdAgePnnMin{}--\MetricCmdAgePnnMax{} ms và đỉnh cực đại qua tất cả các mẫu đo là \MetricCmdAgeAbsMax{} ms (Hình~\ref{fig:rt_timeseries}(d)). Mức độ lệch giữa các kịch bản trong dải $5$--$51\text{ ms}$ bắt nguồn từ độ lệch pha khởi tạo cố định giữa hai bộ định thời chu kỳ 50 ms (20 Hz) độc lập của cầu nối Python và tiến trình \texttt{MpcControllerAppType}, đồng thời giá trị đỉnh \MetricCmdAgeAbsMax{} ms chỉ tương đương 1 chu kỳ lấy mẫu và nhỏ hơn ngưỡng watchdog 200 ms khoảng 4 lần. Bên cạnh đó, thời gian khởi hành $t_{\text{move}}$ đạt 2.60 s trên toàn bộ 10 kịch bản đơn lẻ (và 2.55--2.60 s trong bài thử chuyển tuyến \texttt{ST-01}) nhờ cơ chế đẩy bản tin \texttt{TrajectoryEvent} ngay tại thời điểm nhận gói \texttt{Subscribe(4096)}.
 
-Đối với các phản ứng an toàn khẩn cấp, ở kịch bản \texttt{TC07}, ngay khi đối tượng cắt ngang \texttt{M1} vi phạm kiểm tra va chạm SAT, bộ điều khiển chuyển từ Mode 1 sang Mode 2 trong đúng 1 chu kỳ tính toán (50 ms) để áp lực phanh $-4.1\text{ m/s}^2$. Ở bài thử tiêm lỗi \texttt{FT-01} (Hình~\ref{fig:watchdog_resp}), khi mất gói dịch vụ \texttt{4097} từ mốc $t = \WdTriggerTime\text{ s}$ ở vận tốc \WdSpeedMs{} m/s (\WdSpeedKmh{} km/h) và góc lái $\WdSteerDeg^\circ$, cơ chế watchdog phát hiện quá hạn sau 200 ms, lập tức ngắt ga (\texttt{throttle = 0.0}), kéo phanh tối đa (\texttt{brake = 1.0}) và khóa góc lái $\WdSteerDeg^\circ$, giúp xe dừng hẳn tại $t = \WdStopTime\text{ s}$ sau đúng \WdStopDur{} s.
+% Đối với các phản ứng an toàn khẩn cấp, ở kịch bản \texttt{TC07}, ngay khi đối tượng cắt ngang \texttt{M1} vi phạm kiểm tra va chạm SAT, bộ điều khiển chuyển từ Mode 1 sang Mode 2 trong đúng 1 chu kỳ tính toán (50 ms) để áp lực phanh $-4.1\text{ m/s}^2$. Ở bài thử tiêm lỗi \texttt{FT-01} (Hình~\ref{fig:watchdog_resp}), khi mất gói dịch vụ \texttt{4097} từ mốc $t = \WdTriggerTime\text{ s}$ ở vận tốc \WdSpeedMs{} m/s (\WdSpeedKmh{} km/h) và góc lái $\WdSteerDeg^\circ$, cơ chế watchdog phát hiện quá hạn sau 200 ms, lập tức ngắt ga (\texttt{throttle = 0.0}), kéo phanh tối đa (\texttt{brake = 1.0}) và khóa góc lái $\WdSteerDeg^\circ$, giúp xe dừng hẳn tại $t = \WdStopTime\text{ s}$ sau đúng \WdStopDur{} s.
+Đối với các phản ứng an toàn khẩn cấp, ở kịch bản \texttt{TC07}, ngay khi đối tượng cắt ngang \texttt{M1} vi phạm kiểm tra va chạm SAT, bộ điều khiển chuyển từ Mode 1 sang Mode 2 trong đúng 1 chu kỳ tính toán (50 ms) để áp gia tốc phanh $-4.1\text{ m/s}^2$. Ở bài thử tiêm lỗi \texttt{FT-01} (Hình~\ref{fig:watchdog_resp}), sau khi mất gói dịch vụ \texttt{4097} vượt ngưỡng quá hạn 200 ms, cơ chế watchdog kích hoạt tại mốc $t = \WdTriggerTime\text{ s}$ khi xe đang di chuyển ở vận tốc \WdSpeedMs{} m/s (\WdSpeedKmh{} km/h) với góc lái $\WdSteerDeg^\circ$; cầu nối lập tức ngắt ga (\texttt{throttle = 0.0}), kéo phanh tối đa (\texttt{brake = 1.0}) và giữ nguyên góc lái $\WdSteerDeg^\circ$, đưa xe dừng hẳn tại $t = \WdStopTime\text{ s}$ sau đúng \WdStopDur{} s kể từ thời điểm kích hoạt phanh khẩn.
+
 
 \begin{figure}[H]
 \centering
@@ -110,20 +112,20 @@ Về tài nguyên hệ thống nhúng, Bảng~\ref{tab:resource_usage} thống k
 \centering
 \caption{Dung lượng tệp nhị phân (\texttt{-O3} Release) và bộ nhớ RAM thực đo trong \texttt{para\_mpc\_ce}}
 \label{tab:resource_usage}
-\begin{tabular}{llr}
-\toprule
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|r|}
+\hline
 \textbf{Hạng mục} & \textbf{Thành phần / phân đoạn} & \textbf{Giá trị đo} \\
-\midrule
-Tệp thực thi & \texttt{MpcControllerAppType} (tổng dung lượng) & 542.8 KB \\
-Phân đoạn ELF & \texttt{text} / \texttt{data} / \texttt{bss} & 442.3 / 6.0 / 0.5 KB \\
-Thư viện tĩnh & \texttt{libav\_mpc\_core.a} & 229.0 KB \\
-Thư viện tĩnh & \texttt{libav\_perception\_core.a} & 146.5 KB \\
-Thư viện tĩnh & \texttt{libav\_osqp\_static.a} & 125.8 KB \\
-Thư viện tĩnh & \texttt{libav\_safety\_guard.a} & 21.5 KB \\
-RAM (RSS) & \texttt{MpcControllerAppType} & 18.2 MiB \\
-RAM (RSS) & \texttt{CM} / \texttt{EM} (PopcornSAR PARA) & 6.2 / 3.1 MiB \\
-Tổng container$^*$ & \texttt{para\_mpc\_ce} (cgroup memory, khi chờ kết nối) & 24.73 MiB \\
-\bottomrule
-\multicolumn{3}{p{11.5cm}}{\scriptsize\textit{$^*$Lưu ý:} Tổng RSS cộng gộp 3 tiến trình ($27.5\text{ MiB}$) lớn hơn tổng bộ nhớ cgroup của container ($24.73\text{ MiB}$) do RSS tính trùng các trang thư viện dùng chung (\textit{shared pages}) giữa \texttt{EM}, \texttt{CM} và ứng dụng.}
+\hline
+Tệp thực thi & \texttt{MpcControllerAppType} (tổng dung lượng) & 542.8 KB \\ \hline
+Phân đoạn ELF & \texttt{text} / \texttt{data} / \texttt{bss} & 442.3 / 6.0 / 0.5 KB \\ \hline
+Thư viện tĩnh & \texttt{libav\_mpc\_core.a} & 229.0 KB \\ \hline
+Thư viện tĩnh & \texttt{libav\_perception\_core.a} & 146.5 KB \\ \hline
+Thư viện tĩnh & \texttt{libav\_osqp\_static.a} & 125.8 KB \\ \hline
+Thư viện tĩnh & \texttt{libav\_safety\_guard.a} & 21.5 KB \\ \hline
+RAM (RSS) & \texttt{MpcControllerAppType} & 18.2 MiB \\ \hline
+RAM (RSS) & \texttt{CM} / \texttt{EM} (PopcornSAR PARA) & 6.2 / 3.1 MiB \\ \hline
+Tổng container$^*$ & \texttt{para\_mpc\_ce} (cgroup memory, khi chờ kết nối) & 24.73 MiB \\ \hline
 \end{tabular}
+\par\vspace{3pt}\begin{minipage}{\textwidth}\footnotesize\textit{$^*$Lưu ý:} Tổng RSS cộng gộp 3 tiến trình ($27.5\text{ MiB}$) lớn hơn tổng bộ nhớ cgroup của container ($24.73\text{ MiB}$) do RSS tính trùng các trang thư viện dùng chung (\textit{shared pages}) giữa \texttt{EM}, \texttt{CM} và ứng dụng.\end{minipage}
 \end{table}

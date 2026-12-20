@@ -1,7 +1,7 @@
 \section{Bài toán quy hoạch toàn phương và bộ giải OSQP}
 
 \subsection{Dạng chuẩn bài toán quy hoạch toàn phương mở rộng biến bù}
-Từ dạng cô đặc trạng thái~\eqref{eq:mpc_condensed_state}, hàm mục tiêu bám quỹ đạo, nỗ lực điều khiển và các ràng buộc tuyến tính hóa đều có thể biểu diễn theo chuỗi điều khiển $U$. Tuy nhiên, trong các tình huống tiệm cận biên hoặc nhiễu đo lường, ràng buộc cứng về hành lang đường hoặc siêu phẳng né vật cản có thể khiến tập khả thi trở nên rỗng. Để đảm bảo tính khả thi đệ quy, các biến bù không âm $\varepsilon \ge 0$ được bổ sung vào véc-tơ biến quyết định mở rộng $\xi = [U^T,\, \varepsilon^T]^T \in \mathbb{R}^n$, đưa bài toán về dạng chuẩn:
+Từ dạng cô đặc trạng thái~\eqref{eq:mpc_condensed_state}, hàm mục tiêu bám quỹ đạo, nỗ lực điều khiển và các ràng buộc tuyến tính hóa đều có thể biểu diễn theo chuỗi điều khiển $U$. Tuy nhiên, trong các tình huống tiệm cận biên hoặc nhiễu đo lường, ràng buộc cứng về hành lang đường hoặc siêu phẳng né vật cản có thể khiến tập khả thi trở nên rỗng. Để đảm bảo tính khả thi của bài toán tối ưu, các biến bù không âm $\varepsilon \ge 0$ được bổ sung vào véc-tơ biến quyết định mở rộng $\xi = [U^T,\, \varepsilon^T]^T \in \mathbb{R}^n$, đưa bài toán về dạng chuẩn:
 \begin{equation}
     \begin{aligned}
         \min_{\xi \in \mathbb{R}^n} \quad & \frac{1}{2}\xi^T P \xi + q^T \xi \\
@@ -21,7 +21,7 @@ Theo lý thuyết tối ưu lồi, khi trọng số phạt tuyến tính $w_{l,i
 \subsection{Cơ sở lý thuyết bộ giải OSQP}
 Để giải bài toán quy hoạch toàn phương lồi~\eqref{eq:qp_standard_form} đáp ứng yêu cầu thời gian thực và độ ổn định số học cao, bộ giải OSQP~\cite{stellato2020osqp} được lựa chọn. Bộ giải này sử dụng phương pháp nhân tử hướng luân phiên ADMM nhằm tách biệt phần giải hệ tuyến tính không ràng buộc và phần chiếu ràng buộc bất đẳng thức.
 
-\paragraph{Biến đổi dạng chuẩn và thuật toán ADMM kết hợp nới lỏng quá mức}
+\paragraph{Biến đổi dạng chuẩn và thuật toán ADMM kết hợp hệ số nới lỏng over-relaxation}
 Bằng cách đưa thêm biến phụ $z_{\text{aux}} \in \mathbb{R}^m$, OSQP viết lại bài toán~\eqref{eq:qp_standard_form} thành dạng tách biến:
 \begin{equation}
     \min_{\xi \in \mathbb{R}^n,\; z_{\text{aux}} \in \mathbb{R}^m} \; \frac{1}{2}\xi^T P \xi + q^T \xi + \mathcal{I}_{[l,u]}(z_{\text{aux}}) \qquad \text{với điều kiện} \qquad A\xi = z_{\text{aux}}
@@ -29,7 +29,7 @@ Bằng cách đưa thêm biến phụ $z_{\text{aux}} \in \mathbb{R}^m$, OSQP vi
 \end{equation}
 trong đó $\mathcal{I}_{[l,u]}(z_{\text{aux}})$ là hàm chỉ thị lồi trên tập hộp $[l, u]$, nhận giá trị $0$ nếu $l \le z_{\text{aux}} \le u$ và $+\infty$ nếu ngược lại.
 
-Thiết lập hàm Lagrangian tăng cường với tham số chính quy hóa $\sigma > 0$, ma trận tham số phạt đường chéo $\text{diag}(\rho) \succ 0$, biến đối ngẫu $y \in \mathbb{R}^m$ và hệ số nới lỏng quá mức $\alpha \in (0, 2)$. Tại bước lặp thứ $j$, bộ giải thực hiện tuần tự ba bước:
+Thiết lập hàm Lagrangian tăng cường với tham số chính quy hóa $\sigma > 0$, ma trận tham số phạt đường chéo $\text{diag}(\rho) \succ 0$, biến đối ngẫu $y \in \mathbb{R}^m$ và hệ số nới lỏng over-relaxation $\alpha \in (0, 2)$. Tại bước lặp thứ $j$, bộ giải thực hiện tuần tự ba bước:
 \begin{enumerate}
     \item Giải hệ tuyến tính KKT: Tìm cặp nghiệm trung gian $(\tilde{\xi}^{j+1}, \nu^{j+1})$ từ hệ phương trình tuyến tính đối xứng:
     \begin{equation}
@@ -40,7 +40,7 @@ Thiết lập hàm Lagrangian tăng cường với tham số chính quy hóa $\s
     \end{equation}
     và tính biến trung gian $\tilde{z}_{\text{aux}}^{j+1} = z_{\text{aux}}^j + \text{diag}(\rho)^{-1}(y^j - \nu^{j+1})$.
 
-    \item Bước nới lỏng quá mức và phép chiếu lên hộp ràng buộc:
+    \item Bước kết hợp hệ số nới lỏng over-relaxation và phép chiếu lên hộp ràng buộc:
     \begin{equation}
         \xi^{j+1} = \alpha\,\tilde{\xi}^{j+1} + (1 - \alpha)\,\xi^j
         \label{eq:osqp_x_update}
@@ -73,17 +73,17 @@ OSQP sử dụng bộ giải tuyến tính thưa trực tiếp QDLDL thao tác t
     \end{equation}
 \end{itemize}
 
-\paragraph{Tiêu chuẩn hội tụ, khởi động ấm và đánh bóng nghiệm}
+\paragraph{Tiêu chuẩn hội tụ, Warm-start và tinh chỉnh nghiệm}
 Vòng lặp ADMM dừng khi phần dư nguyên thủy và đối ngẫu đồng thời thỏa mãn ngưỡng dung sai tuyệt đối $\varepsilon_{\text{abs}}$ và tương đối $\varepsilon_{\text{rel}}$:
 \begin{equation}
     \|r_{\text{prim}}\|_\infty \le \varepsilon_{\text{abs}} + \varepsilon_{\text{rel}} \max\!\big(\|A\xi\|_\infty,\, \|z_{\text{aux}}\|_\infty\big), \qquad
     \|r_{\text{dual}}\|_\infty \le \varepsilon_{\text{abs}} + \varepsilon_{\text{rel}} \max\!\big(\|P\xi\|_\infty,\, \|A^T y\|_\infty,\, \|q\|_\infty\big)
     \label{eq:osqp_stopping}
 \end{equation}
-Trong trường hợp bài toán vô nghiệm nguyên thủy hoặc đối ngẫu, OSQP cung cấp chứng chỉ phát hiện vô nghiệm dựa trên bổ đề Farkas áp dụng cho sai phân các bước lặp.
+Trong trường hợp bài toán vô nghiệm nguyên thủy hoặc đối ngẫu, OSQP cung cấp điều kiện chứng nhận vô nghiệm dựa trên bổ đề Farkas áp dụng cho sai phân các bước lặp.
 
 Để tối ưu hóa hiệu năng trong chuỗi bài toán MPC và nâng cao độ chính xác nghiệm, OSQP hỗ trợ hai cơ chế quan trọng:
 \begin{itemize}
-    \item Khởi động ấm: Tận dụng tính chất biến thiên liên tục giữa hai chu kỳ kế tiếp, nghiệm nguyên thủy và đối ngẫu $(\xi^*, y^*)$ của chu kỳ trước được nạp lại làm điểm khởi đầu $(\xi^0, y^0)$, giúp giảm mạnh số vòng lặp cần thiết.
-    \item Đánh bóng nghiệm: Do ADMM là phương pháp bậc nhất hội tụ nhanh tới lân cận nghiệm nhưng chậm khi cần độ chính xác rất cao, sau khi hội tụ đến $(\varepsilon_{\text{abs}}, \varepsilon_{\text{rel}})$, bước đánh bóng nghiệm nhận diện tập ràng buộc tích cực $\mathcal{A}$ tại $z_{\text{aux}}$ và giải trực tiếp một hệ tuyến tính KKT rút gọn trên tập $\mathcal{A}$ bằng phân tích nhân tử $LDL^T$, cho ra nghiệm có độ chính xác cao và thỏa mãn chặt chẽ các ràng buộc biên tích cực.
+    \item Warm-start: Tận dụng tính chất biến thiên liên tục giữa hai chu kỳ kế tiếp, nghiệm nguyên thủy và đối ngẫu $(\xi^*, y^*)$ của chu kỳ trước được nạp lại làm điểm khởi đầu $(\xi^0, y^0)$, giúp giảm mạnh số vòng lặp cần thiết.
+    \item Tinh chỉnh nghiệm: Do ADMM là phương pháp bậc nhất hội tụ nhanh tới lân cận nghiệm nhưng chậm khi cần độ chính xác rất cao, sau khi hội tụ đến $(\varepsilon_{\text{abs}}, \varepsilon_{\text{rel}})$, bước tinh chỉnh nghiệm nhận diện tập ràng buộc tích cực $\mathcal{A}$ tại $z_{\text{aux}}$ và giải trực tiếp một hệ tuyến tính KKT rút gọn trên tập $\mathcal{A}$ bằng phân tích nhân tử $LDL^T$, cho ra nghiệm có độ chính xác cao và thỏa mãn chặt chẽ các ràng buộc biên tích cực.
 \end{itemize}

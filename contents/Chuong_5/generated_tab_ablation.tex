@@ -3,23 +3,23 @@
 \centering
 \caption{Đối chứng hiệu năng trước và sau tối ưu hóa bộ điều khiển QP-MPC (dấu âm thể hiện mức giảm)}
 \label{tab:ablation_before_after}
+\renewcommand{\arraystretch}{1.2}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{lccc}
-\toprule
+\begin{tabular}{|l|c|c|c|}
+\hline
 \textbf{Chỉ số đánh giá} & \textbf{Trước tối ưu} & \textbf{Sau tối ưu} & \textbf{Thay đổi / Hiệu quả} \\
-\midrule
-Đỉnh vận tốc $v_{\max}$ toàn bộ 10 TC [m/s] & 11.28 & 7.24 & $-35.8\%$ \\
-Vận tốc cực đại \texttt{TC02} (roadblock) [m/s] & 11.28 & 4.26 & $-62.3\%$ \\
-Vận tốc cực đại \texttt{TC08} (vượt xe động) [m/s] & 11.24 & 7.24 & $-35.6\%$ \\
-Vận tốc cực đại \texttt{TC07} (cắt ngang) [m/s] & 10.05 & 7.20 & $-28.4\%$ \\
-Thời gian khởi hành $t_{\text{move}}$ trên \texttt{TC10} [s] & 7.55 & 2.60 & $-65.6\%$ \\
-Dải phân tán $t_{\text{move}}$ qua 10 TC [s] & 2.30--7.55 & 2.60--2.60 & Ổn định hoàn toàn \\
-Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC02} [m/s$^3$] & 29.9 & 1.99 & $-93.4\%$ \\
-Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC04} [m/s$^3$] & 30.3 & 6.09 & $-79.9\%$ \\
-Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC06} [m/s$^3$] & 17.1 & 6.06 & $-64.6\%$ \\
-Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC08} [m/s$^3$] & 6.7 & 12.57 & $+87.6\%$ \\
-Chuyển kịch bản không restart (\texttt{ST-01}) & Lỗi giữ trạng thái cũ & 4/4 đạt ($|e_d| \le 0.0005\text{ m}$) & Khắc phục triệt để \\
-\bottomrule
+\hline
+Đỉnh vận tốc $v_{\max}$ toàn bộ 10 TC [m/s] & 11.28 & 7.24 & $-35.8\%$ \\ \hline
+Vận tốc cực đại \texttt{TC02} (roadblock) [m/s] & 11.28 & 4.26 & $-62.3\%$ \\ \hline
+Vận tốc cực đại \texttt{TC08} (vượt xe động) [m/s] & 11.24 & 7.24 & $-35.6\%$ \\ \hline
+Vận tốc cực đại \texttt{TC07} (cắt ngang) [m/s] & 10.05 & 7.20 & $-28.4\%$ \\ \hline
+Thời gian khởi hành $t_{\text{move}}$ trên \texttt{TC10} [s] & 7.55 & 2.60 & $-65.6\%$ \\ \hline
+Dải phân tán $t_{\text{move}}$ qua 10 TC [s] & 2.30--7.55 & 2.60--2.60 & Ổn định hoàn toàn \\ \hline
+Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC02} [m/s$^3$] & 29.9 & 1.99 & $-93.4\%$ \\ \hline
+Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC04} [m/s$^3$] & 30.3 & 6.09 & $-79.9\%$ \\ \hline
+Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC06} [m/s$^3$] & 17.1 & 6.06 & $-64.6\%$ \\ \hline
+Độ giật P95 $|j_{\text{phys}}|$ trên \texttt{TC08} [m/s$^3$] & 6.7 & 12.57 & $+87.6\%$ \\ \hline
+Chuyển kịch bản không restart (\texttt{ST-01}) & Lỗi giữ trạng thái cũ & 4/4 đạt ($|e_d| \le 0.0005\text{ m}$) & Khắc phục triệt để \\ \hline
 \end{tabular}
 \end{adjustbox}
 \end{table}

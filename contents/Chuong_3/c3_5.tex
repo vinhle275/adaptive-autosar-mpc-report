@@ -22,7 +22,7 @@ trong đó:
 \begin{itemize}
     \item $U = \{u_0, u_1, \dots, u_{N-1}\}$ là chuỗi tín hiệu điều khiển cần tìm trên toàn chân trời dự đoán, và $X_{1:N} = \{X_1, \dots, X_N\}$ là chuỗi trạng thái tương lai tương ứng sinh ra từ mô hình rời rạc $f_d(\cdot)$.
     \item $\ell(X_k, u_k)$ là \textit{hàm chi phí tức thời} tại bước dự đoán $k$, dùng để phạt sai lệch bám quỹ đạo và mức độ tiêu tốn hoặc biến thiên mạnh của tín hiệu điều khiển. Lưu ý rằng trong hiện thực thực tế cho bài toán bám quỹ đạo cục bộ với chân trời ngắn, thành phần chi phí biên $\Phi(X_N)$ được lược bỏ khi mục tiêu bám hình học và vận tốc tham chiếu đã được gán trực tiếp dọc theo toàn bộ các bước $k = 0 \dots N-1$.
-    \item $\Phi(X_N)$ là \textit{hàm chi phí biên} tại bước cuối $N$, giúp định hướng trạng thái cuối chân trời tiến về vùng ổn định dài hạn, tránh hiện tượng điều khiển thiển cận.
+    \item $\Phi(X_N)$ là \textit{hàm chi phí biên} tại bước cuối $N$, giúp định hướng trạng thái cuối chân trời tiến về vùng ổn định dài hạn, tránh hiện tượng điều khiển ngắn hạn.
     \item $\mathcal{X}_k$ và $\mathcal{U}_k$ lần lượt là tập hợp các giá trị khả thi của trạng thái (như hành lang an toàn, giới hạn vận tốc) và tín hiệu điều khiển (như giới hạn góc lái, gia tốc của cơ cấu chấp hành).
 \end{itemize}
 
@@ -45,7 +45,7 @@ trong đó $A_k \in \mathbb{R}^{n_x \times n_x}$ và $B_k \in \mathbb{R}^{n_x \t
 
 Theo phương pháp tuyến tính hóa lặp chuẩn, tại một chu kỳ lấy mẫu, bài toán con dạng tuyến tính toàn phương có thể được giải lặp lại nhiều lần bằng cách cập nhật $(\bar{X}, \bar{u}) \leftarrow (X^*, U^*)$ sau mỗi vòng lặp cho đến khi sai khác giữa hai lần lặp liên tiếp hội tụ. Tuy nhiên, trong điều khiển thời gian thực, chiến lược lặp thời gian thực RTI thường được áp dụng: chỉ thực hiện một bước tuyến tính hóa và giải đúng một bài toán quy hoạch toàn phương tại mỗi chu kỳ lấy mẫu $T_s$, sau đó dịch chuyển nghiệm tối ưu thu được sang bước kế tiếp để làm quỹ đạo danh định cho chu kỳ sau. Nhờ tính liên tục theo thời gian của hệ vật lý, quỹ đạo danh định nhanh chóng bám sát nghiệm tối ưu phi tuyến chỉ sau vài chu kỳ điều khiển với chi phí tính toán thấp và ổn định.
 
-\subsection{Cô đặc không gian trạng thái}
+\subsection{Rút gọn không gian trạng thái}
 Thay vì để bộ giải tối ưu phải xử lý đồng thời cả chuỗi trạng thái $X_{1:N}$ lẫn chuỗi điều khiển $U = [u_0^T, u_1^T, \dots, u_{N-1}^T]^T \in \mathbb{R}^{N n_u}$ thông qua $N$ phương trình ràng buộc động học, kỹ thuật \textit{cô đặc} (condensing) thế trực tiếp mô hình tuyến tính hóa~\eqref{eq:sl_mpc_taylor} từ bước đầu $X_0$ dọc theo toàn bộ chân trời dự đoán. Nhờ đó, mọi trạng thái tương lai $X_k$ đều biểu diễn được dưới dạng hàm affine chỉ phụ thuộc vào $U$:
 \begin{equation}
     X_k(U) = c_k + S_k U, \qquad k = 0, 1, \dots, N

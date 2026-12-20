@@ -25,12 +25,12 @@ Việc đưa trực tiếp danh sách vật cản và quỹ đạo gốc vào m�
         \node[dec, below=0.55cm of g1a] (d1) {Còn lối thoát an toàn?};
 
         \node[stage, below=0.65cm of d1] (g1b) {Giai đoạn 1b: Khóa hướng né, tạo đường dẫn chữ S\\và thiết lập hồ sơ tốc độ giảm êm khi vượt};
-        \node[stopb, right=1.8cm of d1] (rb) {Chế độ dừng phong tỏa:\\Đặt điểm dừng an toàn trước vật cản\\Tăng trọng số vận tốc và giải QP};
+        \node[stopb, right=1.8cm of d1] (rb) {Chế độ Roadblock Stop:\\Đặt điểm dừng an toàn trước vật cản\\Tăng trọng số vận tốc và giải QP};
 
         \node[stage, below=0.55cm of g1b] (g2) {Giai đoạn 2: Tuyến tính hóa mô hình, dựng bài toán QP\\kích thước cố định và giải bằng OSQP};
         \node[dec, below=0.55cm of g2] (d2) {OSQP hội tụ?};
 
-        \node[act, below=0.65cm of d2] (g3) {Giai đoạn 3: Kiểm tra vạch vàng dự báo, giới hạn độ giật\\Cập nhật bộ đệm dự phòng và dịch chuyển khởi động ấm};
+        \node[act, below=0.65cm of d2] (g3) {Giai đoạn 3: Kiểm tra vạch vàng dự báo, giới hạn độ giật\\Cập nhật bộ đệm dự phòng và dịch chuyển warm-start cho chu kỳ kế tiếp};
         \node[stopb, left=1.8cm of d2] (fb) {Dự phòng: Dùng chuỗi lệnh\\còn lại trong bộ đệm chu kỳ trước};
 
         \draw[arrow] (g1a) -- (d1);
@@ -45,7 +45,7 @@ Việc đưa trực tiếp danh sách vật cản và quỹ đạo gốc vào m�
         \draw[arrow] (rb.south) |- ([yshift=14pt]g3.north) -- (g3.north);
 
         % Hồi tiếp nét đứt Warm-start từ Giai đoạn 3 lên Giai đoạn 2
-        \draw[arrow, dashed, color=blue!70!black] (g3.east) -- ++(2.3,0) |- node[right, pos=0.25, font=\scriptsize, align=left] {Khởi động ấm\\chu kỳ kế tiếp} (g2.east);
+        \draw[arrow, dashed, color=blue!70!black] (g3.east) -- ++(2.3,0) |- node[right, pos=0.25, font=\scriptsize, align=left] {Warm-start\\chu kỳ kế tiếp} (g2.east);
     \end{tikzpicture}%
     }
     \caption{Kiến trúc xử lý ba giai đoạn trong một chu kỳ của khối điều khiển QP-MPC.}
@@ -57,9 +57,9 @@ Việc đưa trực tiếp danh sách vật cản và quỹ đạo gốc vào m�
 
 Đầu tiên là tái lấy mẫu quỹ đạo theo vận tốc thực tế. Nếu lấy các điểm tham chiếu dọc đường theo vận tốc thiết kế cố định trong khi xe thực tế đang chạy chậm, các điểm đích ở cuối chân trời dự đoán sẽ bị đặt quá xa so với quãng đường xe đi được, dẫn đến hiện tượng đánh lái sớm hoặc cắt cua. Do đó, quãng đường tích phân các điểm tham chiếu được tính lại theo vận tốc đo hiện tại của xe, và tự động hạ về vận tốc an toàn khi phát hiện vật cản lân cận hoặc khi xe đang lệch khỏi tim đường.
 
-Tiếp theo là lựa chọn khe trống và giữ nhất quán hướng né. Khi xuất hiện nhiều vật cản, nếu chỉ xét độc lập ở từng chu kỳ, xe dễ đổi hướng né trái rồi lại né phải gây mất ổn định. Để khắc phục, các vật cản gần nhau theo phương dọc được gom thành từng lát cắt ngang nhằm xác định các khe trống hợp lệ trong hành lang đường. Khi xe tiến vào vùng tiếp cận trước vật cản, hướng vượt trái hoặc phải sẽ được khóa cam kết trong bộ nhớ cho tới khi xe vượt qua hoàn toàn và trả lái về làn. Nhiều vật cản nối tiếp cùng phía né nằm đủ gần nhau được gộp chung thành một đường bao phẳng ngoài cùng, giúp xe chạy thẳng song song qua cả cụm thay vì lượn vào ra giữa từng xe. Từ độ lệch ngang mục tiêu đó, quỹ đạo gốc được uốn thành đường cong chữ S mượt và tốc độ mục tiêu được giảm dần khi tiếp cận vật cản rồi tăng trở lại sau khi vượt qua.
+Tiếp theo là lựa chọn khe trống và giữ nhất quán hướng né. Khi xuất hiện nhiều vật cản, nếu chỉ xét độc lập ở từng chu kỳ, xe dễ đổi hướng né trái rồi lại né phải gây mất ổn định. Để khắc phục, các vật cản gần nhau theo phương dọc được gom thành từng lát cắt ngang nhằm xác định các khe trống hợp lệ trong hành lang đường. Khi xe tiến vào vùng tiếp cận trước vật cản, hướng vượt trái hoặc phải sẽ được khóa hướng vượt (hysteresis-locked) trong bộ nhớ cho tới khi xe vượt qua hoàn toàn và trả lái về làn. Nhiều vật cản nối tiếp cùng phía né nằm đủ gần nhau được gộp chung thành một đường bao phẳng ngoài cùng, giúp xe chạy thẳng song song qua cả cụm thay vì lượn vào ra giữa từng xe. Từ độ lệch ngang mục tiêu đó, quỹ đạo gốc được uốn thành đường cong chữ S mượt và tốc độ mục tiêu được giảm dần khi tiếp cận vật cản rồi tăng trở lại sau khi vượt qua.
 
-Cuối cùng là xử lý tình huống không thể vượt. Khi rơi vào một trong bốn kịch bản gồm: có vật cản di động cắt ngang đường, toàn bộ bề rộng hành lang bị bít kín, hai vật cản xếp so le quá gần nhau không đủ không gian dọc để lách qua, hoặc mũi xe đã áp sát quá gần không kịp đánh lái thoát khỏi khoảng chắn, hệ thống kích hoạt chế độ dừng phong tỏa đường. Mục tiêu lúc này là dừng êm trước vật cản một khoảng cách an toàn, kết hợp nhả bớt lực phanh ở dải tốc độ thấp và chốt giữ phanh tĩnh khi xe dừng hẳn để tránh giật hoặc trôi xe.
+Cuối cùng là xử lý tình huống không thể vượt. Khi rơi vào một trong bốn kịch bản gồm: có vật cản di động cắt ngang đường, toàn bộ bề rộng hành lang bị bít kín, hai vật cản xếp so le quá gần nhau không đủ không gian dọc để lách qua, hoặc mũi xe đã áp sát quá gần không kịp đánh lái thoát khỏi khoảng chắn, hệ thống kích hoạt chế độ Roadblock Stop. Mục tiêu lúc này là dừng êm trước vật cản một khoảng cách an toàn, kết hợp nhả bớt lực phanh ở dải tốc độ thấp và chốt giữ phanh tĩnh khi xe dừng hẳn để tránh giật hoặc trôi xe.
 
 \subsection{Giai đoạn 2: Hàm chi phí, hệ ràng buộc và giải tối ưu QP-MPC}
 Từ đường dẫn cục bộ $(x_k^{\text{mod}}, y_k^{\text{mod}}, \theta_k^{\text{mod}})$ và hồ sơ tốc độ $v_k^{\text{ref}}$, mô hình động học xe được tuyến tính hóa quanh quỹ đạo danh định và cô đặc trạng thái để đưa về bài toán quy hoạch toàn phương lồi theo véc-tơ biến quyết định $\mathbf{z}$:
@@ -80,7 +80,7 @@ Thành phần thứ nhất buộc phương tiện bám theo đường dẫn cụ
     J_{\text{bám quỹ đạo}} = \sum_{k=0}^{N-1} \Big[ w_x (x_k - x_k^{\text{mod}})^2 + w_y (y_k - y_k^{\text{mod}})^2 + w_v (v_k - v_k^{\text{ref}})^2 + w_\theta\,\text{wrap}(\theta_k - \theta_k^{\text{mod}})^2 \Big] + \sum_{k=0}^{N-2} w_{\text{lat}}\, e_{\text{lat},k}^2
     \label{eq:cost_tracking_detail}
 \end{equation}
-Trong biểu thức này, trọng số vị trí tọa độ $w_x, w_y$ được giữ ở mức nhỏ, trong khi trọng số độ lệch ngang vuông góc với tim đường $w_{\text{lat}}$ và trọng số sai số góc hướng $w_\theta$ được đặt lớn hơn nhiều. Thiết kế này giúp xe bám chặt theo phương ngang của làn đường và giữ thân xe song song với tiếp tuyến quỹ đạo, đồng thời vẫn đủ linh hoạt điều chỉnh tốc độ theo phương dọc. Khi chuyển sang chế độ dừng phong tỏa đường, hệ thống tăng mạnh trọng số vận tốc $w_v$ và giảm nhỏ trọng số tọa độ $w_x, w_y$ để ưu tiên tuyệt đối việc triệt tiêu vận tốc về $0$ thay vì cố tiến tới bám tọa độ phía trước.
+Trong biểu thức này, trọng số vị trí tọa độ $w_x, w_y$ được giữ ở mức nhỏ, trong khi trọng số độ lệch ngang vuông góc với tim đường $w_{\text{lat}}$ và trọng số sai số góc hướng $w_\theta$ được đặt lớn hơn nhiều. Thiết kế này giúp xe bám chặt theo phương ngang của làn đường và giữ thân xe song song với tiếp tuyến quỹ đạo, đồng thời vẫn đủ linh hoạt điều chỉnh tốc độ theo phương dọc. Khi chuyển sang chế độ Roadblock Stop, hệ thống tăng mạnh trọng số vận tốc $w_v$ và giảm nhỏ trọng số tọa độ $w_x, w_y$ để ưu tiên tuyệt đối việc triệt tiêu vận tốc về $0$ thay vì cố tiến tới bám tọa độ phía trước.
 
 Thành phần thứ hai kiểm soát mức độ tác động lên cơ cấu chấp hành và giữ cho chuyển động êm dịu:
 \begin{equation}
@@ -106,33 +106,43 @@ trong đó $\mathbf{U} \in \mathbb{R}^{2N}$ gồm các biến điều khiển g�
 
 Hệ $(7 + 2M_{\max})N$ ràng buộc tuyến tính hai phía $\mathbf{l} \le \mathbf{A}\mathbf{z} \le \mathbf{u}$ gồm ba nhóm: $3N$ ràng buộc giới hạn vật lý của xe ($2N$ cho góc lái, gia tốc và $N$ cho vận tốc dọc), $(2 + M_{\max})N$ ràng buộc giữ tính không âm cho các biến bù hoặc khóa bằng $0$ đối với những khe vật cản chưa kích hoạt, và $(2 + M_{\max})N$ ràng buộc an toàn hình học gồm $2N$ ràng buộc hành lang đường cùng $M_{\max}N$ ràng buộc siêu phẳng phân tách vật cản. Nguyên tắc thiết kế bộ trọng số và cấu hình bộ giải được tổng hợp trong Bảng~\ref{tab:mpc_weights_cfg}.
 
-Để giải bài toán kịp thời gian thực, toàn bộ bộ nhớ ma trận được cấp phát tĩnh từ lúc khởi tạo. Khi chuyển ma trận sang định dạng nén cột thưa CSC cho OSQP, hệ thống giữ cố định khung thưa tích lũy của mọi vị trí phần tử từng xuất hiện khác không. Nhờ duy trì nguyên vẹn cấu trúc thưa này qua các chu kỳ, OSQP chỉ cần cập nhật giá trị số tại chỗ, bỏ qua bước phân tích lại cấu trúc ma trận và nạp lại nghiệm nguyên thủy lẫn đối ngẫu từ chu kỳ trước để khởi động ấm.
+Để giải bài toán kịp thời gian thực, toàn bộ bộ nhớ ma trận được cấp phát tĩnh từ lúc khởi tạo. Khi chuyển ma trận sang định dạng nén cột thưa CSC cho OSQP, hệ thống giữ cố định khung thưa tích lũy của mọi vị trí phần tử từng xuất hiện khác không. Nhờ duy trì nguyên vẹn cấu trúc thưa này qua các chu kỳ, OSQP chỉ cần cập nhật giá trị số tại chỗ, bỏ qua bước phân tích lại cấu trúc ma trận và nạp lại nghiệm nguyên thủy lẫn đối ngẫu từ chu kỳ trước để warm-start.
 
 \begin{table}[H]
     \centering
     \caption{Nguyên tắc phân cấp trọng số hàm chi phí QP-MPC và cấu hình bộ giải OSQP.}
     \label{tab:mpc_weights_cfg}
-    \begin{tabularx}{\textwidth}{ll>{\raggedright\arraybackslash}X}
-        \toprule
-        Nhóm tham số & Thành phần & Nguyên tắc thiết kế và mức độ ưu tiên \\
-        \midrule
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|l|l|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Nhóm tham số} & \textbf{Thành phần} & \textbf{Nguyên tắc thiết kế và mức độ ưu tiên} \\
+        \hline
         \multirow{4}{*}{Bám quỹ đạo} & Trọng số tọa độ $w_x, w_y$ & Mức thấp -- Dẫn hướng tổng thể, giảm thêm khi phanh dừng \\
+        \cline{2-3}
          & Trọng số vận tốc $w_v$ & Mức trung bình -- Bám tốc độ, tăng rất cao khi dừng phong tỏa \\
+        \cline{2-3}
          & Trọng số góc hướng $w_\theta$ & Mức cao -- Giữ thân xe song song với tiếp tuyến làn đường \\
+        \cline{2-3}
          & Trọng số lệch ngang $w_{\text{lat}}$ & Mức trung bình cao -- Tăng độ cứng bám tâm làn theo phương ngang \\
-        \midrule
+        \hline
         \multirow{4}{*}{Điều khiển} & Trọng số góc lái $w_\delta$ & Mức trung bình -- Hạn chế biên độ đánh lái dư thừa \\
+        \cline{2-3}
          & Trọng số gia tốc $w_a$ & Mức thấp -- Giảm tiêu hao năng lượng ga và phanh \\
+        \cline{2-3}
          & Trọng số tốc độ lái $w_{\dot{\delta}}$ & Mức rất cao -- Triệt tiêu dao động vô lăng và bù trễ pha \\
+        \cline{2-3}
          & Trọng số độ giật $w_{\dot{a}}$ & Mức cao -- Làm mượt biến thiên gia tốc dọc \\
-        \midrule
+        \hline
         \multirow{3}{*}{Biến bù nới lỏng} & Phạt biên phải mặt đường & Mức cực cao -- Hạn chế xe lấn ra ngoài lề phải \\
+        \cline{2-3}
          & Phạt siêu phẳng vật cản & Cao hơn lề phải -- Ưu tiên giữ khoảng cách an toàn khi né \\
+        \cline{2-3}
          & Phạt vạch vàng nét liền & Ưu tiên cao nhất nhằm hạn chế xe lấn qua vạch vàng liền sang làn ngược chiều \\
-        \midrule
-        \multirow{2}{*}{Bộ giải OSQP} & Tham số ADMM $\rho, \sigma, \alpha$ & Cân bằng tốc độ hội tụ, ổn định số học và nới lỏng quá mức \\
-         & Tính năng tối ưu thực thi & Bật khởi động ấm, điều chỉnh $\rho$ thích nghi và đánh bóng nghiệm \\
-        \bottomrule
+        \hline
+        \multirow{2}{*}{Bộ giải OSQP} & Tham số ADMM $\rho, \sigma, \alpha$ & Cân bằng tốc độ hội tụ, ổn định số học và hệ số nới lỏng over-relaxation \\
+        \cline{2-3}
+         & Tính năng tối ưu thực thi & Bật warm-start, điều chỉnh $\rho$ thích nghi và tinh chỉnh nghiệm \\
+        \hline
     \end{tabularx}
 \end{table}
 
@@ -141,5 +151,5 @@ Nghiệm tối ưu thu được từ OSQP tiếp tục đi qua ba bước kiểm
 \begin{itemize}
     \item Kiểm tra ngưỡng an toàn vạch vàng trên quỹ đạo dự đoán: Hệ thống chiếu các trạng thái dự báo ở nửa sau chân trời lên tọa độ Frenet. Nếu quỹ đạo tương lai có xu hướng cắt vượt qua vạch vàng nét liền sang làn ngược chiều, hệ thống lập tức kích hoạt phanh dừng an toàn và kẹp chặt góc lái.
     \item Giới hạn tốc độ biến thiên gia tốc đầu ra: Gia tốc giữa hai chu kỳ liên tiếp bị kẹp giới hạn độ giật nhằm loại bỏ các xung ga hoặc phanh đột ngột, với ngưỡng chặt hơn khi lưu thông bình thường và nới rộng hơn để kịp phản ứng khi phanh dừng phong tỏa đường.
-    \item Cơ chế dự phòng và dịch chuyển khởi động ấm: Khi OSQP hội tụ, chuỗi điều khiển tương lai được lưu vào bộ đệm và quỹ đạo tối ưu được dịch chuyển để làm điểm khởi động ấm cho chu kỳ kế tiếp. Nếu bộ giải không hội tụ ở một chu kỳ, bộ điều khiển lấy tuần tự các lệnh còn lại trong bộ đệm của chu kỳ trước để duy trì lái an toàn và khởi tạo lại quỹ đạo danh định.
+    \item Cơ chế dự phòng và dịch chuyển warm-start: Khi OSQP hội tụ, chuỗi điều khiển tương lai được lưu vào bộ đệm và quỹ đạo tối ưu được dịch chuyển để làm điểm warm-start cho chu kỳ kế tiếp. Nếu bộ giải không hội tụ ở một chu kỳ, bộ điều khiển lấy tuần tự các lệnh còn lại trong bộ đệm của chu kỳ trước để duy trì lái an toàn và khởi tạo lại quỹ đạo danh định.
 \end{itemize}

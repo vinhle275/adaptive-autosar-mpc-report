@@ -54,22 +54,32 @@ Các tham số ngưỡng của khối thu thập và tiền xử lý được t�
     \label{tab:perception_params}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-        \toprule    
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
         \textbf{Ký hiệu} & \textbf{Giá trị} & \textbf{Ý nghĩa} & \textbf{Cơ sở lựa chọn} \\
-        \midrule
+        \hline
         $\Delta\psi_{\max}$ & $0.12\text{ rad}$ & Ngưỡng lệch hướng cho phép IPM & Tránh sai số chiếu phẳng khi xe vào cua gắt \\
+        \hline
         $r_{\text{bev}}$ & $0.10\text{ m/ô}$ & Độ phân giải lưới quan sát BEV & Cân bằng độ chi tiết vạch đường và tốc độ xử lý \\
+        \hline
         $W_{\text{cross}}$ & $0.80\text{ m}$ & Bề rộng tối thiểu dải tô ngang bị lọc & Lớn hơn bề rộng vạch dọc, nhỏ hơn vạch dừng \\
+        \hline
         $N_{\text{win}},\, \eta_{\text{solid}}$ & $18,\; 0.68$ & Số cửa sổ trượt và ngưỡng lấp đầy & Phân biệt tin cậy vạch liền và vạch đứt \\
+        \hline
         $c_{\min},\, \alpha_{\text{EMA}}$ & $0.5,\; 0.15$ & Ngưỡng tin cậy và hệ số lọc EMA & Lọc nhiễu khung hình nhưng vẫn bám kịp độ cong \\
+        \hline
         $\tau_{\text{hold}}$ & $1.2\text{ s}$ & Thời gian giữ trạng thái vạch vàng & Duy trì ràng buộc khi vạch bị che khuất tạm thời \\
+        \hline
         $r_{\text{safe}}$ & $1.35\text{ m}$ & Bán kính đệm an toàn thân xe & Tổng nửa bề rộng xe $1.00\text{ m}$ và lề $0.35\text{ m}$ \\
+        \hline
         $R_{\text{fwd}},\, \Theta_{\text{FOV}}$ & $28.0\text{ m},\; 120^\circ$ & Tầm quét và góc mở vùng xa & Đủ tầm nhìn cho chân trời dự đoán và phanh dừng \\
+        \hline
         $R_{\text{sur}},\, s_{\text{drop}}$ & $10.0\text{ m},\; 3.0\text{ m}$ & Bán kính vùng gần và ngưỡng xóa track & Khử điểm mù hai bên và giải phóng xe đã vượt \\
+        \hline
         $v_{\text{mov}}$ & $0.2\text{ m/s}$ & Ngưỡng nhận diện đối tượng di động & Loại bỏ nhiễu dao động vị trí của vật cản tĩnh \\
+        \hline
         $v_{d,\min},\, \kappa_{\text{cross}},$\newline $v_{s,\max}$ & $1.5\text{ m/s},\; 1.5,$\newline $3.0\text{ m/s}$ & Ngưỡng phân loại vật cản cắt ngang & Tách biệt xe cắt ngang với xe chuyển làn bình thường \\
-        \bottomrule
+        \hline
     \end{tabularx}
 \end{table}
 

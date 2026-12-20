@@ -10,17 +10,17 @@ Hệ thống kiểm thử vòng kín SIL mô phỏng 2 ECU được thiết lậ
 \centering
 \caption{Phần mềm và công cụ sử dụng trong hệ thống thực nghiệm Giai đoạn 1}
 \label{tab:env_specs}
+\renewcommand{\arraystretch}{1.2}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{ll}
-\toprule
+\begin{tabular}{|l|l|}
+\hline
 \textbf{Thành phần} & \textbf{Phần mềm / Công cụ} \\
-\midrule
-Bộ mô phỏng vật lý & CARLA Simulator 0.9.15 (Python 3.10.22) \\
-Nền tảng Adaptive AUTOSAR & PopcornSAR \texttt{PARA\_vECU\_26.10.30\_x64} (AUTOSAR R25-11) \\
-Trình biên dịch và công cụ build & GCC 13.3.0, CMake 3.28.3, chuẩn C++20 (\texttt{-O3 -DNDEBUG}) \\
-Bộ giải tối ưu QP & OSQP v1.0.0 C99 liên kết tĩnh (\texttt{av\_osqp\_static}) \\
-Môi trường container & Docker, mạng tĩnh \texttt{para\_net} (\texttt{192.168.65.0/24}) \\
-\bottomrule
+\hline
+Bộ mô phỏng vật lý & CARLA Simulator 0.9.15 (Python 3.10.22) \\ \hline
+Nền tảng Adaptive AUTOSAR & PopcornSAR \texttt{PARA\_vECU\_26.10.30\_x64} (AUTOSAR R25-11) \\ \hline
+Trình biên dịch và công cụ build & GCC 13.3.0, CMake 3.28.3, chuẩn C++20 (\texttt{-O3 -DNDEBUG}) \\ \hline
+Bộ giải tối ưu QP & OSQP v1.0.0 C99 liên kết tĩnh (\texttt{av\_osqp\_static}) \\ \hline
+Môi trường container & Docker, mạng tĩnh \texttt{para\_net} (\texttt{192.168.65.0/24}) \\ \hline
 \end{tabular}
 \end{adjustbox}
 \end{table}
@@ -87,21 +87,20 @@ Cơ sở lựa chọn các ngưỡng nghiệm thu trong Bảng~\ref{tab:pass_cri
 \caption{Tiêu chí nghiệm thu kiểm thử và cơ sở lựa chọn ngưỡng}
 \label{tab:pass_criteria}
 \setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
-\toprule
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
 \textbf{Tiêu chí} & \textbf{Ngưỡng đạt} & \textbf{Cơ sở kỹ thuật lựa chọn} \\
-\midrule
-Bán kính an toàn $r_{\text{clearance}}$ & $1.35\text{ m}$ & Bằng nửa bề rộng xe ego ($1.00\text{ m}$) cộng đệm sườn ($0.35\text{ m}$); khi né cộng thêm đệm $0.15\text{ m}$ để tâm xe cách mép vật cản đúng $1.50\text{ m}$. \\
-Hành lang di chuyển hợp lệ $[d_{\min}, d_{\max}]$ & $[-0.45, +3.90]\text{ m}$ & Đường 4 làn (mỗi làn $3.50\text{ m}$, xe ở tim Làn 3 tại $d=0$): vạch vàng trái tại $-1.75\text{ m}$ ($-1.75 + 1.30 = -0.45\text{ m}$) và mép phải Làn 4 tại $+5.25\text{ m}$ ($5.25 - 1.35 = +3.90\text{ m}$). \\
-Khoảng hở so le $s_{\text{req}}$ & $17.3\text{ m}$ & Tính từ công thức $s_{\text{req}} = (L_f + L_r + d_{\text{margin}}) + \max(7.5,\, 4.0|\Delta d|) = (2.40 + 2.40 + 2.50) + 4.0 \times 2.50 = 17.3\text{ m}$ ứng với độ dịch ngang S-curve chuẩn $\Delta d = 2.50\text{ m}$. \\
-Sai số bám đoạn thoáng & $\text{RMSE}|e_d| \le 0.20\text{ m}$ & Đảm bảo xe giữ tâm làn ổn định với biên dự phòng lớn hơn $1.15\text{ m}$ so với hành lang $[-0.45, +3.90]\text{ m}$. \\
-Giới hạn vận tốc & $v_{\max} \le 10.3\text{ m/s}$ & Vận tốc tham chiếu đô thị $10.0\text{ m/s}$ ($36\text{ km/h}$) kèm biên sai số $+3\%$, dùng để kiểm soát và loại bỏ vọt lố khởi hành. \\
-Độ giật lệnh Mode 1 & $|j_{\text{cmd}}| \le 4.55\text{ m/s}^3$ & Giới hạn của bộ slew-rate limiter ($4.5\text{ m/s}^3$ kèm sai số rời rạc bước $\Delta t = 0.05\text{ s}$) bảo đảm độ êm hành khách. \\
-Phản ứng khẩn Mode 2 & $\le 1\text{ chu kỳ}$ ($50\text{ ms}$) & Đồng bộ bước vật lý CARLA (0.05 s); khi kiểm tra va chạm SAT báo nguy hiểm cắt ngang, bỏ qua slew-rate để phanh cực đại ngay chu kỳ kế tiếp. \\
-Hạn mức thời gian thực & $\text{deadline miss} = 0.00\%$ & Toàn bộ thời gian tính toán và truyền tin hoàn tất gọn trong chu kỳ cố định $50.0\text{ ms}$ ($20\text{ Hz}$, $\text{compute\_ms} \ll 50\text{ ms}$). \\
-Phát hiện mất ECU & Watchdog $= 200\text{ ms}$ & Bằng $4 \times 50\text{ ms}$ (4 chu kỳ liên tiếp mất gói \texttt{4097}); tự động ngắt ga, phanh cực đại và khóa nguyên góc lái hiện hành. \\
-Độ ổn định chuyển tuyến & $|e_d|_{3\text{s}} \le 0.05\text{ m}$ & Khi chuyển kịch bản liên tục không restart PARA (\texttt{ST-01}), xe mới phải khóa đúng quỹ đạo mới ngay trong 3 s đầu. \\
-\bottomrule
+\hline
+Bán kính an toàn $r_{\text{clearance}}$ & $1.35\text{ m}$ & Bằng nửa bề rộng xe ego ($1.00\text{ m}$) cộng đệm sườn ($0.35\text{ m}$); khi né cộng thêm đệm $0.15\text{ m}$ để tâm xe cách mép vật cản đúng $1.50\text{ m}$. \\ \hline
+Hành lang di chuyển hợp lệ $[d_{\min}, d_{\max}]$ & $[-0.45, +3.90]\text{ m}$ & Đường 4 làn (mỗi làn $3.50\text{ m}$, xe ở tim Làn 3 tại $d=0$): vạch vàng trái tại $-1.75\text{ m}$ ($-1.75 + 1.30 = -0.45\text{ m}$) và mép phải Làn 4 tại $+5.25\text{ m}$ ($5.25 - 1.35 = +3.90\text{ m}$). \\ \hline
+Khoảng hở so le $s_{\text{req}}$ & $17.3\text{ m}$ & Tính từ công thức $s_{\text{req}} = (L_f + L_r + d_{\text{margin}}) + \max(7.5,\, 4.0|\Delta d|) = (2.40 + 2.40 + 2.50) + 4.0 \times 2.50 = 17.3\text{ m}$ ứng với độ dịch ngang S-curve chuẩn $\Delta d = 2.50\text{ m}$. \\ \hline
+Sai số bám đoạn thoáng & $\text{RMSE}|e_d| \le 0.20\text{ m}$ & Đảm bảo xe giữ tâm làn ổn định với biên dự phòng lớn hơn $1.15\text{ m}$ so với hành lang $[-0.45, +3.90]\text{ m}$. \\ \hline
+Giới hạn vận tốc & $v_{\max} \le 10.3\text{ m/s}$ & Vận tốc tham chiếu đô thị $10.0\text{ m/s}$ ($36\text{ km/h}$) kèm biên sai số $+3\%$, dùng để kiểm soát và loại bỏ vọt lố khởi hành. \\ \hline
+Độ giật lệnh Mode 1 & $|j_{\text{cmd}}| \le 4.55\text{ m/s}^3$ & Giới hạn của bộ slew-rate limiter ($4.5\text{ m/s}^3$ kèm sai số rời rạc bước $\Delta t = 0.05\text{ s}$) bảo đảm độ êm hành khách. \\ \hline
+Phản ứng khẩn Mode 2 & $\le 1\text{ chu kỳ}$ ($50\text{ ms}$) & Đồng bộ bước vật lý CARLA (0.05 s); khi kiểm tra va chạm SAT báo nguy hiểm cắt ngang, bỏ qua slew-rate để phanh cực đại ngay chu kỳ kế tiếp. \\ \hline
+Hạn mức thời gian thực & $\text{deadline miss} = 0.00\%$ & Toàn bộ thời gian tính toán và truyền tin hoàn tất gọn trong chu kỳ cố định $50.0\text{ ms}$ ($20\text{ Hz}$, $\text{compute\_ms} \ll 50\text{ ms}$). \\ \hline
+Phát hiện mất ECU & Watchdog $= 200\text{ ms}$ & Bằng $4 \times 50\text{ ms}$ (4 chu kỳ liên tiếp mất gói \texttt{4097}); tự động ngắt ga, phanh cực đại và khóa nguyên góc lái hiện hành. \\ \hline
+Độ ổn định chuyển tuyến & $|e_d|_{3\text{s}} \le 0.05\text{ m}$ & Khi chuyển kịch bản liên tục không restart PARA (\texttt{ST-01}), xe mới phải khóa đúng quỹ đạo mới ngay trong 3 s đầu. \\ \hline
 \end{tabularx}
 \end{table}
